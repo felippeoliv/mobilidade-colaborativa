@@ -5,9 +5,9 @@
 const ATALHO_TIPO = {
   assedio: { rotulo: "Acionamento da segurança", classe: "perigo", estado: "encaminhado", responsavel: "seguranca", acao: "acionar_seguranca" },
   lotacao: { rotulo: "Encaminhamento ao planejamento", classe: "azul", estado: "encaminhado", responsavel: "planejamento", acao: "propor_reforco" },
-  sem_tracado: { rotulo: "Pedido de cadastro", classe: "azul", estado: "encaminhado", responsavel: "operadora", acao: "pedir_cadastro" },
+  sem_tracado: { rotulo: "Pedido de traçado à operadora", classe: "azul", estado: "encaminhado", responsavel: "operadora", acao: "pedir_cadastro" },
   gps_mudo: { rotulo: "Manutenção do GPS", classe: "azul", estado: "encaminhado", responsavel: "operadora", acao: "pedir_manutencao" },
-  comboio: { rotulo: "Regulação do comboio", classe: "azul", estado: "encaminhado", responsavel: "cco", acao: "regular_comboio" },
+  comboio: { rotulo: "Separação dos ônibus", classe: "azul", estado: "encaminhado", responsavel: "cco", acao: "regular_comboio" },
   buraco: { rotulo: "Carro reserva", classe: "azul", estado: "encaminhado", responsavel: "operadora", acao: "despachar_reserva" },
   desvio: { rotulo: "Confirmação do motivo", classe: "azul", estado: "em_analise", responsavel: "operadora", acao: "confirmar_motivo" },
   ar_condicionado: { rotulo: "Notificação à operadora", classe: "azul", estado: "encaminhado", responsavel: "operadora", acao: "avisar_operadora" },
@@ -29,7 +29,7 @@ const Alertas = {
           <span class="rotulo-filtro">Situação</span><div class="seg" id="a-estado"><button type="button" data-e="abertos">Abertos</button><button type="button" data-e="encerrados">Encerrados</button><button type="button" data-e="todos">Todos</button></div>
           <select id="a-cat" aria-label="Categoria"><option value="">Categoria</option>${cats.map((c) => `<option>${esc(c)}</option>`).join("")}</select>
           <select id="a-tipo" aria-label="Tipo"><option value="">Tipo</option>${Object.entries(tipos).map(([k, t]) => `<option value="${k}">${esc(t.nome)}</option>`).join("")}</select>
-          <label><input type="checkbox" id="a-estourado">Prazo estourado</label>
+          <label><input type="checkbox" id="a-estourado">Fora do prazo</label>
           <label><input type="checkbox" id="a-ia">Aviso sugerido</label>
           <span class="agrup"><span class="rotulo-filtro">Agrupamento</span>
           <select id="a-agrupar" aria-label="Agrupar por"><option value="linha">Linha e sentido</option><option value="tipo">Tipo</option><option value="categoria">Categoria</option><option value="responsavel">Responsável</option><option value="">Nenhum</option></select></span>
@@ -106,7 +106,7 @@ const Alertas = {
     };
     $("#a-lista").innerHTML = [...grupos].map(([k, as]) => {
       const pior = as.map((a) => a.triagem.prioridade).sort((a, b) => ORD_P[a] - ORD_P[b])[0], est = as.filter((a) => Dados.prazo(a).estourado && !Dados.prazo(a).resolvido).length;
-      return (F.agrupar ? `<div class="grupo-cab"><span class="g-nome">${nomeGrupo(k, as)}</span><span class="fraco g-cont">${as.length} · máx. ${NIVEIS[nivelDe(pior)].rotulo.toLowerCase()}${est ? ` · <b style="color:#b42323">${est} fora do prazo</b>` : ""}</span></div>` : "") + as.map((a) => this.item(a)).join("");
+      return (F.agrupar ? `<div class="grupo-cab"><span class="g-nome">${nomeGrupo(k, as)}</span><span class="fraco g-cont">${as.length} ${as.length === 1 ? "alerta" : "alertas"}${est ? ` · <b style="color:#b42323">${est} fora do prazo</b>` : ""}</span></div>` : "") + as.map((a) => this.item(a)).join("");
     }).join("") || `<div class="vazio">Nenhum alerta</div>`;
     $("#a-todos").checked = xs.length > 0 && xs.every((a) => this.marcados.has(a.id_evento));
     this.desenharLote();
@@ -138,10 +138,10 @@ const Alertas = {
     const porP = Object.entries(NIVEIS).map(([k, n]) => [n.rotulo, ab.filter((a) => nivelDe(a.triagem.prioridade) === k).length]);
     $("#a-kpis").innerHTML = `
       <div class="kpi" style="--c:var(--critico)"><div class="r"><i></i>Abertos</div><div class="v num">${ab.length}</div><div class="d">${porP.map(([p, n]) => `${p} <b>${n}</b>`).join(" · ")}</div></div>
-      <div class="kpi" style="--c:var(--serio)"><div class="r"><i></i>Prazo estourado</div><div class="v num">${est}</div><div class="d">sem 1ª ação no prazo</div></div>
-      <div class="kpi" style="--c:var(--acento)"><div class="r"><i></i>Aviso público pendente</div><div class="v num">${pend}</div><div class="d">sugestão da IA sem decisão</div></div>
-      <div class="kpi" style="--c:var(--bom)"><div class="r"><i></i>Concordância IA × operador</div><div class="v num">${dec.length ? Math.round(conc / dec.length * 100) + "%" : '<span class="fraco" style="font-size:16px">n/d</span>'}</div><div class="d">meta 85% · ${dec.length} decisões</div>${dec.length ? `<span class="meta" style="width:${conc / dec.length * 100}%"></span>` : ""}</div>
-      <div class="kpi" style="--c:var(--tinta-3)"><div class="r"><i></i>Tempo até 1ª ação</div><div class="v num">${prim.length ? fmtMin(prim.reduce((s, x) => s + x, 0) / prim.length) : '<span class="fraco" style="font-size:16px">n/d</span>'}</div><div class="d">média · ${prim.length} alertas</div></div>`;
+      <div class="kpi" style="--c:var(--serio)"><div class="r"><i></i>Fora do prazo</div><div class="v num">${est}</div><div class="d">sem resposta no prazo</div></div>
+      <div class="kpi" style="--c:var(--acento)"><div class="r"><i></i>Avisos a decidir</div><div class="v num">${pend}</div><div class="d">aviso ao público sugerido pela IA</div></div>
+      <div class="kpi" style="--c:var(--bom)"><div class="r"><i></i>Acordo com a IA</div><div class="v num">${dec.length ? Math.round(conc / dec.length * 100) + "%" : '<span class="fraco" style="font-size:16px">n/d</span>'}</div><div class="d">meta 85% · ${dec.length} decisões</div>${dec.length ? `<span class="meta" style="width:${conc / dec.length * 100}%"></span>` : ""}</div>
+      <div class="kpi" style="--c:var(--tinta-3)"><div class="r"><i></i>Tempo de resposta</div><div class="v num">${prim.length ? fmtMin(prim.reduce((s, x) => s + x, 0) / prim.length) : '<span class="fraco" style="font-size:16px">n/d</span>'}</div><div class="d">média · ${prim.length} ${prim.length === 1 ? "alerta" : "alertas"}</div></div>`;
   },
 
   item(a) {
@@ -158,7 +158,7 @@ const Alertas = {
           <span class="tag ${{ novo: "amarelo", em_analise: "azul", encaminhado: "azul", resolvido: "verde", descartado: "" }[e]}">${ESTADO_GESTAO[e]}</span>
           ${t.recomendacao === "avisar" ? `<span class="tag ${a.decisao ? "" : "verde"}">${a.decisao ? "Aviso: " + ({ aceitou: "aceito", ajustou: "ajustado", rejeitou: "rejeitado" }[a.decisao.decisao_humana]) : "Aviso sugerido"}</span>` : ""}
           ${a.n_relatos ? `<span class="tag azul">${a.n_relatos} relato${a.n_relatos > 1 ? "s" : ""}</span>` : ""}
-          ${t.horizonte === "estrategico" ? '<span class="tag">estratégico</span>' : ""}</div></div>
+          ${t.horizonte === "estrategico" ? '<span class="tag">Sem urgência</span>' : ""}</div></div>
       <div class="lado"><span class="num">há ${fmtMin(idade)}</span><span class="prazo ${pz.estourado ? "estourado" : "ok"}">${ABERTOS.has(e) ? esc(pz.texto) : ""}</span><span class="fraco">${fmtHora(a.detectado_em)}</span></div>
     </div>`;
   },
@@ -200,21 +200,21 @@ const Alertas = {
 
     let faixa = "";
     if (a.tipo === "assedio") faixa = `<div class="faixa-aviso critico"><span>⚠</span><div><b>Protocolo de segurança · prioridade alta · ${t.sla_min} min</b>Acionamento imediato · sem aviso público · relato restrito</div></div>`;
-    else if (t.horizonte === "estrategico" || a.tipo === "lotacao") faixa = `<div class="faixa-aviso info"><span>ℹ</span><div><b>Alerta estratégico</b>Sem urgência operacional · destino: planejamento</div></div>`;
+    else if (t.horizonte === "estrategico" || a.tipo === "lotacao") faixa = `<div class="faixa-aviso info"><span>ℹ</span><div><b>Sem urgência</b>Destino: planejamento</div></div>`;
     else if (t.categoria === "Cadastro e dados") faixa = `<div class="faixa-aviso neutro"><span>ℹ</span><div><b>Impacto</b>Fora da previsão de chegada e do km apurado · destino: operadora</div></div>`;
 
     const sens = a.dado_sensivel;
     det.innerHTML = `
       <div class="det-cab">${prio(t.prioridade)}<div style="flex:1;min-width:0"><h2>${esc(tipo.nome)}</h2>
         <div class="sub">${chipLinha(L)} ${esc(L.nome)}${a.sentido ? ` · ${SENTIDO_ROT[a.sentido]}${tr?.destino ? " · " + esc(tr.destino) : ""}` : ""}</div>
-        <div class="sub">Detecção ${fmtHora(a.detectado_em)} · <span id="d-idade">há ${fmtMin(S.t - a.detectado_em)}</span> · SLA ${t.sla_min} min · <span id="d-prazo" class="prazo ${pz.estourado ? "estourado" : "ok"}">${ABERTOS.has(e) ? esc(pz.texto) : ESTADO_GESTAO[e]}</span></div></div>
+        <div class="sub">Detectado ${fmtHora(a.detectado_em)} · <span id="d-idade">há ${fmtMin(S.t - a.detectado_em)}</span> · prazo de resposta ${t.sla_min} min · <span id="d-prazo" class="prazo ${pz.estourado ? "estourado" : "ok"}">${ABERTOS.has(e) ? esc(pz.texto) : ESTADO_GESTAO[e]}</span></div></div>
         <span class="tag ${{ novo: "amarelo", em_analise: "azul", encaminhado: "azul", resolvido: "verde", descartado: "" }[e]}">${ESTADO_GESTAO[e]}</span></div>
       ${faixa}
       ${atalho && ABERTOS.has(e) && !feitos.has(atalho.acao) ? `<div class="botoes"><button class="btn ${atalho.classe}" id="d-atalho" type="button">${esc(atalho.rotulo)}</button><span class="fraco" style="font-size:12px;align-self:center">${ESTADO_GESTAO[atalho.estado]} · ${esc(S.meta.catalogo.responsaveis[atalho.responsavel])}</span></div>` : ""}
 
       <div class="secao"><h3>Ocorrência</h3><p style="margin:0 0 8px">${esc(a.descricao)}</p>
         <div class="evid">${esc(a.evidencia || "")}</div>
-        <div class="fraco" style="font-size:12px;margin-top:5px">Detector <span class="mono">${esc(a.modelo_detector)}</span> · confiança ${pct(a.confianca)}${a.veiculos?.length ? ` · veículos ${a.veiculos.map((v) => `<a href="#" data-veic="${esc(a.linha)}|${esc(v)}" class="mono">${esc(v)}</a>`).join(", ")}` : ""}</div></div>
+        <div class="fraco" style="font-size:12px;margin-top:5px"><span title="${esc(a.modelo_detector)}">${/^relato/.test(a.modelo_detector) ? "Relato do cidadão" : "Detecção automática pelo GPS"}</span> · confiança ${pct(a.confianca)}${a.veiculos?.length ? ` · ônibus ${a.veiculos.map((v) => `<a href="#" data-veic="${esc(a.linha)}|${esc(v)}" class="mono">${esc(v)}</a>`).join(", ")}` : ""}</div></div>
 
       ${(L.tracados || []).length ? `<div class="secao"><h3>Posição na linha</h3><div id="d-regua">${diagramaLinha(L, vs, [a], { largura: det.clientWidth - 38 })}</div></div>` : ""}
 
@@ -228,16 +228,16 @@ const Alertas = {
           <span class="tag ${r.conferencia === "confirmado" ? "verde" : r.conferencia === "nao_confirmado" ? "vermelho" : ""}">${{ confirmado: "Confirmado (GPS)", nao_confirmado: "Não confirmado (GPS)", sem_conferencia: "Sem conferência", fora_de_escopo: "Fora de escopo" }[r.conferencia] || esc(r.conferencia)}</span> <span class="fraco" style="font-size:12px">${esc(r.nota)}</span></div>
           <div class="resposta">${esc(r.resposta)}<small>Resposta automática</small></div>`).join("")}</div>` : ""}
 
-      <div class="secao"><h3>Triagem IA</h3><div class="ia">
-        <div class="ia-top"><b style="font-size:14.5px;color:${t.recomendacao === "avisar" ? "var(--bom-texto)" : "var(--tinta)"}">${t.recomendacao === "avisar" ? "Recomendação: aviso público" : "Recomendação: sem aviso"}</b>
+      <div class="secao"><h3>Análise da IA</h3><div class="ia">
+        <div class="ia-top"><b style="font-size:14.5px;color:${t.recomendacao === "avisar" ? "var(--bom-texto)" : "var(--tinta)"}">${t.recomendacao === "avisar" ? "IA recomenda avisar o público" : "IA recomenda não avisar o público"}</b>
           <span class="medidor">Confiança <span class="b"><i style="width:${pct(t.confianca_triagem)}"></i></span>${pct(t.confianca_triagem)}</span></div>
         <p>${esc(t.justificativa)}</p>
         <p style="margin-bottom:0"><b>Ação sugerida ·</b> ${esc(t.acao_operacional)}</p>
-        <div class="fraco" style="font-size:11.5px;margin-top:6px">Modelo <span class="mono">${esc(t.modelo_triagem)}</span> (≠ detector) · responsável ${esc(S.meta.catalogo.responsaveis[t.responsavel_sugerido] || "")}</div></div></div>
+        <div class="fraco" style="font-size:11.5px;margin-top:6px"><span title="Modelo ${esc(t.modelo_triagem)}, diferente do detector">Responsável sugerido</span> · ${esc(S.meta.catalogo.responsaveis[t.responsavel_sugerido] || "")}</div></div></div>
 
-      <div class="secao"><h3>Aviso público</h3>${this.blocoAviso(a)}</div>
+      <div class="secao"><h3>Aviso ao público</h3>${this.blocoAviso(a)}</div>
 
-      <div class="secao"><h3>Roteiro</h3><ul class="roteiro">${(tipo.acoes || []).map((x) => `<li class="${feitos.has(x.id) ? "feito" : ""}"><span class="ck">${feitos.has(x.id) ? "✓" : ""}</span><span>${esc(x.rotulo)}</span></li>`).join("")}</ul></div>
+      <div class="secao"><h3>Ações recomendadas</h3><ul class="roteiro">${(tipo.acoes || []).map((x) => `<li class="${feitos.has(x.id) ? "feito" : ""}"><span class="ck">${feitos.has(x.id) ? "✓" : ""}</span><span>${esc(x.rotulo)}</span></li>`).join("")}</ul></div>
 
       <div class="secao"><h3>Tratamento</h3><div class="caixa"><div class="form-grade">
         <label>Situação<select id="d-estado">${S.meta.catalogo.estados.map((s) => `<option value="${s}" ${s === (e === "novo" ? "em_analise" : e) ? "selected" : ""}>${ESTADO_GESTAO[s]}</option>`).join("")}</select></label>
@@ -289,7 +289,7 @@ const Alertas = {
     const prev = () => {
       const v = txt.value.trim(), mudou = v !== (t.texto_sugerido || "").trim();
       $("#d-previa").innerHTML = v ? `<div class="painel"><small>Painel do ponto${a.ponto ? " · " + esc(a.ponto) : ""}</small>${esc(a.linha)} · ${esc(v)}</div>
-        <div class="zap"><small>WhatsApp · ${a.relatos.length ? a.relatos.length + " relatante(s)" : "inscritos da linha"}</small>SMTR · ${esc(v)}</div>` : "";
+        <div class="zap"><small>WhatsApp · ${a.relatos.length ? a.relatos.length + (a.relatos.length === 1 ? " pessoa que relatou" : " pessoas que relataram") : "inscritos da linha"}</small>SMTR · ${esc(v)}</div>` : "";
       const reg = sug ? (mudou ? "ajustou" : "aceitou") : "ajustou";
       $("#d-vai").textContent = v ? `Registro · ${reg} · ${S.usuario.nome} · ${fmtHora(S.t)}` : "Texto obrigatório";
       $("#d-publicar").disabled = !v;

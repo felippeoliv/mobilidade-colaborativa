@@ -21,7 +21,7 @@ ESTADOS = ["novo", "em_analise", "encaminhado", "resolvido", "descartado"]
 
 CATALOGO = {
     "assedio": {
-        "nome": "Assédio ou importunação", "categoria": "Segurança", "prioridade": "P1", "sla_min": 2, "horizonte": "tatico",
+        "nome": "Assédio", "categoria": "Segurança", "prioridade": "P1", "sla_min": 2, "horizonte": "tatico",
         "responsaveis": ["seguranca", "operadora", "cco"], "aviso_publico": "proibido", "dado_sensivel": True,
         "acoes": [
             ("acionar_seguranca", "Acionamento da Guarda Municipal ou PM · veículo e posição ao vivo"),
@@ -33,47 +33,47 @@ CATALOGO = {
         "nota": "Sem aviso público · relato e contato restritos à segurança.",
     },
     "conducao": {
-        "nome": "Condução perigosa", "categoria": "Segurança", "prioridade": "P2", "sla_min": 10, "horizonte": "tatico",
+        "nome": "Direção perigosa", "categoria": "Segurança", "prioridade": "P2", "sla_min": 10, "horizonte": "tatico",
         "responsaveis": ["operadora", "fiscalizacao"], "aviso_publico": "nao",
         "acoes": [("avisar_operadora", "Notificação à operadora · veículo e horário"),
                   ("checar_velocidade", "Conferência da velocidade no GPS"),
                   ("abrir_fiscalizacao", "Fiscalização em caso de reincidência")],
     },
     "buraco": {
-        "nome": "Buraco de intervalo", "categoria": "Regularidade", "prioridade": "P2", "sla_min": 5, "horizonte": "tatico",
+        "nome": "Intervalo longo", "categoria": "Intervalo", "prioridade": "P2", "sla_min": 5, "horizonte": "tatico",
         "responsaveis": ["cco", "operadora"], "aviso_publico": "sim",
         "acoes": [("publicar_aviso", "Aviso no painel, no app e no WhatsApp"),
                   ("despachar_reserva", "Carro reserva no sentido"),
-                  ("regular_comboio", "Retenção do veículo do comboio à frente")],
+                  ("regular_comboio", "Retenção do ônibus colado à frente")],
     },
     "comboio": {
-        "nome": "Comboio", "categoria": "Regularidade", "prioridade": "P3", "sla_min": 10, "horizonte": "tatico",
+        "nome": "Ônibus colados", "categoria": "Intervalo", "prioridade": "P3", "sla_min": 10, "horizonte": "tatico",
         "responsaveis": ["cco", "operadora"], "aviso_publico": "nao",
-        "acoes": [("regular_comboio", "Retenção do segundo veículo · 3 a 5 min"),
-                  ("monitorar_buraco", "Monitoramento do buraco atrás do comboio")],
+        "acoes": [("regular_comboio", "Retenção do segundo ônibus · 3 a 5 min"),
+                  ("monitorar_buraco", "Monitoramento do intervalo longo atrás")],
     },
     "desvio": {
-        "nome": "Desvio de itinerário", "categoria": "Itinerário", "prioridade": "P2", "sla_min": 10, "horizonte": "tatico",
+        "nome": "Fora do traçado", "categoria": "Rota", "prioridade": "P2", "sla_min": 10, "horizonte": "tatico",
         "responsaveis": ["cco", "operadora", "fiscalizacao"], "aviso_publico": "sim",
         "acoes": [("confirmar_motivo", "Confirmação do motivo com a operadora"),
                   ("publicar_aviso", "Aviso aos pontos não atendidos"),
                   ("abrir_fiscalizacao", "Fiscalização de desvio não autorizado")],
     },
     "sem_tracado": {
-        "nome": "Rodando sem traçado", "categoria": "Cadastro e dados", "prioridade": "P3", "sla_min": 30, "horizonte": "tatico",
+        "nome": "Sem traçado", "categoria": "Dados do GPS", "prioridade": "P3", "sla_min": 30, "horizonte": "tatico",
         "responsaveis": ["operadora", "dados"], "aviso_publico": "nao",
         "acoes": [("pedir_cadastro", "Registro da viagem pela operadora"),
                   ("marcar_km", "Revisão do km apurado")],
         "nota": "Fora da previsão de chegada e do km do subsídio.",
     },
     "gps_mudo": {
-        "nome": "GPS sem sinal", "categoria": "Cadastro e dados", "prioridade": "P3", "sla_min": 30, "horizonte": "tatico",
+        "nome": "Sem sinal", "categoria": "Dados do GPS", "prioridade": "P3", "sla_min": 30, "horizonte": "tatico",
         "responsaveis": ["operadora", "dados"], "aviso_publico": "nao",
         "acoes": [("pedir_manutencao", "Manutenção do rastreador"),
                   ("usar_validador", "GPS do validador Jaé como reserva")],
     },
     "lotacao": {
-        "nome": "Lotação", "categoria": "Demanda", "prioridade": "P3", "sla_min": 60, "horizonte": "estrategico",
+        "nome": "Lotação", "categoria": "Lotação", "prioridade": "P3", "sla_min": 60, "horizonte": "estrategico",
         "responsaveis": ["planejamento", "operadora"], "aviso_publico": "nao",
         "acoes": [("cruzar_jae", "Cruzamento com embarques do Jaé"),
                   ("propor_reforco", "Reforço de frota no sentido e na faixa horária"),

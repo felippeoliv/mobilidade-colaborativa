@@ -115,9 +115,9 @@ const Dados = {
   prazo(a) {
     const sla = (a.triagem.sla_min || 0) * 60;
     const ref = a.primeira_acao && a.primeira_acao <= S.t ? a.primeira_acao : null;
-    if (ref) return { estourado: ref - a.detectado_em > sla, texto: ref - a.detectado_em > sla ? "1ª ação fora do prazo" : "1ª ação no prazo", resolvido: true };
+    if (ref) return { estourado: ref - a.detectado_em > sla, texto: ref - a.detectado_em > sla ? "resposta fora do prazo" : "resposta no prazo", resolvido: true };
     const resta = a.detectado_em + sla - S.t;
-    return { estourado: resta < 0, texto: resta < 0 ? `prazo estourado · ${fmtMin(-resta)}` : `prazo · ${fmtMin(resta)}`, resolvido: false };
+    return { estourado: resta < 0, texto: resta < 0 ? `fora do prazo · ${fmtMin(-resta)}` : `prazo · ${fmtMin(resta)}`, resolvido: false };
   },
 };
 

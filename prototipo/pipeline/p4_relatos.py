@@ -150,7 +150,7 @@ def rodar(linha):
             # segurança primeiro: vira evento mesmo sem confirmação; o GPS só ajuda a localizar o veículo
             v = r["extraido"]["id_veiculo"]
             e = {"detectado_em": r["t"] + 20, "tipo": "assedio", "servico": linha, "id_veiculo": v, "stop_id": r["extraido"]["stop_id"],
-                 "descricao": f"Importunação · {v or 'linha ' + linha}"
+                 "descricao": f"Assédio · {v or 'linha ' + linha}"
                               + (f" · sentido {r['extraido']['sentido']}" if r["extraido"]["sentido"] else ""),
                  "evidencia": f"relato {r['id_relato']} ({r['canal']}) às {hora_rio(r['t'])}; GPS: {r['nota']}",
                  "confianca": 0.7 if r["conferencia"] == "confirmado" else 0.5, "modelo_detector": f"relato-cidadao+{EXTRATOR}",

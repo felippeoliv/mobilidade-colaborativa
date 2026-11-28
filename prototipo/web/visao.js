@@ -62,9 +62,9 @@ const Visao = {
     ].map(kpi).join("");
     $("#v-kpis-alertas").innerHTML = [
       { r: "Abertos", c: "var(--critico)", v: fmtNum(ab.length), d: Object.entries(NIVEIS).map(([k, n]) => `${n.rotulo} <b>${ab.filter((a) => nivelDe(a.triagem.prioridade) === k).length}</b>`).join(" · "), ir: "alertas" },
-      { r: "Prazo estourado", c: "var(--serio)", v: fmtNum(fora.length), d: ab.length ? `${pct(fora.length / ab.length)} dos abertos` : "n/d", ir: "alertas" },
-      { r: "Aviso público pendente", c: "var(--acento)", v: fmtNum(pend), d: "sugestão da IA sem decisão", ir: "alertas" },
-      { r: "Concordância IA × operador", c: "var(--bom)", v: dec.length ? pct(conc / dec.length) : "n/d", d: `meta 85% · ${dec.length} decisões`, meta: dec.length ? conc / dec.length : null },
+      { r: "Fora do prazo", c: "var(--serio)", v: fmtNum(fora.length), d: ab.length ? `${pct(fora.length / ab.length)} dos abertos` : "n/d", ir: "alertas" },
+      { r: "Avisos a decidir", c: "var(--acento)", v: fmtNum(pend), d: "aviso ao público sugerido pela IA", ir: "alertas" },
+      { r: "Acordo com a IA", c: "var(--bom)", v: dec.length ? pct(conc / dec.length) : "n/d", d: `meta 85% · ${dec.length} decisões`, meta: dec.length ? conc / dec.length : null },
     ].map(kpi).join("");
 
     // situação por linha
