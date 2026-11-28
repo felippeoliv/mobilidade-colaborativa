@@ -1,0 +1,160 @@
+{
+ "gramatica": "processo",
+ "variante": "raias",
+ "titulo": "Quem faz o quê no loop",
+ "subtitulo": "Do cadastro da frota à decisão do operador, e de volta ao cidadão",
+ "destaque": "traduzir",
+ "conteudo": {
+  "pools": [
+   {
+    "id": "mobilidade",
+    "rotulo": "Mobilidade Rio",
+    "raias": [
+     {
+      "id": "cidadao",
+      "rotulo": "Cidadão"
+     },
+     {
+      "id": "plataforma",
+      "rotulo": "Plataforma"
+     },
+     {
+      "id": "operador",
+      "rotulo": "Operador SMTR"
+     }
+    ]
+   }
+  ],
+  "nos": [
+   {
+    "id": "inicio",
+    "tipo": "inicio",
+    "rotulo": "Cidadão entra",
+    "raia": "cidadao"
+   },
+   {
+    "id": "cadastrar",
+    "tipo": "tarefa",
+    "rotulo": "Cadastrar frotas",
+    "texto": "As que mais utiliza",
+    "raia": "cidadao",
+    "icone": "usuario"
+   },
+   {
+    "id": "junta",
+    "tipo": "gateway",
+    "raia": "cidadao"
+   },
+   {
+    "id": "consultar",
+    "tipo": "tarefa",
+    "rotulo": "Consultar a frota",
+    "texto": "Lotação, momentos e lugares",
+    "raia": "cidadao",
+    "icone": "usuario"
+   },
+   {
+    "id": "contribuir",
+    "tipo": "tarefa",
+    "rotulo": "Contribuir",
+    "texto": "Pelo WhatsApp e outros canais, inclusive áudio",
+    "raia": "cidadao",
+    "icone": "usuario"
+   },
+   {
+    "id": "traduzir",
+    "tipo": "tarefa",
+    "rotulo": "Interpretar o input",
+    "texto": "O que chega pelo canal vira dado",
+    "raia": "plataforma",
+    "icone": "servico"
+   },
+   {
+    "id": "contextualizar",
+    "tipo": "tarefa",
+    "rotulo": "Atualizar o dataset",
+    "texto": "Cruza com a frota e o histórico",
+    "raia": "plataforma",
+    "icone": "servico"
+   },
+   {
+    "id": "divide",
+    "tipo": "paralelo",
+    "raia": "plataforma"
+   },
+   {
+    "id": "insights",
+    "tipo": "tarefa",
+    "rotulo": "Gerar insights",
+    "raia": "plataforma",
+    "icone": "servico"
+   },
+   {
+    "id": "decidir",
+    "tipo": "tarefa",
+    "rotulo": "Decidir sobre a frota",
+    "raia": "operador",
+    "icone": "usuario"
+   },
+   {
+    "id": "fim",
+    "tipo": "fim",
+    "rotulo": "Frota ajustada",
+    "raia": "operador"
+   }
+  ],
+  "fluxos": [
+   {
+    "de": "inicio",
+    "para": "cadastrar"
+   },
+   {
+    "de": "cadastrar",
+    "para": "junta"
+   },
+   {
+    "de": "junta",
+    "para": "consultar"
+   },
+   {
+    "de": "consultar",
+    "para": "contribuir"
+   },
+   {
+    "de": "contribuir",
+    "para": "traduzir"
+   },
+   {
+    "de": "traduzir",
+    "para": "contextualizar"
+   },
+   {
+    "de": "insights",
+    "para": "decidir"
+   },
+   {
+    "de": "decidir",
+    "para": "fim"
+   },
+   {
+    "de": "contextualizar",
+    "para": "divide"
+   },
+   {
+    "de": "divide",
+    "para": "insights"
+   },
+   {
+    "de": "divide",
+    "para": "junta"
+   }
+  ],
+  "dados": [
+   {
+    "alvo": "contextualizar",
+    "tipo": "base",
+    "rotulo": "Dataset da mobilidade"
+   }
+  ]
+ }
+}

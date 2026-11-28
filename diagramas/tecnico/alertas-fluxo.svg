@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 491" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" data-palavras="118">
+<title>Como um alerta é gerado</title>
+<style>
+:root{--paper:#FAFAF7;--ink:#1C1D21;--muted:#5E6068;--faint:#9294A0;--line:#A9AAB2;--divider:#E2E2DC;--node:#FFFFFF;--fill-1:#F1F1ED;--fill-2:#E5E5E0;--fill-3:#D3D3CD;--accent:#2F5E8E;--accent-bg:#E6EDF5;--accent-ink:#234A72;--seq-1:#E3EAF2;--seq-2:#C3D2E3;--seq-3:#94B0CF;--seq-4:#5F84AF;--seq-5:#3B6290;--on-strong:#FFFFFF;--on-ink:#FFFFFF;--zona-1:#3D74C9;--zona-1-bg:#F1F5FC;--zona-1-ink:#2C5FAE;--zona-2:#C45CA9;--zona-2-bg:#FBF2F8;--zona-2-ink:#A4418C;--zona-3:#2E9A7A;--zona-3-bg:#EFF8F4;--zona-3-ink:#227A60;--alerta:#DB7F2B;--alerta-ink:#B4621A}
+#dark:target ~ #art{--paper:transparent;--ink:#ECECF1;--muted:#A7A9B4;--faint:#767884;--line:#5D5F69;--divider:#2C2C33;--node:#1D1E24;--fill-1:#202128;--fill-2:#272830;--fill-3:#32333C;--accent:#3F6FA6;--accent-bg:#1A2838;--accent-ink:#A9C6E8;--seq-1:#1A2533;--seq-2:#203247;--seq-3:#2A4363;--seq-4:#355883;--seq-5:#4470A6;--on-strong:#F4F6FA;--on-ink:#15161A;--zona-1:#5B93E8;--zona-1-bg:#1A212C;--zona-1-ink:#6FA3F0;--zona-2:#E39AD4;--zona-2-bg:#271E26;--zona-2-ink:#EDA4DE;--zona-3:#4CC2A0;--zona-3-bg:#18241F;--zona-3-ink:#62D0AE;--alerta:#E8924A;--alerta-ink:#F2A262}
+#light:target ~ #art{--paper:transparent}
+text{font-family:Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif}
+</style>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker>
+<marker id="arr-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker>
+<marker id="arr-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker>
+<marker id="arr-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker>
+</defs>
+<view id="dark" viewBox="0 0 1680 491"/>
+<view id="light" viewBox="0 0 1680 491"/>
+<g id="art">
+<rect width="1680" height="491" fill="var(--paper)"/>
+<text x="840.0" y="73.8" font-size="34" fill="var(--ink)" text-anchor="middle" font-weight="700" id="titulo">Como um alerta é gerado</text>
+<text x="840.0" y="109.0" font-size="18" fill="var(--muted)" text-anchor="middle" id="subtitulo">Do GPS e do relato do cidadão até a decisão do operador</text>
+<polygon points="48.0,153.0 288.0,153.0 308.0,181.0 288.0,209.0 48.0,209.0" fill="var(--fill-2)" stroke="none" stroke-linejoin="round" id="ingerir" data-role="box"/>
+<text x="168.0" y="185.3" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700">Ingerir</text>
+<polygon points="312.0,153.0 552.0,153.0 572.0,181.0 552.0,209.0 312.0,209.0 332.0,181.0" fill="var(--fill-2)" stroke="none" stroke-linejoin="round" id="cruzar" data-role="box"/>
+<text x="442.0" y="185.3" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700">Cruzar</text>
+<polygon points="576.0,153.0 816.0,153.0 836.0,181.0 816.0,209.0 576.0,209.0 596.0,181.0" fill="var(--fill-2)" stroke="none" stroke-linejoin="round" id="detectar" data-role="box"/>
+<text x="706.0" y="185.3" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700">Detectar</text>
+<polygon points="840.0,153.0 1080.0,153.0 1100.0,181.0 1080.0,209.0 840.0,209.0 860.0,181.0" fill="var(--fill-2)" stroke="none" stroke-linejoin="round" id="relatos" data-role="box"/>
+<text x="970.0" y="185.3" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700">Conferir relatos</text>
+<polygon points="1104.0,153.0 1344.0,153.0 1364.0,181.0 1344.0,209.0 1104.0,209.0 1124.0,181.0" fill="var(--accent)" stroke="none" stroke-linejoin="round" id="triar" data-role="box"/>
+<text x="1234.0" y="185.3" font-size="16" fill="var(--on-strong)" text-anchor="middle" font-weight="700">Triar</text>
+<polygon points="1368.0,153.0 1608.0,153.0 1628.0,181.0 1608.0,209.0 1368.0,209.0 1388.0,181.0" fill="var(--fill-2)" stroke="none" stroke-linejoin="round" id="decidir" data-role="box"/>
+<text x="1498.0" y="185.3" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700">Decidir</text>
+<rect x="52.0" y="225.0" width="248.0" height="176.1" rx="8" fill="var(--fill-1)" stroke="var(--divider)" stroke-width="1.5" id="ingerir-detalhe" data-role="box"/>
+<text x="70.0" y="253.6" font-size="14" fill="var(--muted)" text-anchor="start" font-weight="700" letter-spacing="0.08em">01</text>
+<text x="74.0" y="276.8" font-size="16" fill="var(--faint)" text-anchor="start">•</text>
+<text x="86.0" y="276.8" font-size="16" fill="var(--ink)" text-anchor="start">GPS da SMTR e GTFS</text>
+<text x="74.0" y="296.5" font-size="16" fill="var(--faint)" text-anchor="start">•</text>
+<text x="86.0" y="296.5" font-size="16" fill="var(--ink)" text-anchor="start">Embarques do Jaé</text>
+<text x="74.0" y="316.2" font-size="16" fill="var(--faint)" text-anchor="start">•</text>
+<text x="86.0" y="316.2" font-size="16" fill="var(--ink)" text-anchor="start">Relatos do cidadão</text>
+<rect x="316.0" y="225.0" width="248.0" height="176.1" rx="8" fill="var(--fill-1)" stroke="var(--divider)" stroke-width="1.5" id="cruzar-detalhe" data-role="box"/>
+<text x="334.0" y="253.6" font-size="14" fill="var(--muted)" text-anchor="start" font-weight="700" letter-spacing="0.08em">02</text>
+<text x="338.0" y="276.8" font-size="16" fill="var(--faint)" text-anchor="start">•</text>
+<text x="350.0" y="276.8" font-size="16" fill="var(--ink)" text-anchor="start">Posição por veículo e</text>
+<text x="350.0" y="298.0" font-size="16" fill="var(--ink)" text-anchor="start">minuto</text>
+<text x="338.0" y="317.6" font-size="16" fill="var(--faint)" text-anchor="start">•</text>
+<text x="350.0" y="317.6" font-size="16" fill="var(--ink)" text-anchor="start">Distância ao traçado</text>
+<text x="338.0" y="337.3" font-size="16" fill="var(--faint)" text-anchor="start">•</text>
+<text x="350.0" y="337.3" font-size="16" fill="var(--ink)" text-anchor="start">Intervalo por ponto</text>
+<rect x="580.0" y="225.0" width="248.0" height="176.1" rx="8" fill="var(--fill-1)" stroke="var(--divider)" stroke-width="1.5" id="detectar-detalhe" data-role="box"/>
+<text x="598.0" y="253.6" font-size="14" fill="var(--muted)" text-anchor="start" font-weight="700" letter-spacing="0.08em">03</text>
+<text x="602.0" y="276.8" font-size="16" fill="var(--faint)" text-anchor="start">•</text>
+<text x="614.0" y="276.8" font-size="16" fill="var(--ink)" text-anchor="start">Comboio e buraco</text>
+<text x="602.0" y="296.5" font-size="16" fill="var(--faint)" text-anchor="start">•</text>
+<text x="614.0" y="296.5" font-size="16" fill="var(--ink)" text-anchor="start">Desvio e sem traçado</text>
+<text x="602.0" y="316.2" font-size="16" fill="var(--faint)" text-anchor="start">•</text>
+<text x="614.0" y="316.2" font-size="16" fill="var(--ink)" text-anchor="start">GPS mudo</text>
+<rect x="844.0" y="225.0" width="248.0" height="176.1" rx="8" fill="var(--fill-1)" stroke="var(--divider)" stroke-width="1.5" id="relatos-detalhe" data-role="box"/>
+<text x="862.0" y="253.6" font-size="14" fill="var(--muted)" text-anchor="start" font-weight="700" letter-spacing="0.08em">04</text>
+<text x="866.0" y="276.8" font-size="16" fill="var(--faint)" text-anchor="start">•</text>
+<text x="878.0" y="276.8" font-size="16" fill="var(--ink)" text-anchor="start">Extrair tipo, local e</text>
+<text x="878.0" y="298.0" font-size="16" fill="var(--ink)" text-anchor="start">veículo</text>
+<text x="866.0" y="317.6" font-size="16" fill="var(--faint)" text-anchor="start">•</text>
+<text x="878.0" y="317.6" font-size="16" fill="var(--ink)" text-anchor="start">Conferir no GPS</text>
+<text x="866.0" y="337.3" font-size="16" fill="var(--faint)" text-anchor="start">•</text>
+<text x="878.0" y="337.3" font-size="16" fill="var(--ink)" text-anchor="start">Ligar a um evento</text>
+<rect x="1108.0" y="225.0" width="248.0" height="176.1" rx="8" fill="var(--fill-1)" stroke="var(--divider)" stroke-width="1.5" id="triar-detalhe" data-role="box"/>
+<text x="1126.0" y="253.6" font-size="14" fill="var(--muted)" text-anchor="start" font-weight="700" letter-spacing="0.08em">05</text>
+<text x="1130.0" y="276.8" font-size="16" fill="var(--faint)" text-anchor="start">•</text>
+<text x="1142.0" y="276.8" font-size="16" fill="var(--ink)" text-anchor="start">Confiança e avisar ou</text>
+<text x="1142.0" y="298.0" font-size="16" fill="var(--ink)" text-anchor="start">não</text>
+<text x="1130.0" y="317.6" font-size="16" fill="var(--faint)" text-anchor="start">•</text>
+<text x="1142.0" y="317.6" font-size="16" fill="var(--ink)" text-anchor="start">Texto e ação sugerida</text>
+<text x="1130.0" y="337.3" font-size="16" fill="var(--faint)" text-anchor="start">•</text>
+<text x="1142.0" y="337.3" font-size="16" fill="var(--ink)" text-anchor="start">Prioridade e prazo do</text>
+<text x="1142.0" y="358.4" font-size="16" fill="var(--ink)" text-anchor="start">catálogo</text>
+<rect x="1372.0" y="225.0" width="248.0" height="176.1" rx="8" fill="var(--fill-1)" stroke="var(--divider)" stroke-width="1.5" id="decidir-detalhe" data-role="box"/>
+<text x="1390.0" y="253.6" font-size="14" fill="var(--muted)" text-anchor="start" font-weight="700" letter-spacing="0.08em">06</text>
+<text x="1394.0" y="276.8" font-size="16" fill="var(--faint)" text-anchor="start">•</text>
+<text x="1406.0" y="276.8" font-size="16" fill="var(--ink)" text-anchor="start">Operador aceita, edita</text>
+<text x="1406.0" y="298.0" font-size="16" fill="var(--ink)" text-anchor="start">ou rejeita</text>
+<text x="1394.0" y="317.6" font-size="16" fill="var(--faint)" text-anchor="start">•</text>
+<text x="1406.0" y="317.6" font-size="16" fill="var(--ink)" text-anchor="start">Registro em</text>
+<text x="1406.0" y="338.8" font-size="16" fill="var(--ink)" text-anchor="start">decisoes.csv</text>
+<text x="1394.0" y="358.4" font-size="16" fill="var(--faint)" text-anchor="start">•</text>
+<text x="1406.0" y="358.4" font-size="16" fill="var(--ink)" text-anchor="start">Assédio nunca vira</text>
+<text x="1406.0" y="379.6" font-size="16" fill="var(--ink)" text-anchor="start">aviso</text>
+<text x="840.0" y="439.7" font-size="14" fill="var(--muted)" text-anchor="middle" font-style="italic" id="nota">Detectores, extração e triagem ainda são regras (mock). No produto, extração e triagem viram LLM, e a triagem usa modelo diferente do que detectou.</text>
+</g>
+</svg>

@@ -1,0 +1,143 @@
+{
+ "gramatica": "arquitetura",
+ "variante": "zonas",
+ "titulo": "Ecossistema de dados do projeto",
+ "subtitulo": "O que vem da SMTR ao vivo, do lake, do repositório da trilha e do cidadão",
+ "destaque": "motor",
+ "nota": "Endpoints antigos de dados.mobilidade.rio desligam até 30/11/2026. Fonte: SMTR, Prefeitura do Rio.",
+ "conteudo": {
+  "zonas": [
+   {
+    "id": "vivo",
+    "rotulo": "SMTR ao vivo, aberto e sem chave",
+    "nos": [
+     {
+      "id": "gtfs",
+      "rotulo": "GTFS planejado",
+      "detalhe": "dados.mobilidade.rio",
+      "forma": "dados",
+      "enfase": true
+     },
+     {
+      "id": "api-frota",
+      "rotulo": "API Centralizada",
+      "detalhe": "its.mobilidade.rio",
+      "texto": "GPS de ônibus, BRT e VLT, um minuto por consulta",
+      "enfase": true
+     },
+     {
+      "id": "gtfs-rt",
+      "rotulo": "GTFS-RT",
+      "detalhe": "ônibus e BRT, protobuf",
+      "texto": "Posições filtradas por viagem válida"
+     }
+    ]
+   },
+   {
+    "id": "projeto",
+    "rotulo": "Nosso monitor",
+    "nos": [
+     {
+      "id": "relatos",
+      "rotulo": "Relatos do cidadão",
+      "detalhe": "lotação, localização, condições",
+      "forma": "dados",
+      "enfase": true
+     },
+     {
+      "id": "motor",
+      "rotulo": "Motor de cruzamento",
+      "texto": "Cruza relato, frota e histórico",
+      "enfase": true
+     },
+     {
+      "id": "saidas",
+      "rotulo": "Saídas",
+      "detalhe": "previsões, eventos, alertas",
+      "forma": "pilha"
+     }
+    ]
+   },
+   {
+    "id": "lake",
+    "rotulo": "Lake da SMTR, BigQuery rj-smtr",
+    "nos": [
+     {
+      "id": "passageiro-hora",
+      "rotulo": "Passageiros por hora",
+      "detalhe": "por linha e por quadrícula",
+      "forma": "dados"
+     },
+     {
+      "id": "transacao",
+      "rotulo": "Embarques do Jaé",
+      "detalhe": "bilhetagem.transacao",
+      "forma": "dados",
+      "enfase": true
+     },
+     {
+      "id": "viagem-transacao",
+      "rotulo": "Embarques por viagem",
+      "detalhe": "monitoramento",
+      "forma": "dados"
+     },
+     {
+      "id": "gps-validador",
+      "rotulo": "GPS dos validadores",
+      "detalhe": "com temperatura",
+      "forma": "dados"
+     }
+    ]
+   }
+  ],
+  "externos": [
+   {
+    "id": "cidadao",
+    "rotulo": "Cidadão",
+    "forma": "pessoa"
+   },
+   {
+    "id": "repo",
+    "rotulo": "Repositório da trilha",
+    "lado": "direita",
+    "forma": "pilha",
+    "texto": "Casos, histórico e exemplos"
+   }
+  ],
+  "ligacoes": [
+   {
+    "de": "cidadao",
+    "para": "relatos",
+    "rotulo": "WhatsApp, texto ou áudio"
+   },
+   {
+    "de": "relatos",
+    "para": "motor"
+   },
+   {
+    "de": "motor",
+    "para": "saidas"
+   },
+   {
+    "de": "gtfs",
+    "para": "relatos",
+    "rotulo": "Ponto e linha do relato"
+   },
+   {
+    "de": "api-frota",
+    "para": "motor",
+    "rotulo": "Posição ao vivo, até 60 s"
+   },
+   {
+    "de": "transacao",
+    "para": "motor",
+    "rotulo": "Embarques, cerca de 3 h depois"
+   },
+   {
+    "de": "repo",
+    "para": "projeto",
+    "rotulo": "Treino e entrega dos CSVs"
+   }
+  ]
+ }
+}

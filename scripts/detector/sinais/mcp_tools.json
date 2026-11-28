@@ -1,0 +1,75 @@
+{
+  "_comentario": "Ferramentas do servidor MCP 'mobilidade-rio'. Escopo publico: agente de WhatsApp e agentes de terceiros. Escopo operador: só o painel do CCO. Toda resposta traz horario_simulado (replay) ou horario_ao_vivo e a fonte. Os mesmos dados saem no feed GTFS-realtime: previsões -> TripUpdates, posições + lotação -> VehiclePositions, alertas aprovados -> ServiceAlerts.",
+  "tools": [
+    {
+      "name": "buscar_ponto", "escopo": "publico",
+      "description": "Acha pontos de ônibus por texto livre ou coordenada. Use antes de prever quando o usuário fala o ponto do jeito dele.",
+      "input_schema": {"type": "object", "properties": {
+        "texto": {"type": "string"}, "latitude": {"type": "number"}, "longitude": {"type": "number"},
+        "raio_m": {"type": "integer", "default": 300}, "servico": {"type": "string"}}},
+      "retorno": "[{stop_id, stop_name, latitude, longitude, distancia_m, servicos: [{servico, destino}]}]"
+    },
+    {
+      "name": "previsao_chegada", "escopo": "publico",
+      "description": "Próximos ônibus de uma linha num ponto, com ETA do nível 1 e a incerteza.",
+      "input_schema": {"type": "object", "required": ["stop_id"], "properties": {
+        "stop_id": {"type": "string"}, "servico": {"type": "string", "description": "texto, ex. '006'; vazio = todas as linhas do ponto"},
+        "destino": {"type": "string"}, "quantos": {"type": "integer", "default": 3}}},
+      "retorno": "{horario_referencia, previsoes: [{servico, destino, id_veiculo, chegada_prevista, minutos, faixa_min: [a, b], idade_gps_s, lotacao: 0-4|null}], alertas_ativos: [id_alerta]}"
+    },
+    {
+      "name": "alertas_ativos", "escopo": "publico",
+      "description": "Alertas aprovados pelo operador e ainda válidos, filtrados por linha, ponto ou área.",
+      "input_schema": {"type": "object", "properties": {
+        "servico": {"type": "string"}, "stop_id": {"type": "string"}, "latitude": {"type": "number"}, "longitude": {"type": "number"},
+        "raio_m": {"type": "integer", "default": 500}, "tipos": {"type": "array", "items": {"type": "string"}}}},
+      "retorno": "[{id_alerta, id_evento, tipo, servico, destino, pontos_afetados, texto, inicio, expira_em, confianca, decisao: aceitou|ajustou, efeito_gtfs_rt}]"
+    },
+    {
+      "name": "lotacao_estimada", "escopo": "publico",
+      "description": "Quão cheia a linha costuma estar e o que os relatos recentes dizem. Combina Jaé (histórico, horas de atraso) e relatos (agora).",
+      "input_schema": {"type": "object", "required": ["servico"], "properties": {
+        "servico": {"type": "string"}, "stop_id": {"type": "string"}, "hora_local": {"type": "integer"}}},
+      "retorno": "{tipica: {embarques_por_viagem_mediana, percentil_hora, fonte: 'Jaé, sábados anteriores'}, agora: {nivel: 0-4|null, relatos_independentes, ultimo_relato_min}}"
+    },
+    {
+      "name": "enviar_relato", "escopo": "publico",
+      "description": "Registra um relato do cidadão. Aceita texto já estruturado ou texto livre (o servidor extrai). Devolve o que falta perguntar.",
+      "input_schema": {"type": "object", "required": ["usuario_hash", "canal"], "properties": {
+        "usuario_hash": {"type": "string"}, "canal": {"type": "string"},
+        "texto": {"type": "string"}, "audio_url": {"type": "string"},
+        "servico": {"type": "string"}, "stop_id": {"type": "string"}, "destino": {"type": "string"},
+        "latitude": {"type": "number"}, "longitude": {"type": "number"}, "id_veiculo": {"type": "string"},
+        "tipo": {"type": "string"}, "lotacao": {"type": "integer"}, "ocorrido_em": {"type": "string"}}},
+      "retorno": "{id_relato, relato (relato.schema.json), status: registrado|precisa_confirmar|descartado, perguntas_pendentes, evento_relacionado: id_evento|null, agradecimento}"
+    },
+    {
+      "name": "posicoes_veiculos", "escopo": "publico",
+      "description": "Onde estão os ônibus de uma linha agora (VehiclePositions em JSON).",
+      "input_schema": {"type": "object", "required": ["servico"], "properties": {"servico": {"type": "string"}, "destino": {"type": "string"}}},
+      "retorno": "[{id_veiculo, latitude, longitude, shape_id, destino, proximo_stop_id, idade_gps_s, lotacao}]"
+    },
+    {
+      "name": "assinar_alertas", "escopo": "agente_whatsapp",
+      "description": "Grava na memória do usuário a linha, o ponto e a janela habitual, para o roteamento de avisos.",
+      "input_schema": {"type": "object", "required": ["usuario_hash", "servico", "stop_id"], "properties": {
+        "usuario_hash": {"type": "string"}, "servico": {"type": "string"}, "stop_id": {"type": "string"}, "destino": {"type": "string"},
+        "dias": {"type": "array", "items": {"type": "string"}}, "janela_local": {"type": "string", "examples": ["07:00-08:30"]}, "ativo": {"type": "boolean", "default": true}}},
+      "retorno": "{ok, assinaturas: [...]}"
+    },
+    {
+      "name": "eventos_candidatos", "escopo": "operador",
+      "description": "Fila de eventos com pacote de triagem e sugestão do triador, para o operador decidir.",
+      "input_schema": {"type": "object", "properties": {"servico": {"type": "string"}, "status": {"type": "string", "default": "pendente"}, "desde": {"type": "string"}}},
+      "retorno": "[{pacote_triagem, sugestao_triagem}]"
+    },
+    {
+      "name": "registrar_decisao", "escopo": "operador",
+      "description": "Grava aceitou/rejeitou/ajustou numa linha de decisoes.csv e, se aprovado, publica o alerta e dispara o roteamento.",
+      "input_schema": {"type": "object", "required": ["id_evento", "decisao_humana", "operador"], "properties": {
+        "id_evento": {"type": "string"}, "decisao_humana": {"enum": ["aceitou", "rejeitou", "ajustou"]},
+        "operador": {"type": "string"}, "texto_final": {"type": "string"}, "motivo": {"type": "string"}}},
+      "retorno": "{ok, id_alerta|null, destinatarios: n, linha_decisoes_csv}"
+    }
+  ]
+}

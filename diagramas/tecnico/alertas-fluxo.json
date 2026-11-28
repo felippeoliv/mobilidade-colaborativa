@@ -1,0 +1,13 @@
+{"gramatica": "fluxo", "variante": "fases-com-detalhe",
+ "titulo": "Como um alerta é gerado",
+ "subtitulo": "Do GPS e do relato do cidadão até a decisão do operador",
+ "destaque": "triar",
+ "nota": "Detectores, extração e triagem ainda são regras (mock). No produto, extração e triagem viram LLM, e a triagem usa modelo diferente do que detectou.",
+ "conteudo": {"etapas": [
+   {"id": "ingerir", "rotulo": "Ingerir", "bullets": ["GPS da SMTR e GTFS", "Embarques do Jaé", "Relatos do cidadão"]},
+   {"id": "cruzar", "rotulo": "Cruzar", "bullets": ["Posição por veículo e minuto", "Distância ao traçado", "Intervalo por ponto"]},
+   {"id": "detectar", "rotulo": "Detectar", "bullets": ["Comboio e buraco", "Desvio e sem traçado", "GPS mudo"]},
+   {"id": "relatos", "rotulo": "Conferir relatos", "bullets": ["Extrair tipo, local e veículo", "Conferir no GPS", "Ligar a um evento"]},
+   {"id": "triar", "rotulo": "Triar", "bullets": ["Confiança e avisar ou não", "Texto e ação sugerida", "Prioridade e prazo do catálogo"]},
+   {"id": "decidir", "rotulo": "Decidir", "bullets": ["Operador aceita, edita ou rejeita", "Registro em decisoes.csv", "Assédio nunca vira aviso"]}
+ ]}}

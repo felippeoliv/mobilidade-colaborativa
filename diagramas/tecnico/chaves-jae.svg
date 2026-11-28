@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 548" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" data-palavras="98">
+<title>Como cruzar o Jaé com o GPS</title>
+<style>
+:root{--paper:#FAFAF7;--ink:#1C1D21;--muted:#5E6068;--faint:#9294A0;--line:#A9AAB2;--divider:#E2E2DC;--node:#FFFFFF;--fill-1:#F1F1ED;--fill-2:#E5E5E0;--fill-3:#D3D3CD;--accent:#2F5E8E;--accent-bg:#E6EDF5;--accent-ink:#234A72;--seq-1:#E3EAF2;--seq-2:#C3D2E3;--seq-3:#94B0CF;--seq-4:#5F84AF;--seq-5:#3B6290;--on-strong:#FFFFFF;--on-ink:#FFFFFF;--zona-1:#3D74C9;--zona-1-bg:#F1F5FC;--zona-1-ink:#2C5FAE;--zona-2:#C45CA9;--zona-2-bg:#FBF2F8;--zona-2-ink:#A4418C;--zona-3:#2E9A7A;--zona-3-bg:#EFF8F4;--zona-3-ink:#227A60;--alerta:#DB7F2B;--alerta-ink:#B4621A}
+#dark:target ~ #art{--paper:transparent;--ink:#ECECF1;--muted:#A7A9B4;--faint:#767884;--line:#5D5F69;--divider:#2C2C33;--node:#1D1E24;--fill-1:#202128;--fill-2:#272830;--fill-3:#32333C;--accent:#3F6FA6;--accent-bg:#1A2838;--accent-ink:#A9C6E8;--seq-1:#1A2533;--seq-2:#203247;--seq-3:#2A4363;--seq-4:#355883;--seq-5:#4470A6;--on-strong:#F4F6FA;--on-ink:#15161A;--zona-1:#5B93E8;--zona-1-bg:#1A212C;--zona-1-ink:#6FA3F0;--zona-2:#E39AD4;--zona-2-bg:#271E26;--zona-2-ink:#EDA4DE;--zona-3:#4CC2A0;--zona-3-bg:#18241F;--zona-3-ink:#62D0AE;--alerta:#E8924A;--alerta-ink:#F2A262}
+#light:target ~ #art{--paper:transparent}
+text{font-family:Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif}
+</style>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker>
+<marker id="arr-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker>
+<marker id="arr-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker>
+<marker id="arr-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker>
+</defs>
+<view id="dark" viewBox="0 0 1120 548"/>
+<view id="light" viewBox="0 0 1120 548"/>
+<g id="art">
+<rect width="1120" height="548" fill="var(--paper)"/>
+<text x="560.0" y="73.8" font-size="34" fill="var(--ink)" text-anchor="middle" font-weight="700" id="titulo">Como cruzar o Jaé com o GPS</text>
+<text x="560.0" y="109.0" font-size="18" fill="var(--muted)" text-anchor="middle" id="subtitulo">As chaves mudam de formato entre as bases</text>
+<clipPath id="tabela-recorte"><rect x="47.7" y="153.0" width="1024.5" height="305.3" rx="8"/></clipPath>
+<g clip-path="url(#tabela-recorte)">
+<rect x="47.7" y="153.0" width="1024.5" height="305.3" rx="0" fill="var(--node)" stroke="none"/>
+<rect x="47.7" y="153.0" width="1024.5" height="43.7" rx="0" fill="var(--fill-2)" stroke="none"/>
+<rect x="47.7" y="196.6" width="102.6" height="261.6" rx="0" fill="var(--fill-1)" stroke="none"/>
+</g>
+<line x1="47.7" y1="196.6" x2="1072.3" y2="196.6" stroke="var(--line)" stroke-width="1.5"/>
+<line x1="47.7" y1="240.6" x2="1072.3" y2="240.6" stroke="var(--divider)" stroke-width="1.5"/>
+<line x1="47.7" y1="284.6" x2="1072.3" y2="284.6" stroke="var(--divider)" stroke-width="1.5"/>
+<line x1="47.7" y1="349.4" x2="1072.3" y2="349.4" stroke="var(--divider)" stroke-width="1.5"/>
+<line x1="47.7" y1="393.4" x2="1072.3" y2="393.4" stroke="var(--divider)" stroke-width="1.5"/>
+<line x1="150.4" y1="153.0" x2="150.4" y2="458.2" stroke="var(--divider)" stroke-width="1.5"/>
+<line x1="470.4" y1="153.0" x2="470.4" y2="458.2" stroke="var(--divider)" stroke-width="1.5"/>
+<line x1="752.3" y1="153.0" x2="752.3" y2="458.2" stroke="var(--divider)" stroke-width="1.5"/>
+<rect x="47.7" y="153.0" width="1024.5" height="305.3" rx="8" fill="none" stroke="var(--divider)" stroke-width="1.5" id="tabela" data-role="box"/>
+<text x="65.7" y="179.1" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="canto">Chave</text>
+<text x="168.4" y="179.1" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="col-jae">No Jaé</text>
+<text x="488.4" y="179.1" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="col-gps">No GPS e no GTFS</text>
+<text x="770.3" y="179.1" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="col-cuidado">Cuidado</text>
+<text x="65.7" y="223.0" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="linha-veiculo">Veículo</text>
+<text x="168.4" y="222.8" font-size="16" fill="var(--ink)" text-anchor="start" id="jae-veiculo">27147</text>
+<text x="488.4" y="222.8" font-size="16" fill="var(--ink)" text-anchor="start" id="gps-veiculo">B27147</text>
+<text x="770.3" y="222.8" font-size="16" fill="var(--ink)" text-anchor="start" id="cuidado-veiculo">Tirar a letra do GPS para cruzar</text>
+<text x="65.7" y="267.0" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="linha-linha">Linha</text>
+<text x="168.4" y="266.8" font-size="16" fill="var(--ink)" text-anchor="start" id="jae-linha">servico_jae, como 629</text>
+<text x="488.4" y="266.8" font-size="16" fill="var(--ink)" text-anchor="start" id="gps-linha">servico, como 629</text>
+<text x="770.3" y="266.8" font-size="16" fill="var(--ink)" text-anchor="start" id="cuidado-linha">Texto, nunca número</text>
+<text x="65.7" y="321.4" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="linha-viagem">Viagem</text>
+<text x="168.4" y="310.8" font-size="16" fill="var(--ink)" text-anchor="start" id="jae-viagem">id_viagem: veículo, linha,</text>
+<text x="168.4" y="331.9" font-size="16" fill="var(--ink)" text-anchor="start">sentido, traçado, partida</text>
+<text x="488.4" y="310.8" font-size="16" fill="var(--ink)" text-anchor="start" id="gps-viagem">shape_id e horários do GPS</text>
+<text x="770.3" y="310.8" font-size="16" fill="var(--ink)" text-anchor="start" id="cuidado-viagem">Só em embarques por viagem</text>
+<text x="65.7" y="375.8" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="linha-sentido">Sentido</text>
+<text x="168.4" y="375.6" font-size="16" fill="var(--ink)" text-anchor="start" id="jae-sentido">0 ou 1</text>
+<text x="488.4" y="375.6" font-size="16" fill="var(--ink)" text-anchor="start" id="gps-sentido">ida, volta ou I e V</text>
+<text x="770.3" y="375.6" font-size="16" fill="var(--ink)" text-anchor="start" id="cuidado-sentido">Mapear antes de usar</text>
+<text x="65.7" y="430.2" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="linha-posicao">Posição</text>
+<text x="168.4" y="419.6" font-size="16" fill="var(--ink)" text-anchor="start" id="jae-posicao">latitude e longitude do embarque</text>
+<text x="488.4" y="419.6" font-size="16" fill="var(--ink)" text-anchor="start" id="gps-posicao">latitude e longitude do registro</text>
+<text x="770.3" y="419.6" font-size="16" fill="var(--ink)" text-anchor="start" id="cuidado-posicao">Quadrícula em</text>
+<text x="770.3" y="440.7" font-size="16" fill="var(--ink)" text-anchor="start">passageiros por hora</text>
+<text x="560.0" y="496.9" font-size="14" fill="var(--muted)" text-anchor="middle" font-style="italic" id="nota">Sentido do Jaé em 0 e 1 ainda não foi conferido contra o GPS.</text>
+</g>
+</svg>

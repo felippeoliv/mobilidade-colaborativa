@@ -1,0 +1,37 @@
+{
+ "gramatica": "ciclo",
+ "variante": "flywheel",
+ "titulo": "O loop da mobilidade colaborativa",
+ "subtitulo": "Cada contribuição do cidadão melhora a informação dele e a decisão da Prefeitura",
+ "destaque": "contribui",
+ "conteudo": {
+  "centro": "Dataset da mobilidade",
+  "etapas": [
+   {
+    "id": "contribui",
+    "rotulo": "Cidadão contribui",
+    "texto": "Pelo WhatsApp e outros canais, inclusive por áudio"
+   },
+   {
+    "id": "contextualiza",
+    "rotulo": "Dado contextualizado",
+    "texto": "Input vira dado, cruzado com a frota e o histórico"
+   },
+   {
+    "id": "insights",
+    "rotulo": "Insights pro operador",
+    "texto": "SMTR enxerga a frota pelo olhar do cidadão"
+   },
+   {
+    "id": "decide",
+    "rotulo": "Decisão mais eficiente",
+    "texto": "Ações sobre a frota que sanam necessidades reais"
+   },
+   {
+    "id": "informado",
+    "rotulo": "Cidadão informado",
+    "texto": "Sabe lotação, momentos e lugares da sua frota"
+   }
+  ]
+ }
+}

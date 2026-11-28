@@ -1,0 +1,13 @@
+{"gramatica": "tabela", "variante": "com-cabecalho-lateral",
+ "titulo": "Como cruzar o Jaé com o GPS",
+ "subtitulo": "As chaves mudam de formato entre as bases",
+ "nota": "Sentido do Jaé em 0 e 1 ainda não foi conferido contra o GPS.",
+ "conteudo": {"canto": "Chave",
+  "colunas": [{"id": "jae", "rotulo": "No Jaé"}, {"id": "gps", "rotulo": "No GPS e no GTFS"}, {"id": "cuidado", "rotulo": "Cuidado"}],
+  "linhas": [
+   {"rotulo": "Veículo", "celulas": ["27147", "B27147", "Tirar a letra do GPS para cruzar"]},
+   {"rotulo": "Linha", "celulas": ["servico_jae, como 629", "servico, como 629", "Texto, nunca número"]},
+   {"rotulo": "Viagem", "celulas": ["id_viagem: veículo, linha, sentido, traçado, partida", "shape_id e horários do GPS", "Só em embarques por viagem"]},
+   {"rotulo": "Sentido", "celulas": ["0 ou 1", "ida, volta ou I e V", "Mapear antes de usar"]},
+   {"rotulo": "Posição", "celulas": ["latitude e longitude do embarque", "latitude e longitude do registro", "Quadrícula em passageiros por hora"]}
+  ]}}

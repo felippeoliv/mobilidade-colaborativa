@@ -1,0 +1,9 @@
+{"gramatica": "comparativo", "variante": "atributos",
+ "titulo": "Lotação: o que cada fonte sabe",
+ "subtitulo": "O Jaé conta quem entrou; o relato diz quão cheio está",
+ "destaque": "b",
+ "nota": "Exemplo do lake: ônibus 27147, linha 629, 21/11, 27 embarques entre 7h45 e 8h36.",
+ "conteudo": {
+  "a": {"id": "a", "rotulo": "Jaé", "itens": ["Quem entrou, minuto a minuto", "Cerca de 3 h depois", "Todos os validadores; 0,9% sem posição", "Sem saída e sem quem pula a catraca"]},
+  "b": {"id": "b", "rotulo": "Relato do cidadão", "itens": ["Quão cheio está, para quem está dentro", "Na hora", "Só onde há quem relate", "Percepção; conferir com GPS e demanda"]},
+  "criterios": ["O que mede", "Quando chega", "Cobertura", "Ponto cego"]}}

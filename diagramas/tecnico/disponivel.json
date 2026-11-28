@@ -1,0 +1,14 @@
+{"gramatica": "ramificado", "variante": "decisao",
+ "titulo": "Este registro pode entrar na previsão?",
+ "subtitulo": "A regra de corte vale para cada pedido, no instante feita_em",
+ "destaque": "pode-usar",
+ "nota": "Exemplo: um registro de 11h09 recebido às 11h12 não existe para uma previsão às 11h10. Nos dois casos, os arquivos já terminam antes de feita_em.",
+ "conteudo": {
+  "inicio": {"rotulo": "Registro de GPS", "texto": "Pedido feito em feita_em"},
+  "decisao": {"pergunta": "datetime antes de feita_em?", "saidas": [
+    {"rotulo": "Não", "destino": {"id": "futuro", "rotulo": "Fora", "texto": "Posição ainda não aconteceu"}},
+    {"rotulo": "Sim", "decisao": {"pergunta": "Recebido em minuto anterior?", "saidas": [
+      {"rotulo": "Sim", "destino": {"id": "pode-usar", "rotulo": "Pode usar", "texto": "minuto_utc antes de feita_em"}},
+      {"rotulo": "Não", "destino": {"id": "atrasado", "rotulo": "Fora", "texto": "Ainda não chegou ao servidor"}}
+    ]}}
+  ]}}}

@@ -1,0 +1,26 @@
+{
+ "gramatica": "comparativo",
+ "variante": "versus",
+ "titulo": "Dois lados do mesmo dado",
+ "subtitulo": "O cidadão e o operador contribuem e se beneficiam do mesmo dataset",
+ "conteudo": {
+  "a": {
+   "rotulo": "Cidadão",
+   "texto": "Quem usa a frota no dia a dia",
+   "itens": [
+    "Sabe a lotação da sua frota",
+    "Sabe momentos e lugares da frota",
+    "Contribui pelo WhatsApp, inclusive por áudio"
+   ]
+  },
+  "b": {
+   "rotulo": "Operador SMTR",
+   "texto": "Quem decide sobre as frotas da cidade",
+   "itens": [
+    "Vê as áreas que o cidadão percorre",
+    "Recebe insights do dataset",
+    "Decide de forma mais eficiente"
+   ]
+  }
+ }
+}

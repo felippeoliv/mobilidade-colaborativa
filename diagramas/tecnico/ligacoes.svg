@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1348 1103" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" data-palavras="132">
+<title>Como as bases se ligam</title>
+<style>
+:root{--paper:#FAFAF7;--ink:#1C1D21;--muted:#5E6068;--faint:#9294A0;--line:#A9AAB2;--divider:#E2E2DC;--node:#FFFFFF;--fill-1:#F1F1ED;--fill-2:#E5E5E0;--fill-3:#D3D3CD;--accent:#2F5E8E;--accent-bg:#E6EDF5;--accent-ink:#234A72;--seq-1:#E3EAF2;--seq-2:#C3D2E3;--seq-3:#94B0CF;--seq-4:#5F84AF;--seq-5:#3B6290;--on-strong:#FFFFFF;--on-ink:#FFFFFF;--zona-1:#3D74C9;--zona-1-bg:#F1F5FC;--zona-1-ink:#2C5FAE;--zona-2:#C45CA9;--zona-2-bg:#FBF2F8;--zona-2-ink:#A4418C;--zona-3:#2E9A7A;--zona-3-bg:#EFF8F4;--zona-3-ink:#227A60;--alerta:#DB7F2B;--alerta-ink:#B4621A}
+#dark:target ~ #art{--paper:transparent;--ink:#ECECF1;--muted:#A7A9B4;--faint:#767884;--line:#5D5F69;--divider:#2C2C33;--node:#1D1E24;--fill-1:#202128;--fill-2:#272830;--fill-3:#32333C;--accent:#3F6FA6;--accent-bg:#1A2838;--accent-ink:#A9C6E8;--seq-1:#1A2533;--seq-2:#203247;--seq-3:#2A4363;--seq-4:#355883;--seq-5:#4470A6;--on-strong:#F4F6FA;--on-ink:#15161A;--zona-1:#5B93E8;--zona-1-bg:#1A212C;--zona-1-ink:#6FA3F0;--zona-2:#E39AD4;--zona-2-bg:#271E26;--zona-2-ink:#EDA4DE;--zona-3:#4CC2A0;--zona-3-bg:#18241F;--zona-3-ink:#62D0AE;--alerta:#E8924A;--alerta-ink:#F2A262}
+#light:target ~ #art{--paper:transparent}
+text{font-family:Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif}
+</style>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker>
+<marker id="arr-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker>
+<marker id="arr-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker>
+<marker id="arr-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker>
+</defs>
+<view id="dark" viewBox="0 0 1348 1103"/>
+<view id="light" viewBox="0 0 1348 1103"/>
+<g id="art">
+<rect width="1348" height="1103" fill="var(--paper)"/>
+<text x="674.0" y="73.8" font-size="34" fill="var(--ink)" text-anchor="middle" font-weight="700" id="titulo">Como as bases se ligam</text>
+<text x="674.0" y="109.0" font-size="18" fill="var(--muted)" text-anchor="middle" id="subtitulo">O realizado (GPS), o planejado (GTFS) e a avaliação, pelas chaves que os unem</text>
+<circle cx="462.3" cy="163.0" r="6.0" fill="none" stroke="var(--seq-5)" stroke-width="3" id="legenda-realizado-gps" data-role="legenda"/>
+<text x="477.3" y="167.0" font-size="15" fill="var(--muted)" text-anchor="start" id="legenda-realizado-gps-rotulo">Realizado: GPS</text>
+<circle cx="630.0" cy="163.0" r="6.0" fill="none" stroke="var(--faint)" stroke-width="3" id="legenda-planejado-gtfs" data-role="legenda"/>
+<text x="645.0" y="167.0" font-size="15" fill="var(--muted)" text-anchor="start" id="legenda-planejado-gtfs-rotulo">Planejado: GTFS</text>
+<circle cx="807.3" cy="163.0" r="6.0" fill="none" stroke="var(--muted)" stroke-width="3" id="legenda-avaliacao" data-role="legenda"/>
+<text x="822.3" y="167.0" font-size="15" fill="var(--muted)" text-anchor="start" id="legenda-avaliacao-rotulo">Avaliação</text>
+<rect x="745.5" y="518.5" width="193.0" height="148.1" rx="14" fill="var(--accent-bg)" stroke="none" id="tracado-realce" data-role="realce"/>
+<path d="M542.0 882.1L806.0 882.1" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr)" id="ligacao-veiculo-registro" data-role="ligacao"/>
+<path d="M878.0 882.1L1142.0 882.1" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr)" id="ligacao-registro-linha" data-role="ligacao"/>
+<path d="M842.0 339.8L1155.7 846.1" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr)" id="ligacao-viagem-linha" data-role="ligacao"/>
+<path d="M806.0 235.0L542.0 235.0" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr)" id="ligacao-viagem-horario" data-role="ligacao"/>
+<path d="M470.0 235.0L206.0 235.0" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr)" id="ligacao-horario-ponto" data-role="ligacao"/>
+<path d="M1142.0 235.0L878.0 235.0" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr)" id="ligacao-frequencia-viagem" data-role="ligacao"/>
+<path d="M170.0 663.4L470.0 858.7" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr)" id="ligacao-pedido-veiculo" data-role="ligacao"/>
+<path d="M170.0 522.5L170.0 341.1" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr)" id="ligacao-pedido-ponto" data-role="ligacao"/>
+<path d="M470.0 558.5L206.0 558.5" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr)" id="ligacao-chegada-pedido" data-role="ligacao"/>
+<path d="M842.0 846.1L842.0 664.6" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr-acc)" id="ligacao-registro-tracado" data-role="ligacao"/>
+<path d="M842.0 339.8L842.0 522.5" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr-acc)" id="ligacao-viagem-tracado" data-role="ligacao"/>
+<path d="M542.0 558.5L806.0 558.5" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr-acc)" id="ligacao-chegada-tracado" data-role="ligacao"/>
+<g id="veiculo" data-role="objeto" transform="translate(480.0 856.1) scale(1.0833)">
+<path d="M3 11h26v22H3z" fill="none" stroke="var(--seq-5)" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M29 18h9l7 8v7H29z" fill="none" stroke="var(--seq-5)" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="12.0" cy="37.0" r="4.5" fill="none" stroke="var(--seq-5)" stroke-width="3.1"/>
+<circle cx="36.0" cy="37.0" r="4.5" fill="none" stroke="var(--seq-5)" stroke-width="3.1"/>
+</g>
+<text x="506.0" y="934.3" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700" id="veiculo-tipo">Veículo</text>
+<text x="506.0" y="954.2" font-size="15" fill="var(--ink)" text-anchor="middle" font-style="italic" id="veiculo-exemplo">B27231</text>
+<text x="506.0" y="973.1" font-size="14" fill="var(--muted)" text-anchor="middle" id="veiculo-propriedades">id_veiculo</text>
+<g id="registro" data-role="objeto" transform="translate(816.0 856.1) scale(1.0833)">
+<path d="M24 44s15-14 15-25a15 15 0 0 0-30 0c0 11 15 25 15 25z" fill="none" stroke="var(--seq-5)" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="24.0" cy="19.0" r="5.5" fill="none" stroke="var(--seq-5)" stroke-width="3.1"/>
+</g>
+<text x="842.0" y="934.3" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700" id="registro-tipo">Registro de GPS</text>
+<text x="842.0" y="954.2" font-size="15" fill="var(--ink)" text-anchor="middle" font-style="italic" id="registro-exemplo">B27231 às 13:52:11Z</text>
+<text x="842.0" y="973.1" font-size="14" fill="var(--muted)" text-anchor="middle" id="registro-propriedades">minuto_utc, datetime, latitude,</text>
+<text x="842.0" y="991.6" font-size="14" fill="var(--muted)" text-anchor="middle">longitude, servico, shape_id</text>
+<g id="tracado" data-role="objeto" transform="translate(816.0 532.5) scale(1.0833)">
+<path d="M14 6h20a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H14a8 8 0 0 1-8-8V14a8 8 0 0 1 8-8z" fill="none" stroke="var(--faint)" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="842.0" y="610.7" font-size="16" fill="var(--accent-ink)" text-anchor="middle" font-weight="700" id="tracado-tipo">Traçado</text>
+<text x="842.0" y="630.6" font-size="15" fill="var(--ink)" text-anchor="middle" font-style="italic" id="tracado-exemplo">pttw, linha 629</text>
+<text x="842.0" y="649.6" font-size="14" fill="var(--muted)" text-anchor="middle" id="tracado-propriedades">shape_id, coordenadas</text>
+<g id="viagem" data-role="objeto" transform="translate(816.0 209.0) scale(1.0833)">
+<path d="M11 4h18l9 9v31H11z" fill="none" stroke="var(--faint)" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M29 4v9h9" fill="none" stroke="var(--faint)" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M17 23h15M17 30h15M17 37h9" fill="none" stroke="var(--faint)" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="842.0" y="287.1" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700" id="viagem-tipo">Viagem</text>
+<text x="842.0" y="306.3" font-size="14" fill="var(--muted)" text-anchor="middle" id="viagem-propriedades">trip_id, route_id,</text>
+<text x="842.0" y="324.8" font-size="14" fill="var(--muted)" text-anchor="middle">direction_id, shape_id</text>
+<g id="linha" data-role="objeto" transform="translate(1152.0 856.1) scale(1.0833)">
+<path d="M6 6h17l19 19-17 17L6 23z" fill="none" stroke="var(--faint)" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="15.0" cy="15.0" r="3.5" fill="none" stroke="var(--faint)" stroke-width="3.1"/>
+</g>
+<text x="1178.0" y="934.3" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700" id="linha-tipo">Linha</text>
+<text x="1178.0" y="954.2" font-size="15" fill="var(--ink)" text-anchor="middle" font-style="italic" id="linha-exemplo">629 Irajá - Saens Peña</text>
+<text x="1178.0" y="973.1" font-size="14" fill="var(--muted)" text-anchor="middle" id="linha-propriedades">route_id, route_short_name</text>
+<g id="horario" data-role="objeto" transform="translate(480.0 209.0) scale(1.0833)">
+<path d="M8 7h32a3 3 0 0 1 3 3v28a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V10a3 3 0 0 1 3-3z" fill="none" stroke="var(--faint)" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M5 18h38M5 29h38M18 18v23" fill="none" stroke="var(--faint)" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="506.0" y="287.1" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700" id="horario-tipo">Horário no Ponto</text>
+<text x="506.0" y="306.3" font-size="14" fill="var(--muted)" text-anchor="middle" font-style="italic" id="horario-marca">«object-backed link»</text>
+<text x="506.0" y="325.0" font-size="14" fill="var(--muted)" text-anchor="middle" id="horario-propriedades">stop_sequence, horário relativo</text>
+<g id="ponto" data-role="objeto" transform="translate(144.0 209.0) scale(1.0833)">
+<path d="M24 44s15-14 15-25a15 15 0 0 0-30 0c0 11 15 25 15 25z" fill="none" stroke="var(--faint)" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="24.0" cy="19.0" r="5.5" fill="none" stroke="var(--faint)" stroke-width="3.1"/>
+</g>
+<text x="170.0" y="287.1" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700" id="ponto-tipo">Ponto</text>
+<text x="170.0" y="307.0" font-size="15" fill="var(--ink)" text-anchor="middle" font-style="italic" id="ponto-exemplo">Largo de Vicente de Carvalho</text>
+<text x="170.0" y="326.0" font-size="14" fill="var(--muted)" text-anchor="middle" id="ponto-propriedades">stop_id, latitude, longitude</text>
+<g id="frequencia" data-role="objeto" transform="translate(1152.0 209.0) scale(1.0833)">
+<circle cx="24.0" cy="24.0" r="19.0" fill="none" stroke="var(--faint)" stroke-width="3.1"/>
+<path d="M24 13v11l7 6" fill="none" stroke="var(--faint)" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="1178.0" y="287.1" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700" id="frequencia-tipo">Frequência</text>
+<text x="1178.0" y="306.3" font-size="14" fill="var(--muted)" text-anchor="middle" id="frequencia-propriedades">start_time, end_time,</text>
+<text x="1178.0" y="324.8" font-size="14" fill="var(--muted)" text-anchor="middle">headway_secs</text>
+<g id="pedido" data-role="objeto" transform="translate(144.0 532.5) scale(1.0833)">
+<path d="M11 4h18l9 9v31H11z" fill="none" stroke="var(--muted)" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M29 4v9h9" fill="none" stroke="var(--muted)" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M17 23h15M17 30h15M17 37h9" fill="none" stroke="var(--muted)" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="170.0" y="610.7" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700" id="pedido-tipo">Pedido de Previsão</text>
+<text x="170.0" y="629.9" font-size="14" fill="var(--muted)" text-anchor="middle" id="pedido-propriedades">feita_em, id_veiculo,</text>
+<text x="170.0" y="648.3" font-size="14" fill="var(--muted)" text-anchor="middle">stop_id, chegada_prevista</text>
+<g id="chegada" data-role="objeto" transform="translate(480.0 532.5) scale(1.0833)">
+<circle cx="24.0" cy="24.0" r="19.0" fill="none" stroke="var(--muted)" stroke-width="3.1"/>
+<path d="M24 13v11l7 6" fill="none" stroke="var(--muted)" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="506.0" y="610.7" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700" id="chegada-tipo">Chegada Observada</text>
+<text x="506.0" y="630.6" font-size="15" fill="var(--ink)" text-anchor="middle" font-style="italic" id="chegada-exemplo">13:52:14Z</text>
+<text x="506.0" y="649.6" font-size="14" fill="var(--muted)" text-anchor="middle" id="chegada-propriedades">chegada_observada,</text>
+<text x="506.0" y="668.0" font-size="14" fill="var(--muted)" text-anchor="middle">stop_sequence</text>
+<text x="674.0" y="872.8" font-size="15" fill="var(--muted)" text-anchor="middle" font-weight="600" id="rotulo-veiculo-registro">Envia</text>
+<text x="851.3" y="755.4" font-size="15" fill="var(--accent-ink)" text-anchor="middle" font-weight="600" id="rotulo-registro-tracado" transform="rotate(90.0 851.3 755.4)">Informa</text>
+<text x="1010.0" y="872.8" font-size="15" fill="var(--muted)" text-anchor="middle" font-weight="600" id="rotulo-registro-linha">Diz A Linha</text>
+<text x="851.3" y="431.2" font-size="15" fill="var(--accent-ink)" text-anchor="middle" font-weight="600" id="rotulo-viagem-tracado" transform="rotate(90.0 851.3 431.2)">Segue</text>
+<text x="1006.8" y="588.1" font-size="15" fill="var(--muted)" text-anchor="middle" font-weight="600" id="rotulo-viagem-linha" transform="rotate(58.22 1006.8 588.1)">Pertence A</text>
+<text x="674.0" y="225.7" font-size="15" fill="var(--muted)" text-anchor="middle" font-weight="600" id="rotulo-viagem-horario">Tem</text>
+<text x="338.0" y="225.7" font-size="15" fill="var(--muted)" text-anchor="middle" font-weight="600" id="rotulo-horario-ponto">Para Em</text>
+<text x="1010.0" y="225.7" font-size="15" fill="var(--muted)" text-anchor="middle" font-weight="600" id="rotulo-frequencia-viagem">Repete</text>
+<text x="325.1" y="753.3" font-size="15" fill="var(--muted)" text-anchor="middle" font-weight="600" id="rotulo-pedido-veiculo" transform="rotate(33.06 325.1 753.3)">Pergunta Sobre</text>
+<text x="179.3" y="431.8" font-size="15" fill="var(--muted)" text-anchor="middle" font-weight="600" id="rotulo-pedido-ponto" transform="rotate(90.0 179.3 431.8)">Aponta</text>
+<text x="338.0" y="549.2" font-size="15" fill="var(--muted)" text-anchor="middle" font-weight="600" id="rotulo-chegada-pedido">Responde</text>
+<text x="674.0" y="549.2" font-size="15" fill="var(--accent-ink)" text-anchor="middle" font-weight="600" id="rotulo-chegada-tracado">Medida No</text>
+<text x="674.0" y="1033.3" font-size="14" fill="var(--muted)" text-anchor="middle" font-style="italic" id="nota">Caminho confiável: registro, traçado, viagem, horário no ponto, ponto. O trip_id do</text>
+<text x="674.0" y="1051.8" font-size="14" fill="var(--muted)" text-anchor="middle" font-style="italic">GPS só existe no GTFS em 16% dos registros. O dia de sábado vem de calendar.txt.</text>
+</g>
+</svg>

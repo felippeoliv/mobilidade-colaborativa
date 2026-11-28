@@ -1,0 +1,9 @@
+shape_id,servico,sentido,comprimento_m,pontos_em_movimento,dist_mediana_m,ate_15m_pct,ate_30m_pct
+vlt-l1-ida,VLT-Linha 1,ida,6339,16652,25.2,37.2,53.7
+vlt-l1-volta,VLT-Linha 1,volta,6519,8842,12.0,58.5,81.6
+vlt-l2-ida,VLT-Linha 2,ida,4986,1232,14.7,50.8,76.7
+vlt-l2-volta,VLT-Linha 2,volta,4986,1360,11.5,61.0,86.8
+vlt-l3-ida,VLT-Linha 3,ida,4926,9765,14.0,52.2,75.0
+vlt-l3-volta,VLT-Linha 3,volta,4936,6296,12.6,56.5,83.6
+vlt-l4-ida,VLT-Linha 4,ida,5525,13273,12.6,55.5,80.1
+vlt-l4-volta,VLT-Linha 4,volta,5106,7743,14.0,53.1,76.6

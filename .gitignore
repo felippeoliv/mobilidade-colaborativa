@@ -1,0 +1,18 @@
+# segredos e ambiente
+.env
+*.env
+.credenciais
+.venv/
+__pycache__/
+.DS_Store
+
+# gerados pelo pipeline (refazer com prototipo/pipeline/rodar.py)
+prototipo/lake/
+# dados grandes de análise (ficam locais)
+dados/detector/
+dados/vlt/gps-vlt.csv
+dados/vlt/malha-vlt-pixels.csv
+
+# capturas de teste e app antigo
+prototipo/qa/capturas/
+prototipo/_legado/

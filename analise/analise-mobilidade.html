@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitor Inteligente da Mobilidade · análise inicial</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --page: #f9f9f9;
+  --surface-1: #ffffff;
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --border: rgba(11,11,11,0.10);
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --accent-soft: #cce3fd;
+  --good-text: #006c10;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --page: #0b0b0b;
+    --surface-1: #191919;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --grid: #303030;
+    --axis: #474747;
+    --border: rgba(255,255,255,0.10);
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --accent-soft: #0e3d7e;
+    --good-text: #53c556;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --page: #0b0b0b;
+  --surface-1: #191919;
+  --text-primary: #efefef;
+  --text-secondary: #9c9c9c;
+  --grid: #303030;
+  --axis: #474747;
+  --border: rgba(255,255,255,0.10);
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --accent-soft: #0e3d7e;
+  --good-text: #53c556;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.viz-root {
+  background: var(--page);
+  color: var(--text-primary);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.55;
+  min-height: 100vh;
+}
+.wrap { max-width: 920px; margin: 0 auto; padding: 48px 24px 80px; }
+header.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.eyebrow { color: var(--text-secondary); font-size: 13px; letter-spacing: .04em; text-transform: uppercase; margin: 0 0 8px; }
+h1 { font-size: 34px; line-height: 1.15; margin: 0 0 12px; font-weight: 650; }
+h2 { font-size: 22px; margin: 56px 0 6px; font-weight: 650; }
+h3 { font-size: 16px; margin: 0 0 4px; font-weight: 600; }
+p { margin: 0 0 12px; }
+.lead { font-size: 18px; color: var(--text-secondary); max-width: 720px; }
+.sub { color: var(--text-secondary); margin-bottom: 20px; max-width: 720px; }
+.theme-btn {
+  border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary);
+  border-radius: 8px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap;
+}
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 20px 22px; }
+.hero { margin-top: 28px; display: grid; grid-template-columns: auto 1fr; gap: 24px; align-items: center; }
+.hero .num { font-size: 56px; font-weight: 650; line-height: 1; }
+.hero .num small { font-size: 20px; color: var(--text-secondary); font-weight: 500; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+@media (max-width: 760px) { .grid2, .grid3, .grid4, .hero { grid-template-columns: 1fr; } }
+.level .tag { display: inline-block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
+.level .meta { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--grid); font-size: 14px; }
+.level .meta b { font-weight: 600; }
+ul.clean { margin: 0; padding-left: 18px; }
+ul.clean li { margin-bottom: 8px; }
+ul.clean li b { font-weight: 600; }
+.tile .label { font-size: 13px; color: var(--text-secondary); }
+.tile .value { font-size: 30px; font-weight: 650; line-height: 1.2; }
+.tile .note { font-size: 13px; color: var(--text-secondary); }
+.chart-card { margin-top: 16px; }
+.chart-card .title { font-weight: 600; margin-bottom: 2px; }
+.chart-card .subtitle { font-size: 14px; color: var(--text-secondary); margin-bottom: 12px; }
+.legend { display: flex; gap: 18px; font-size: 13px; color: var(--text-secondary); margin-bottom: 6px; flex-wrap: wrap; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+svg.chart { width: 100%; height: auto; display: block; overflow: visible; }
+svg.chart text { font-family: inherit; }
+svg.chart .mark { cursor: default; outline: none; transition: opacity .12s; }
+svg.chart .mark:hover, svg.chart .mark:focus { opacity: .8; }
+details { margin-top: 10px; font-size: 14px; }
+summary { cursor: pointer; color: var(--text-secondary); }
+table { border-collapse: collapse; margin-top: 8px; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--grid); }
+th { color: var(--text-secondary); font-weight: 500; }
+td.n, th.n { text-align: right; }
+.callout { border-left: 3px solid var(--series-1); padding: 4px 0 4px 14px; margin-top: 14px; color: var(--text-secondary); font-size: 14px; }
+.tooltip {
+  position: fixed; pointer-events: none; z-index: 10; display: none;
+  background: var(--surface-1); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
+  box-shadow: 0 4px 16px rgba(0,0,0,.12); font-size: 13px; min-width: 140px;
+}
+.tooltip .tv { font-weight: 650; font-size: 15px; }
+.tooltip .tl { color: var(--text-secondary); display: flex; align-items: center; gap: 6px; }
+.tooltip .tl i { width: 12px; height: 2px; display: inline-block; border-radius: 1px; }
+footer { margin-top: 56px; font-size: 13px; color: var(--text-secondary); border-top: 1px solid var(--grid); padding-top: 16px; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<div class="wrap">
+
+<header class="top">
+  <div>
+    <p class="eyebrow">Builders Day Rio · Trilha Prefeitura do Rio · 28/11/2026</p>
+    <h1>Monitor Inteligente da Mobilidade</h1>
+    <p class="lead">A cidade sabe onde cada ônibus está. O passageiro no ponto não sabe quando o próximo chega. Apresentação do desafio e primeira leitura dos dados.</p>
+  </div>
+  <button class="theme-btn" id="themeBtn" type="button">Tema claro / escuro</button>
+</header>
+
+<div class="card hero">
+  <div class="num">84%<small> vs 48%</small></div>
+  <div>
+    <h3>O tempo histórico de cada trecho prevê bem a chegada</h3>
+    <p class="sub" style="margin:0">Usando a mediana de cada trecho entre dois pontos nos sábados 7 e 14/11, as chegadas de 21/11 ficaram dentro de 2 minutos em 84% dos casos. A regra simples de 1,3 minuto por ponto acerta 48%. O teste é otimista, porque parte do ônibus exatamente num ponto.</p>
+  </div>
+</div>
+
+<!-- ============ TEMA ============ -->
+<h2>O tema</h2>
+<p class="sub">Desafio 10 do Desafio Rio, programa de inovação aberta da Prefeitura. Quem pede é a Secretaria Municipal de Transportes (SMTR). Ainda não há edital, mas a Prefeitura sinalizou intenção de contratar.</p>
+
+<div class="grid3">
+  <div class="card tile"><div class="label">Passageiros por dia</div><div class="value">3 milhões</div><div class="note">sem previsão de chegada no ponto</div></div>
+  <div class="card tile"><div class="label">Servidores afetados</div><div class="value">200+</div><div class="note">planejamento, fiscalização e atendimento</div></div>
+  <div class="card tile"><div class="label">Detecção de eventos hoje</div><div class="value">D+1 ou H+3</div><div class="note">o passageiro segue vendo a tabela</div></div>
+</div>
+
+<p style="margin-top:20px">A SMTR tem as duas metades da resposta. O <b>GTFS</b>, formato padrão de dados de transporte, descreve linhas, pontos e intervalos planejados. O <b>GPS</b> mostra onde cada ônibus está a cada poucos segundos. Hoje essas fontes não são cruzadas em tempo real.</p>
+
+<h3 style="margin-top:24px">Três níveis, feitos em ordem</h3>
+<div class="grid3" style="margin-top:10px">
+  <div class="card level">
+    <span class="tag">Nível 1</span>
+    <h3>Previsão de chegada</h3>
+    <p>Para um veículo e um ponto, o instante em que ele chega.</p>
+    <div class="meta">Meta: <b>erro de até 2 min em 90% dos casos</b></div>
+  </div>
+  <div class="card level">
+    <span class="tag">Nível 2</span>
+    <h3>Detector de eventos</h3>
+    <p>Atraso, viagem que não saiu, desvio, comboio e buraco, com hora, linha, veículo e evidência.</p>
+    <div class="meta">Meta: <b>alerta em até 2 min</b></div>
+  </div>
+  <div class="card level">
+    <span class="tag">Nível 3</span>
+    <h3>Agente de triagem</h3>
+    <p>Outro modelo avalia o alerta e sugere o aviso. Um operador aceita, rejeita ou ajusta, e a decisão fica registrada.</p>
+    <div class="meta">Meta: <b>85% de concordância IA e operador</b></div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:16px">
+  <h3>O que precisa ser entregue até 17h30</h3>
+  <ul class="clean" style="margin-top:8px">
+    <li><b>Deploy funcionando</b> que um jurado consiga testar sozinho. Rodar só em localhost desclassifica.</li>
+    <li><b>Previsões dos dois acervos</b> em CSV, o caso principal e o caso adicional. Pedido em branco conta como erro.</li>
+    <li><b>Eventos e decisões de triagem</b> são opcionais, mas pesam na nota.</li>
+    <li><b>Bônus:</b> publicar um feed GTFS-realtime com Trip Updates, Vehicle Positions e Service Alerts.</li>
+  </ul>
+  <p class="callout">O Fluxo Agêntico vale 20 dos 100 pontos. Uma entrega só com previsão pontua pouco nesse critério.</p>
+</div>
+
+<!-- ============ PROBLEMAS ============ -->
+<h2>Problemas citados na trilha</h2>
+<p class="sub">De um lado, o que a Prefeitura descreve sobre a operação. Do outro, o que a organização mediu nos dados.</p>
+<div class="grid2">
+  <div class="card">
+    <h3>Na operação</h3>
+    <ul class="clean" style="margin-top:10px">
+      <li><b>Sem registro estruturado</b> de atrasos, viagens não realizadas, desvios e realocação de frota.</li>
+      <li><b>Detecção tardia.</b> Eventos só aparecem no dia seguinte ou três horas depois, com marcações que a SMTR chama de imprecisas.</li>
+      <li><b>Informação desatualizada.</b> Passageiro e aplicativos veem o horário de tabela mesmo quando ele não vale mais.</li>
+      <li><b>GTFS-realtime adiado</b> por falta de equipe técnica, apesar do interesse em Google Maps e Moovit.</li>
+      <li><b>Tentativas anteriores travaram</b> na validação dos modelos e na integração com os sistemas da Prefeitura.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Nos dados</h3>
+    <ul class="clean" style="margin-top:10px">
+      <li><b>Identificador de viagem quase nunca bate.</b> 47% dos registros trazem um, só 16% existem no GTFS. O traçado é a ligação confiável.</li>
+      <li><b>Veículos sem traçado.</b> Os dados não dizem se é garagem, deslocamento ou cadastro incompleto.</li>
+      <li><b>Relógio errado</b> em cerca de 3 horas e registros antigos reenviados.</li>
+      <li><b>Registros repetidos</b> e velocidade sem unidade documentada.</li>
+      <li><b>Recebimento atrasado.</b> Só vale o registro que o servidor já tinha no instante da previsão.</li>
+      <li><b>Planejamento por frequência</b> em 485 das 494 linhas, sem horário fixo por ponto.</li>
+      <li><b>Ausência não prova nada.</b> Um ponto sem chegada pode ter sido atendido por ônibus sem GPS válido.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============ ANALISE ============ -->
+<h2>Análise inicial dos dados</h2>
+<p class="sub">Caso principal: a rede inteira em dois sábados, das 10h às 11h10, com as previsões pedidas para as 11h10. Datas e códigos de veículo foram trocados pela organização.</p>
+
+<div class="grid4">
+  <div class="card tile"><div class="label">Registros de GPS</div><div class="value">1,8 mi</div><div class="note">910 mil + 889 mil</div></div>
+  <div class="card tile"><div class="label">Veículos por sábado</div><div class="value">4,1 mil</div><div class="note">inclui 4 linhas de VLT, que não informam traçado</div></div>
+  <div class="card tile"><div class="label">Pedidos de previsão</div><div class="value">42.480</div><div class="note">15 próximos pontos por veículo</div></div>
+  <div class="card tile"><div class="label">Linhas nos pedidos</div><div class="value">300</div><div class="note">99% aparecem no histórico</div></div>
+</div>
+
+<div class="card chart-card">
+  <div class="title">Problemas no GPS do caso principal</div>
+  <div class="subtitle">Percentual dos registros, média dos dois sábados. Contando também códigos de traçado que não existem no GTFS, 20,1% dos registros de ônibus do sábado A ficam sem traçado válido. Nenhum registro tem relógio errado em 3 horas.</div>
+  <svg class="chart" id="chQualidade" role="img" aria-label="Problemas no GPS do caso principal"></svg>
+  <details><summary>Ver tabela</summary><table id="tbQualidade"></table></details>
+</div>
+
+<div class="card chart-card">
+  <div class="title">A linha de base fica longe da meta</div>
+  <div class="subtitle">Pedidos com chegada dentro de 2 minutos nos cinco exemplos resolvidos. A linha de base mede distância em linha reta e usa a velocidade recente.</div>
+  <svg class="chart" id="chBaseline" role="img" aria-label="Acerto da linha de base por linha de ônibus"></svg>
+  <details><summary>Ver tabela</summary><table id="tbBaseline"></table></details>
+  <p class="callout">A linha 483 é a pior porque tem dois veículos com relógio errado. No caso principal, a linha de base faz 41,4% e a regra de 1,3 minuto por ponto faz 46,0%.</p>
+</div>
+
+<div class="card chart-card">
+  <div class="title">Tempo histórico do trecho contra a regra simples</div>
+  <div class="subtitle">Chegadas de 21/11 dentro de 2 minutos, por distância no tempo até o ponto. Medianas dos trechos calculadas em 7 e 14/11.</div>
+  <div class="legend"><span><i style="background:var(--series-1)"></i>Tempo histórico do trecho</span><span><i style="background:var(--series-2)"></i>Regra de 1,3 min por ponto</span></div>
+  <svg class="chart" id="chHorizonte" role="img" aria-label="Acerto por distância no tempo, tempo histórico contra regra simples"></svg>
+  <details><summary>Ver tabela</summary><table id="tbHorizonte"></table></details>
+  <p class="callout">O mesmo trecho varia pouco entre sábados: a diferença entre os tempos lentos e os rápidos fica em torno de 32 segundos na mediana. O teste parte do ônibus exatamente num ponto, então o número real no caso principal tende a ser menor.</p>
+</div>
+
+<div class="grid2" style="margin-top:16px">
+  <div class="card tile"><div class="label">Comboios em 21/11</div><div class="value">8,1%</div><div class="note">passagens a menos de 2 min do ônibus anterior da mesma linha</div></div>
+  <div class="card tile"><div class="label">Buracos em 21/11</div><div class="value">10,0%</div><div class="note">intervalos maiores que o dobro do normal da linha</div></div>
+</div>
+
+<div class="card chart-card">
+  <div class="title">Linhas com mais comboios</div>
+  <div class="subtitle">Percentual das passagens com menos de 2 minutos de intervalo, 21/11. Candidatos naturais para o detector do Nível 2.</div>
+  <svg class="chart" id="chComboio" role="img" aria-label="Linhas com mais comboios"></svg>
+  <details><summary>Ver tabela</summary><table id="tbComboio"></table></details>
+</div>
+
+<h2>Leitura para o projeto</h2>
+<div class="grid2" style="margin-top:12px">
+  <div class="card">
+    <h3>Nível 1 é cálculo, não modelo de linguagem</h3>
+    <p style="margin-top:8px">Projetar o ônibus no traçado e somar os tempos históricos dos trechos à frente deve passar bem dos 46% da regra simples. A queda acima de 10 minutos é onde trânsito ao vivo e paradas mais pesam.</p>
+  </div>
+  <div class="card">
+    <h3>O agente entra nos Níveis 2 e 3</h3>
+    <p style="margin-top:8px">Regras detectam comboio, buraco e desvio com evidência. Um segundo modelo faz a triagem e sugere o texto. Um operador decide, e cada decisão fica registrada.</p>
+  </div>
+</div>
+
+<footer>
+  Fonte dos dados: SMTR, Prefeitura do Rio de Janeiro, via repositório do Builders Day Rio. Texto oficial do desafio no Anexo I da Consulta Pública Desafio Rio 2025, páginas 32 a 40. Números calculados em 28/11/2026 com os scripts da organização e uma análise exploratória própria. Os eventos são candidatos, não ocorrências confirmadas pela SMTR.
+</footer>
+
+</div>
+<div class="tooltip" id="tip" role="tooltip"><div class="tv"></div><div class="tl"><i></i><span></span></div></div>
+</div>
+
+<script>
+(function () {
+  const NS = "http://www.w3.org/2000/svg";
+  const tip = document.getElementById("tip");
+  const fmt = v => v.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%";
+
+  function el(name, attrs, parent) {
+    const e = document.createElementNS(NS, name);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function text(parent, x, y, str, opts) {
+    const t = el("text", Object.assign({ x, y }, opts.attrs || {}), parent);
+    t.textContent = str;
+    t.style.fill = opts.color || "var(--text-secondary)";
+    t.style.fontSize = (opts.size || 13) + "px";
+    if (opts.weight) t.style.fontWeight = opts.weight;
+    return t;
+  }
+  function showTip(evt, value, label, color) {
+    tip.querySelector(".tv").textContent = value;
+    tip.querySelector(".tl span").textContent = label;
+    tip.querySelector(".tl i").style.background = color;
+    tip.style.display = "block";
+    let x, y;
+    if (evt.clientX !== undefined && evt.type !== "focus") { x = evt.clientX; y = evt.clientY; }
+    else { const r = evt.target.getBoundingClientRect(); x = r.right; y = r.top; }
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    tip.style.left = Math.min(x + 14, window.innerWidth - w - 8) + "px";
+    tip.style.top = Math.max(8, y - h - 10) + "px";
+  }
+  function hideTip() { tip.style.display = "none"; }
+  function bindTip(node, value, label, color) {
+    node.setAttribute("tabindex", "0");
+    node.setAttribute("aria-label", label + ": " + value);
+    node.addEventListener("pointermove", e => showTip(e, value, label, color));
+    node.addEventListener("pointerleave", hideTip);
+    node.addEventListener("focus", e => showTip(e, value, label, color));
+    node.addEventListener("blur", hideTip);
+  }
+  function fillTable(id, head, rows) {
+    const t = document.getElementById(id);
+    const tr = document.createElement("tr");
+    head.forEach((h, i) => { const th = document.createElement("th"); th.textContent = h; if (i) th.className = "n"; tr.appendChild(th); });
+    t.appendChild(tr);
+    rows.forEach(r => {
+      const row = document.createElement("tr");
+      r.forEach((c, i) => { const td = document.createElement("td"); td.textContent = c; if (i) td.className = "n"; row.appendChild(td); });
+      t.appendChild(row);
+    });
+  }
+  function hPath(x0, y, w, h) {
+    const r = Math.min(4, w / 2, h / 2);
+    return `M${x0},${y} H${x0 + w - r} Q${x0 + w},${y} ${x0 + w},${y + r} V${y + h - r} Q${x0 + w},${y + h} ${x0 + w - r},${y + h} H${x0} Z`;
+  }
+  function vPath(x, yb, w, hgt) {
+    const r = Math.min(4, w / 2, hgt);
+    const yt = yb - hgt;
+    return `M${x},${yb} V${yt + r} Q${x},${yt} ${x + r},${yt} H${x + w - r} Q${x + w},${yt} ${x + w},${yt + r} V${yb} Z`;
+  }
+
+  // Horizontal bar chart, single series
+  function hbar(id, data, opts) {
+    const svg = document.getElementById(id);
+    const W = 820, labelW = opts.labelW || 230, right = 60, rowH = 34, barH = 18, top = 8;
+    const H = top + data.length * rowH + 28;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const plotW = W - labelW - right, max = opts.max;
+    const sx = v => labelW + (v / max) * plotW;
+    const yBase = top + data.length * rowH;
+    opts.ticks.forEach(t => {
+      el("line", { x1: sx(t), x2: sx(t), y1: top, y2: yBase, "stroke-width": 1 }, svg).style.stroke = t === 0 ? "var(--axis)" : "var(--grid)";
+      text(svg, sx(t), yBase + 18, t + "%", { size: 12, attrs: { "text-anchor": "middle" } });
+    });
+    if (opts.ref) {
+      const ln = el("line", { x1: sx(opts.ref.v), x2: sx(opts.ref.v), y1: top - 4, y2: yBase, "stroke-width": 1.5 }, svg);
+      ln.style.stroke = "var(--text-primary)";
+      text(svg, sx(opts.ref.v) - 6, top + 8, opts.ref.label, { size: 12, color: "var(--text-primary)", weight: 600, attrs: { "text-anchor": "end" } });
+    }
+    data.forEach((d, i) => {
+      const y = top + i * rowH + (rowH - barH) / 2;
+      text(svg, labelW - 12, y + barH / 2 + 4, d.label, { size: 13, color: "var(--text-primary)", attrs: { "text-anchor": "end" } });
+      const p = el("path", { d: hPath(sx(0), y, sx(d.v) - sx(0), barH), class: "mark" }, svg);
+      p.style.fill = "var(--series-1)";
+      text(svg, sx(d.v) + 8, y + barH / 2 + 4, fmt(d.v), { size: 13, color: "var(--text-primary)" });
+      // larger hit area
+      const hit = el("rect", { x: 0, y: top + i * rowH, width: W, height: rowH, fill: "transparent" }, svg);
+      bindTip(hit, fmt(d.v), d.label, "var(--series-1)");
+    });
+  }
+
+  // Grouped columns, two series
+  function grouped(id, groups, series, opts) {
+    const svg = document.getElementById(id);
+    const W = 820, H = 300, left = 44, right = 16, top = 16, bottom = 40;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const plotW = W - left - right, plotH = H - top - bottom, yb = top + plotH;
+    const sy = v => yb - (v / 100) * plotH;
+    [0, 25, 50, 75, 100].forEach(t => {
+      el("line", { x1: left, x2: W - right, y1: sy(t), y2: sy(t), "stroke-width": 1 }, svg).style.stroke = t === 0 ? "var(--axis)" : "var(--grid)";
+      text(svg, left - 8, sy(t) + 4, t + "%", { size: 12, attrs: { "text-anchor": "end" } });
+    });
+    const ref = el("line", { x1: left, x2: W - right, y1: sy(90), y2: sy(90), "stroke-width": 1.5 }, svg);
+    ref.style.stroke = "var(--text-primary)";
+    text(svg, left + 6, sy(90) - 6, "Meta 90%", { size: 12, color: "var(--text-primary)", weight: 600 });
+    const gw = plotW / groups.length, bw = 24, gap = 2;
+    groups.forEach((g, gi) => {
+      const cx = left + gw * gi + gw / 2;
+      const totalW = series.length * bw + (series.length - 1) * gap;
+      series.forEach((s, si) => {
+        const v = g.values[si];
+        const x = cx - totalW / 2 + si * (bw + gap);
+        const p = el("path", { d: vPath(x, yb, bw, yb - sy(v)), class: "mark" }, svg);
+        p.style.fill = s.color;
+        const lbl = text(svg, x + bw / 2, sy(v) - 6, fmt(v).replace(",0", ""), { size: 12, color: "var(--text-primary)", attrs: { "text-anchor": "middle" } });
+        lbl.style.stroke = "var(--surface-1)"; lbl.style.strokeWidth = "4px"; lbl.style.paintOrder = "stroke"; lbl.style.strokeLinejoin = "round";
+        const hit = el("rect", { x: x - 6, y: top, width: bw + 12, height: plotH, fill: "transparent" }, svg);
+        bindTip(hit, fmt(v), s.name + " · " + g.label, s.color);
+      });
+      text(svg, cx, yb + 22, g.label, { size: 13, color: "var(--text-primary)", attrs: { "text-anchor": "middle" } });
+    });
+  }
+
+  // Data
+  const qual = [
+    { label: "Velocidade igual a zero", v: 30.0 },
+    { label: "Sem traçado informado", v: 17.1 },
+    { label: "Sem linha informada", v: 6.0 },
+    { label: "Repetido (veículo e horário)", v: 5.2 },
+    { label: "Recebido mais de 10 min depois", v: 0.3 },
+  ];
+  hbar("chQualidade", qual, { max: 40, ticks: [0, 10, 20, 30, 40], labelW: 240 });
+  fillTable("tbQualidade", ["Problema", "Sábado A", "Sábado B"], [
+    ["Velocidade igual a zero", "30%", "30%"],
+    ["Sem traçado informado", "17,2%", "16,9%"],
+    ["Sem linha informada", "6,3%", "5,7%"],
+    ["Repetido (veículo e horário)", "5,1%", "5,3%"],
+    ["Recebido mais de 10 min depois", "0,36%", "0,21%"],
+  ]);
+
+  const base = [
+    { label: "867 · Barra de Guaratiba", v: 46.9, med: "2,2 min", n: 806 },
+    { label: "629 · Irajá - Saens Peña", v: 45.2, med: "2,4 min", n: 1158 },
+    { label: "863 · Rio das Pedras - Barra", v: 42.6, med: "2,7 min", n: 460 },
+    { label: "557 · Rio das Pedras - Copacabana", v: 38.3, med: "2,9 min", n: 1061 },
+    { label: "483 · Penha - General Osório", v: 26.1, med: "4,8 min", n: 708 },
+  ];
+  hbar("chBaseline", base, { max: 100, ticks: [0, 25, 50, 75, 100], labelW: 260, ref: { v: 90, label: "Meta 90%" } });
+  fillTable("tbBaseline", ["Linha", "Dentro de 2 min", "Erro mediano", "Pedidos medidos"],
+    base.map(d => [d.label, fmt(d.v), d.med, d.n.toLocaleString("pt-BR")]));
+
+  const series = [{ name: "Tempo histórico do trecho", color: "var(--series-1)" }, { name: "Regra de 1,3 min por ponto", color: "var(--series-2)" }];
+  const hz = [
+    { label: "Até 5 min", values: [97.3, 69.9] },
+    { label: "5 a 10 min", values: [84.9, 35.5] },
+    { label: "10 a 20 min", values: [66.0, 35.0] },
+    { label: "Total", values: [83.8, 48.2] },
+  ];
+  grouped("chHorizonte", hz, series);
+  fillTable("tbHorizonte", ["Distância no tempo", "Tempo histórico do trecho", "Regra de 1,3 min por ponto"],
+    hz.map(g => [g.label, fmt(g.values[0]), fmt(g.values[1])]));
+
+  const comb = [
+    { label: "355", v: 64 }, { label: "239", v: 43 }, { label: "SV774", v: 40 }, { label: "SV866", v: 36 }, { label: "867", v: 34 },
+  ];
+  hbar("chComboio", comb, { max: 80, ticks: [0, 20, 40, 60, 80], labelW: 90 });
+  fillTable("tbComboio", ["Linha", "Passagens em comboio"], comb.map(d => [d.label, fmt(d.v)]));
+
+  // Theme toggle
+  document.getElementById("themeBtn").addEventListener("click", () => {
+    const root = document.documentElement;
+    const cur = root.getAttribute("data-theme") ||
+      (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    root.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
+  });
+})();
+</script>
+</body>
+</html>

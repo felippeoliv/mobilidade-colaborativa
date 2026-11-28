@@ -1,0 +1,13 @@
+{"gramatica": "tabela", "variante": "com-cabecalho-lateral",
+ "titulo": "Os arquivos de entrega",
+ "subtitulo": "Formato e peso de cada CSV que vai para os jurados",
+ "destaque": "obrigatorio",
+ "nota": "Chave de cada pedido: feita_em, id_veiculo e stop_id. Horários em UTC e identificadores sempre como texto.",
+ "conteudo": {"canto": "Arquivo",
+  "colunas": [{"id": "colunas", "rotulo": "Colunas principais"}, {"id": "obrigatorio", "rotulo": "Obrigatório"}, {"id": "avaliacao", "rotulo": "Como é avaliado"}],
+  "linhas": [
+   {"rotulo": "previsoes-caso-principal.csv", "celulas": ["feita_em, id_veiculo, stop_id, chegada_prevista", "Sim, branco conta como erro", "Script com as chegadas dos jurados"]},
+   {"rotulo": "previsoes-caso-adicional.csv", "celulas": ["feita_em, id_veiculo, stop_id, chegada_prevista", "Sim", "Script com as chegadas dos jurados"]},
+   {"rotulo": "eventos.csv", "celulas": ["tipo, servico, evidencia, confianca, modelo_detector", "Não, mas pesa", "Jurados leem a evidência"]},
+   {"rotulo": "decisoes.csv", "celulas": ["recomendacao, decisao_humana, operador, texto_final", "Não, mas pesa", "Pessoa decidindo e decisão registrada"]}
+  ]}}

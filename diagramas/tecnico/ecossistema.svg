@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2022 1172" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" data-palavras="141">
+<title>Ecossistema de dados do projeto</title>
+<style>
+:root{--paper:#FAFAF7;--ink:#1C1D21;--muted:#5E6068;--faint:#9294A0;--line:#A9AAB2;--divider:#E2E2DC;--node:#FFFFFF;--fill-1:#F1F1ED;--fill-2:#E5E5E0;--fill-3:#D3D3CD;--accent:#2F5E8E;--accent-bg:#E6EDF5;--accent-ink:#234A72;--seq-1:#E3EAF2;--seq-2:#C3D2E3;--seq-3:#94B0CF;--seq-4:#5F84AF;--seq-5:#3B6290;--on-strong:#FFFFFF;--on-ink:#FFFFFF;--zona-1:#3D74C9;--zona-1-bg:#F1F5FC;--zona-1-ink:#2C5FAE;--zona-2:#C45CA9;--zona-2-bg:#FBF2F8;--zona-2-ink:#A4418C;--zona-3:#2E9A7A;--zona-3-bg:#EFF8F4;--zona-3-ink:#227A60;--alerta:#DB7F2B;--alerta-ink:#B4621A}
+#dark:target ~ #art{--paper:transparent;--ink:#ECECF1;--muted:#A7A9B4;--faint:#767884;--line:#5D5F69;--divider:#2C2C33;--node:#1D1E24;--fill-1:#202128;--fill-2:#272830;--fill-3:#32333C;--accent:#3F6FA6;--accent-bg:#1A2838;--accent-ink:#A9C6E8;--seq-1:#1A2533;--seq-2:#203247;--seq-3:#2A4363;--seq-4:#355883;--seq-5:#4470A6;--on-strong:#F4F6FA;--on-ink:#15161A;--zona-1:#5B93E8;--zona-1-bg:#1A212C;--zona-1-ink:#6FA3F0;--zona-2:#E39AD4;--zona-2-bg:#271E26;--zona-2-ink:#EDA4DE;--zona-3:#4CC2A0;--zona-3-bg:#18241F;--zona-3-ink:#62D0AE;--alerta:#E8924A;--alerta-ink:#F2A262}
+#light:target ~ #art{--paper:transparent}
+text{font-family:Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif}
+</style>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker>
+<marker id="arr-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker>
+<marker id="arr-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker>
+<marker id="arr-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker>
+</defs>
+<view id="dark" viewBox="0 0 2022 1172"/>
+<view id="light" viewBox="0 0 2022 1172"/>
+<g id="art">
+<rect width="2022" height="1172" fill="var(--paper)"/>
+<text x="1011.0" y="73.8" font-size="34" fill="var(--ink)" text-anchor="middle" font-weight="700" id="titulo">Ecossistema de dados do projeto</text>
+<text x="1011.0" y="109.0" font-size="18" fill="var(--muted)" text-anchor="middle" id="subtitulo">O que vem da SMTR ao vivo, do lake, do repositório da trilha e do cidadão</text>
+<defs><marker id="arq-zona-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--zona-1)"/></marker><marker id="arq-zona-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--zona-2)"/></marker><marker id="arq-zona-3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--zona-3)"/></marker><marker id="arq-alerta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--alerta)"/></marker></defs>
+<rect x="354.6" y="192.5" width="1184.6" height="221.8" rx="22" fill="var(--zona-1-bg)" stroke="var(--zona-1)" stroke-width="2" id="vivo" data-role="zone"/>
+<text x="374.6" y="171.7" font-size="22" fill="var(--zona-1-ink)" text-anchor="start" font-weight="700" id="vivo-rotulo">SMTR ao vivo, aberto e sem chave</text>
+<rect x="354.6" y="524.6" width="1184.6" height="204.0" rx="22" fill="var(--zona-2-bg)" stroke="var(--zona-2)" stroke-width="2" id="projeto" data-role="zone"/>
+<text x="374.6" y="503.8" font-size="22" fill="var(--zona-2-ink)" text-anchor="start" font-weight="700" id="projeto-rotulo">Nosso monitor</text>
+<rect x="354.6" y="858.7" width="1184.6" height="223.1" rx="22" fill="var(--zona-3-bg)" stroke="var(--zona-3)" stroke-width="2" id="lake" data-role="zone"/>
+<text x="374.6" y="837.8" font-size="22" fill="var(--zona-3-ink)" text-anchor="start" font-weight="700" id="lake-rotulo">Lake da SMTR, BigQuery rj-smtr</text>
+<path d="M402.6 254.5 A156.7 14 0 0 1 715.9 254.5 V356.3 A156.7 14 0 0 1 402.6 356.3 Z" fill="var(--node)" stroke="var(--zona-1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" id="gtfs" data-role="box"/>
+<path d="M402.6 254.5 A156.7 14 0 0 0 715.9 254.5" fill="none" stroke="var(--zona-1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="559.2" y="305.4" font-size="18" fill="var(--ink)" text-anchor="middle" font-weight="700">GTFS planejado</text>
+<text x="559.2" y="329.6" font-size="16" fill="var(--muted)" text-anchor="middle">dados.mobilidade.rio</text>
+<rect x="755.9" y="240.5" width="313.0" height="129.8" rx="16" fill="var(--node)" stroke="var(--zona-1)" stroke-width="2" id="api-frota" data-role="box"/>
+<text x="912.4" y="272.2" font-size="18" fill="var(--ink)" text-anchor="middle" font-weight="700">API Centralizada</text>
+<text x="912.4" y="296.3" font-size="16" fill="var(--muted)" text-anchor="middle">its.mobilidade.rio</text>
+<text x="912.4" y="329.2" font-size="15" fill="var(--muted)" text-anchor="middle">GPS de ônibus, BRT e VLT,</text>
+<text x="912.4" y="349.0" font-size="15" fill="var(--muted)" text-anchor="middle">um minuto por consulta</text>
+<rect x="1108.9" y="240.5" width="382.2" height="129.8" rx="16" fill="var(--fill-1)" stroke="var(--fill-3)" stroke-width="1.5" id="gtfs-rt" data-role="box"/>
+<text x="1300.0" y="282.1" font-size="18" fill="var(--ink)" text-anchor="middle" font-weight="700">GTFS-RT</text>
+<text x="1300.0" y="306.2" font-size="16" fill="var(--muted)" text-anchor="middle">ônibus e BRT, protobuf</text>
+<text x="1300.0" y="339.1" font-size="15" fill="var(--muted)" text-anchor="middle">Posições filtradas por viagem válida</text>
+<path d="M402.6 586.6 A183.0 14 0 0 1 768.6 586.6 V670.6 A183.0 14 0 0 1 402.6 670.6 Z" fill="var(--node)" stroke="var(--zona-2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" id="relatos" data-role="box"/>
+<path d="M402.6 586.6 A183.0 14 0 0 0 768.6 586.6" fill="none" stroke="var(--zona-2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="585.6" y="628.6" font-size="18" fill="var(--ink)" text-anchor="middle" font-weight="700">Relatos do cidadão</text>
+<text x="585.6" y="652.7" font-size="16" fill="var(--muted)" text-anchor="middle">lotação, localização, condições</text>
+<rect x="808.6" y="572.6" width="311.7" height="112.0" rx="16" fill="var(--node)" stroke="var(--alerta)" stroke-width="2.5" id="motor" data-role="box"/>
+<text x="964.5" y="605.2" font-size="18" fill="var(--ink)" text-anchor="middle" font-weight="700">Motor de</text>
+<text x="964.5" y="629.0" font-size="18" fill="var(--ink)" text-anchor="middle" font-weight="700">cruzamento</text>
+<text x="964.5" y="662.3" font-size="15" fill="var(--muted)" text-anchor="middle">Cruza relato, frota e histórico</text>
+<rect x="1180.3" y="572.6" width="310.8" height="92.0" rx="16" fill="var(--fill-1)" stroke="var(--fill-3)" stroke-width="1.5"/>
+<rect x="1170.3" y="582.6" width="310.8" height="92.0" rx="16" fill="var(--fill-1)" stroke="var(--fill-3)" stroke-width="1.5"/>
+<rect x="1160.3" y="592.6" width="310.8" height="92.0" rx="16" fill="var(--fill-1)" stroke="var(--fill-3)" stroke-width="1.5" id="saidas" data-role="box"/>
+<text x="1325.7" y="621.6" font-size="18" fill="var(--ink)" text-anchor="middle" font-weight="700">Saídas</text>
+<text x="1325.7" y="645.7" font-size="16" fill="var(--muted)" text-anchor="middle">previsões, eventos, alertas</text>
+<path d="M402.6 920.7 A133.9 14 0 0 1 670.4 920.7 V1023.7 A133.9 14 0 0 1 402.6 1023.7 Z" fill="var(--node)" stroke="var(--fill-3)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" id="passageiro-hora" data-role="box"/>
+<path d="M402.6 920.7 A133.9 14 0 0 0 670.4 920.7" fill="none" stroke="var(--fill-3)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="536.5" y="960.3" font-size="18" fill="var(--ink)" text-anchor="middle" font-weight="700">Passageiros</text>
+<text x="536.5" y="984.1" font-size="18" fill="var(--ink)" text-anchor="middle" font-weight="700">por hora</text>
+<text x="536.5" y="1008.2" font-size="16" fill="var(--muted)" text-anchor="middle">por linha e por quadrícula</text>
+<path d="M710.4 920.7 A120.1 14 0 0 1 950.6 920.7 V1023.7 A120.1 14 0 0 1 710.4 1023.7 Z" fill="var(--node)" stroke="var(--zona-3)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" id="transacao" data-role="box"/>
+<path d="M710.4 920.7 A120.1 14 0 0 0 950.6 920.7" fill="none" stroke="var(--zona-3)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="830.5" y="972.2" font-size="18" fill="var(--ink)" text-anchor="middle" font-weight="700">Embarques do Jaé</text>
+<text x="830.5" y="996.3" font-size="16" fill="var(--muted)" text-anchor="middle">bilhetagem.transacao</text>
+<path d="M990.6 920.7 A100.0 14 0 0 1 1190.6 920.7 V1023.7 A100.0 14 0 0 1 990.6 1023.7 Z" fill="var(--node)" stroke="var(--fill-3)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" id="viagem-transacao" data-role="box"/>
+<path d="M990.6 920.7 A100.0 14 0 0 0 1190.6 920.7" fill="none" stroke="var(--fill-3)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1090.6" y="960.3" font-size="18" fill="var(--ink)" text-anchor="middle" font-weight="700">Embarques</text>
+<text x="1090.6" y="984.1" font-size="18" fill="var(--ink)" text-anchor="middle" font-weight="700">por viagem</text>
+<text x="1090.6" y="1008.2" font-size="16" fill="var(--muted)" text-anchor="middle">monitoramento</text>
+<path d="M1230.6 920.7 A130.3 14 0 0 1 1491.1 920.7 V1023.7 A130.3 14 0 0 1 1230.6 1023.7 Z" fill="var(--node)" stroke="var(--fill-3)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" id="gps-validador" data-role="box"/>
+<path d="M1230.6 920.7 A130.3 14 0 0 0 1491.1 920.7" fill="none" stroke="var(--fill-3)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1360.9" y="972.2" font-size="18" fill="var(--ink)" text-anchor="middle" font-weight="700">GPS dos validadores</text>
+<text x="1360.9" y="996.3" font-size="16" fill="var(--muted)" text-anchor="middle">com temperatura</text>
+<rect x="48.0" y="592.6" width="160.0" height="72.0" rx="36.0" fill="var(--fill-1)" stroke="var(--fill-3)" stroke-width="1.5" id="cidadao" data-role="box"/>
+<text x="128.0" y="633.5" font-size="18" fill="var(--ink)" text-anchor="middle" font-weight="700">Cidadão</text>
+<rect x="1721.1" y="572.6" width="253.4" height="98.3" rx="16" fill="var(--fill-1)" stroke="var(--fill-3)" stroke-width="1.5"/>
+<rect x="1711.1" y="582.6" width="253.4" height="98.3" rx="16" fill="var(--fill-1)" stroke="var(--fill-3)" stroke-width="1.5"/>
+<rect x="1701.1" y="592.6" width="253.4" height="98.3" rx="16" fill="var(--fill-1)" stroke="var(--fill-3)" stroke-width="1.5" id="repo" data-role="box"/>
+<text x="1837.8" y="620.3" font-size="18" fill="var(--ink)" text-anchor="middle" font-weight="700">Repositório da trilha</text>
+<text x="1837.8" y="653.6" font-size="15" fill="var(--muted)" text-anchor="middle">Casos, histórico e exemplos</text>
+<path d="M214.0 628.6 L396.6 628.6" fill="none" stroke="var(--zona-2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arq-zona-2)" id="lig-cidadao-relatos"/>
+<text x="284.3" y="593.5" font-size="15" fill="var(--muted)" text-anchor="middle">WhatsApp,</text>
+<text x="284.3" y="613.3" font-size="15" fill="var(--muted)" text-anchor="middle">texto ou áudio</text>
+<path d="M774.6 628.6 L802.6 628.6" fill="none" stroke="var(--alerta)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arq-alerta)" id="lig-relatos-motor"/>
+<path d="M1126.3 628.6 L1154.3 628.6" fill="none" stroke="var(--alerta)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arq-alerta)" id="lig-motor-saidas"/>
+<path d="M691.9 376.3 L691.9 566.6" fill="none" stroke="var(--zona-1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arq-zona-1)" id="lig-gtfs-relatos"/>
+<text x="675.9" y="455.7" font-size="15" fill="var(--muted)" text-anchor="end">Ponto e linha do relato</text>
+<path d="M1044.9 376.3 L1044.9 566.6" fill="none" stroke="var(--alerta)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arq-alerta)" id="lig-api-frota-motor"/>
+<text x="1060.9" y="455.7" font-size="15" fill="var(--alerta-ink)" text-anchor="start">Posição ao vivo, até 60 s</text>
+<path d="M926.6 900.7 L926.6 690.6" fill="none" stroke="var(--alerta)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arq-alerta)" id="lig-transacao-motor"/>
+<text x="942.6" y="770.0" font-size="15" fill="var(--alerta-ink)" text-anchor="start">Embarques, cerca</text>
+<text x="942.6" y="789.8" font-size="15" fill="var(--alerta-ink)" text-anchor="start">de 3 h depois</text>
+<path d="M1695.1 631.8 L1545.1 631.8" fill="none" stroke="var(--zona-2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arq-zona-2)" id="lig-repo-projeto"/>
+<text x="1617.1" y="596.7" font-size="15" fill="var(--muted)" text-anchor="middle">Treino e entrega</text>
+<text x="1617.1" y="616.5" font-size="15" fill="var(--muted)" text-anchor="middle">dos CSVs</text>
+<text x="1011.0" y="1120.4" font-size="14" fill="var(--muted)" text-anchor="middle" font-style="italic" id="nota">Endpoints antigos de dados.mobilidade.rio desligam até 30/11/2026. Fonte: SMTR, Prefeitura do Rio.</text>
+</g>
+</svg>

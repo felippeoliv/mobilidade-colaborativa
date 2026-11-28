@@ -1,0 +1,51 @@
+{
+  "_comentario": "Pacote que o detector (regras + confianca.py) entrega ao triador (LLM B, de outro fornecedor). Tudo o que o triador precisa cabe aqui; ele não lê o GPS bruto. Exemplo inventado.",
+  "evento": {
+    "id_evento": "ev-0107",
+    "tipo": "buraco",
+    "detectado_em": "2026-01-03T14:08:40Z",
+    "horario_simulado": "2026-01-03T14:08:40Z",
+    "servico": "629",
+    "sentido_destino": "Saens Peña",
+    "shape_id": "ue02",
+    "id_veiculo": null,
+    "stop_id": "XXXX",
+    "stop_name": "Ponto exemplo",
+    "pontos_afetados": ["XXXX", "YYYY", "ZZZZ"],
+    "modelo_detector": "regra-intervalo-v1"
+  },
+  "metricas": {
+    "observado": {"intervalo_min": 31},
+    "historico": {"mediana_min": 9, "p95_min": 17, "fonte": "chegadas observadas 07, 14 e 21/11, mesmo trecho, 10h a 11h30"},
+    "planejado": {"headway_gtfs_min": 10, "fonte": "frequencies.txt, S_REG"},
+    "razao_vs_mediana": 3.4
+  },
+  "confianca_detector": 0.82,
+  "decomposicao": {"c_regra": 0.73, "q": 1.0, "a_favor": [0.162, 0.058, 0.15], "contra": [], "relatos_independentes": 2, "relatos_recebidos": 2},
+  "evidencia_texto": [
+    "gps: última passagem de SA-00412 no ponto às 13:37:10Z (interpolada entre registros de 13:37:02Z e 13:37:19Z)",
+    "gps: próximo veículo da linha, SA-01877, a 2,1 km antes do ponto, ETA 14:14Z (previsão nível 1, erro típico 1,6 min)",
+    "historico: intervalo de 31 min é maior que o p95 de 17 min deste trecho no sábado de manhã",
+    "relato rl-...0042 (reputação 0,8, a 40 m do traçado, há 3 min): 'tô no ponto faz 25 min e nada do 629'",
+    "relato rl-...0047 (reputação 0,5, citou ponto do traçado, há 6 min): 'cadê o 629 sentido Tijuca'"
+  ],
+  "qualidade": {"idade_ultimo_gps_s": 34, "flags": [], "pct_registros_sem_shape_na_linha_15min": 0.12},
+  "contexto_linha": {
+    "veiculos_ativos_no_sentido": 9,
+    "eventos_abertos_na_linha": [{"id_evento": "ev-0102", "tipo": "comboio", "detectado_em": "2026-01-03T13:52:00Z", "status": "aceito_nao_avisar"}],
+    "lotacao_tipica_jae": {"embarques_por_viagem_mediana": 29, "percentil_agora": null, "nota": "Jaé chega horas depois; valor é do histórico da linha e hora"},
+    "assinantes_afetados": 37
+  },
+  "decisoes_parecidas": [
+    {"id_evento": "ev-0001", "tipo": "buraco", "confianca_triagem": 0.80, "recomendacao": "avisar", "decisao_humana": "ajustou", "texto_final": "Linha 371 para Praça Seca com atraso. Próximo ônibus em cerca de 6 min no ponto Albano."}
+  ],
+  "politica_do_tipo": {"limiar_avisar": 0.60, "condicao_extra": "espera adicional >= 8 min e próximo veículo com ETA conhecida", "publico": "assinantes do trecho a jusante"},
+  "resposta_esperada": {
+    "confianca_triagem": "0 a 1",
+    "recomendacao": "avisar | nao_avisar | so_operador",
+    "texto_sugerido": "até 160 caracteres, sem jargão, com o próximo ônibus se houver",
+    "justificativa": "1 a 2 frases citando evidências pelo índice",
+    "evidencias_usadas": "[0, 1, 2]",
+    "efeito_gtfs_rt": "SIGNIFICANT_DELAYS | DETOUR | REDUCED_SERVICE | OTHER_EFFECT | null"
+  }
+}

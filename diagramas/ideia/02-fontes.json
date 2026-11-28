@@ -1,0 +1,32 @@
+{
+ "gramatica": "ramificado",
+ "variante": "convergencia",
+ "titulo": "O que alimenta o dataset",
+ "subtitulo": "Três entradas vêm do cidadão, pelo WhatsApp e outros canais, e uma vem da própria frota",
+ "destaque": "dataset",
+ "conteudo": {
+  "origens": [
+   {
+    "rotulo": "Frotas cadastradas",
+    "condicao": "as que o cidadão mais usa"
+   },
+   {
+    "rotulo": "Geolocalização",
+    "condicao": "áreas que o cidadão percorre"
+   },
+   {
+    "rotulo": "Relatos do cidadão",
+    "condicao": "lotação e condições, por texto ou áudio"
+   },
+   {
+    "rotulo": "Dados da frota",
+    "condicao": "ao longo do tempo"
+   }
+  ],
+  "resultado": {
+   "id": "dataset",
+   "rotulo": "Dataset contextualizado",
+   "texto": "Informação pro cidadão e insights pro operador"
+  }
+ }
+}

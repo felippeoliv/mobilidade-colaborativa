@@ -1,0 +1,12 @@
+{"gramatica": "fluxo", "variante": "fases-com-detalhe",
+ "titulo": "Do GPS bruto à nota de previsão",
+ "subtitulo": "As etapas que todo pipeline da trilha percorre, com os cuidados de cada uma",
+ "destaque": "ligar",
+ "conteudo": {"etapas": [
+   {"id": "ler", "rotulo": "Ler", "bullets": ["Uma linha por minuto", "Registros dentro de minuto_utc", "Arquivos .xz ou .gz"]},
+   {"id": "limpar", "rotulo": "Limpar", "bullets": ["Descartar repetidos", "Comparar datetime e minuto_utc", "Tirar posição fora do município"]},
+   {"id": "ligar", "rotulo": "Ligar ao GTFS", "bullets": ["Pelo shape_id, não pelo trip_id", "Traçado, viagem, horários, pontos", "Sábado em calendar.txt"]},
+   {"id": "projetar", "rotulo": "Projetar", "bullets": ["Posição ao longo do traçado", "Ignorar acima de 60 m", "Pontos à frente em ordem"]},
+   {"id": "prever", "rotulo": "Prever", "bullets": ["Só registros disponíveis", "15 próximos pontos", "Resposta em UTC"]},
+   {"id": "medir", "rotulo": "Medir", "bullets": ["Acerto é erro até 2 min", "Pedido em branco é erro", "Script avaliar_previsao.py"]}
+ ]}}

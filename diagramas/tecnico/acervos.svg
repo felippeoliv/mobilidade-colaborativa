@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1364 551" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" data-palavras="135">
+<title>Os quatro acervos da trilha</title>
+<style>
+:root{--paper:#FAFAF7;--ink:#1C1D21;--muted:#5E6068;--faint:#9294A0;--line:#A9AAB2;--divider:#E2E2DC;--node:#FFFFFF;--fill-1:#F1F1ED;--fill-2:#E5E5E0;--fill-3:#D3D3CD;--accent:#2F5E8E;--accent-bg:#E6EDF5;--accent-ink:#234A72;--seq-1:#E3EAF2;--seq-2:#C3D2E3;--seq-3:#94B0CF;--seq-4:#5F84AF;--seq-5:#3B6290;--on-strong:#FFFFFF;--on-ink:#FFFFFF;--zona-1:#3D74C9;--zona-1-bg:#F1F5FC;--zona-1-ink:#2C5FAE;--zona-2:#C45CA9;--zona-2-bg:#FBF2F8;--zona-2-ink:#A4418C;--zona-3:#2E9A7A;--zona-3-bg:#EFF8F4;--zona-3-ink:#227A60;--alerta:#DB7F2B;--alerta-ink:#B4621A}
+#dark:target ~ #art{--paper:transparent;--ink:#ECECF1;--muted:#A7A9B4;--faint:#767884;--line:#5D5F69;--divider:#2C2C33;--node:#1D1E24;--fill-1:#202128;--fill-2:#272830;--fill-3:#32333C;--accent:#3F6FA6;--accent-bg:#1A2838;--accent-ink:#A9C6E8;--seq-1:#1A2533;--seq-2:#203247;--seq-3:#2A4363;--seq-4:#355883;--seq-5:#4470A6;--on-strong:#F4F6FA;--on-ink:#15161A;--zona-1:#5B93E8;--zona-1-bg:#1A212C;--zona-1-ink:#6FA3F0;--zona-2:#E39AD4;--zona-2-bg:#271E26;--zona-2-ink:#EDA4DE;--zona-3:#4CC2A0;--zona-3-bg:#18241F;--zona-3-ink:#62D0AE;--alerta:#E8924A;--alerta-ink:#F2A262}
+#light:target ~ #art{--paper:transparent}
+text{font-family:Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif}
+</style>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker>
+<marker id="arr-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker>
+<marker id="arr-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker>
+<marker id="arr-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker>
+</defs>
+<view id="dark" viewBox="0 0 1364 551"/>
+<view id="light" viewBox="0 0 1364 551"/>
+<g id="art">
+<rect width="1364" height="551" fill="var(--paper)"/>
+<text x="682.0" y="73.8" font-size="34" fill="var(--ink)" text-anchor="middle" font-weight="700" id="titulo">Os quatro acervos da trilha</text>
+<text x="682.0" y="109.0" font-size="18" fill="var(--muted)" text-anchor="middle" id="subtitulo">O que cada pasta traz e para que serve no projeto</text>
+<clipPath id="tabela-recorte"><rect x="47.9" y="153.0" width="1268.2" height="307.7" rx="8"/></clipPath>
+<g clip-path="url(#tabela-recorte)">
+<rect x="47.9" y="153.0" width="1268.2" height="307.7" rx="0" fill="var(--node)" stroke="none"/>
+<rect x="47.9" y="153.0" width="1268.2" height="43.7" rx="0" fill="var(--fill-2)" stroke="none"/>
+<rect x="47.9" y="196.6" width="224.6" height="264.0" rx="0" fill="var(--fill-1)" stroke="none"/>
+<rect x="272.5" y="196.6" width="246.6" height="264.0" rx="0" fill="var(--accent-bg)" stroke="none"/>
+<rect x="272.5" y="153.0" width="246.6" height="43.7" rx="0" fill="var(--accent)" stroke="none"/>
+</g>
+<line x1="47.9" y1="196.6" x2="1316.1" y2="196.6" stroke="var(--line)" stroke-width="1.5"/>
+<line x1="47.9" y1="240.6" x2="1316.1" y2="240.6" stroke="var(--divider)" stroke-width="1.5"/>
+<line x1="47.9" y1="284.6" x2="1316.1" y2="284.6" stroke="var(--divider)" stroke-width="1.5"/>
+<line x1="47.9" y1="328.6" x2="1316.1" y2="328.6" stroke="var(--divider)" stroke-width="1.5"/>
+<line x1="47.9" y1="372.6" x2="1316.1" y2="372.6" stroke="var(--divider)" stroke-width="1.5"/>
+<line x1="47.9" y1="416.6" x2="1316.1" y2="416.6" stroke="var(--divider)" stroke-width="1.5"/>
+<line x1="272.5" y1="153.0" x2="272.5" y2="460.6" stroke="var(--divider)" stroke-width="1.5"/>
+<line x1="519.2" y1="153.0" x2="519.2" y2="460.6" stroke="var(--divider)" stroke-width="1.5"/>
+<line x1="777.7" y1="153.0" x2="777.7" y2="460.6" stroke="var(--divider)" stroke-width="1.5"/>
+<line x1="1021.7" y1="153.0" x2="1021.7" y2="460.6" stroke="var(--divider)" stroke-width="1.5"/>
+<rect x="47.9" y="153.0" width="1268.2" height="307.7" rx="8" fill="none" stroke="var(--divider)" stroke-width="1.5" id="tabela" data-role="box"/>
+<path d="M273.5 154.0 H518.2 V459.6 H273.5 V154.0 Z" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" id="caso-principal" data-role="box"/>
+<text x="65.9" y="179.1" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="canto">Pasta</text>
+<text x="290.5" y="179.1" font-size="16" fill="var(--on-strong)" text-anchor="start" font-weight="700" id="col-caso-principal">Caso principal</text>
+<text x="537.2" y="179.1" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="col-caso-adicional">Caso adicional</text>
+<text x="795.7" y="179.1" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="col-historico">Histórico</text>
+<text x="1039.7" y="179.1" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="col-exemplos">Exemplos</text>
+<text x="65.9" y="223.0" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="linha-recorte">Recorte</text>
+<text x="290.5" y="222.8" font-size="16" fill="var(--accent-ink)" text-anchor="start" id="caso-principal-recorte">Rede inteira, dois sábados</text>
+<text x="537.2" y="222.8" font-size="16" fill="var(--ink)" text-anchor="start" id="caso-adicional-recorte">Linha 371, sábado A</text>
+<text x="795.7" y="222.8" font-size="16" fill="var(--ink)" text-anchor="start" id="historico-recorte">Rede inteira, três sábados</text>
+<text x="1039.7" y="222.8" font-size="16" fill="var(--ink)" text-anchor="start" id="exemplos-recorte">Cinco linhas, sábado 21/11</text>
+<text x="65.9" y="267.0" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="linha-janela-de-gps">Janela de GPS</text>
+<text x="290.5" y="266.8" font-size="16" fill="var(--accent-ink)" text-anchor="start" id="caso-principal-janela-de-gps">10h às 11h10</text>
+<text x="537.2" y="266.8" font-size="16" fill="var(--ink)" text-anchor="start" id="caso-adicional-janela-de-gps">10h às 11h10</text>
+<text x="795.7" y="266.8" font-size="16" fill="var(--ink)" text-anchor="start" id="historico-janela-de-gps">10h às 11h30</text>
+<text x="1039.7" y="266.8" font-size="16" fill="var(--ink)" text-anchor="start" id="exemplos-janela-de-gps">10h às 11h30</text>
+<text x="65.9" y="311.0" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="linha-volume-de-gps">Volume de GPS</text>
+<text x="290.5" y="310.8" font-size="16" fill="var(--accent-ink)" text-anchor="start" id="caso-principal-volume-de-gps">1,8 milhão de registros</text>
+<text x="537.2" y="310.8" font-size="16" fill="var(--ink)" text-anchor="start" id="caso-adicional-volume-de-gps">8.055 registros, 28 veículos</text>
+<text x="795.7" y="310.8" font-size="16" fill="var(--ink)" text-anchor="start" id="historico-volume-de-gps">3,6 milhões de registros</text>
+<text x="1039.7" y="310.8" font-size="16" fill="var(--ink)" text-anchor="start" id="exemplos-volume-de-gps">Recortes do histórico</text>
+<text x="65.9" y="355.0" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="linha-pedidos">Pedidos</text>
+<text x="290.5" y="354.8" font-size="16" fill="var(--accent-ink)" text-anchor="start" id="caso-principal-pedidos">42.480, feitos às 11h10</text>
+<text x="537.2" y="354.8" font-size="16" fill="var(--ink)" text-anchor="start" id="caso-adicional-pedidos">226, feitos às 11h10</text>
+<text x="795.7" y="354.8" font-size="16" fill="var(--ink)" text-anchor="start" id="historico-pedidos">Monte os seus</text>
+<text x="1039.7" y="354.8" font-size="16" fill="var(--ink)" text-anchor="start" id="exemplos-pedidos">A cada 10 min, de 10h20 a 11h10</text>
+<text x="65.9" y="399.0" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="linha-chegadas-observadas">Chegadas observadas</text>
+<text x="290.5" y="398.8" font-size="16" fill="var(--accent-ink)" text-anchor="start" id="caso-principal-chegadas-observadas">Ficam com os jurados</text>
+<text x="537.2" y="398.8" font-size="16" fill="var(--ink)" text-anchor="start" id="caso-adicional-chegadas-observadas">Ficam com os jurados</text>
+<text x="795.7" y="398.8" font-size="16" fill="var(--ink)" text-anchor="start" id="historico-chegadas-observadas">222.870 chegadas</text>
+<text x="1039.7" y="398.8" font-size="16" fill="var(--ink)" text-anchor="start" id="exemplos-chegadas-observadas">Incluídas, com guia</text>
+<text x="65.9" y="443.0" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="linha-uso">Uso</text>
+<text x="290.5" y="442.8" font-size="16" fill="var(--accent-ink)" text-anchor="start" id="caso-principal-uso">Entrega obrigatória</text>
+<text x="537.2" y="442.8" font-size="16" fill="var(--ink)" text-anchor="start" id="caso-adicional-uso">Entrega obrigatória</text>
+<text x="795.7" y="442.8" font-size="16" fill="var(--ink)" text-anchor="start" id="historico-uso">Treinar e validar</text>
+<text x="1039.7" y="442.8" font-size="16" fill="var(--ink)" text-anchor="start" id="exemplos-uso">Conferir o método</text>
+<text x="682.0" y="499.3" font-size="14" fill="var(--muted)" text-anchor="middle" font-style="italic" id="nota">Horários na hora do Rio. Nos dois casos, datas e códigos de veículo foram trocados; aprenda por linha, trecho e horário.</text>
+</g>
+</svg>

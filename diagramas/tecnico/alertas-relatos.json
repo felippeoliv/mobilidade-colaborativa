@@ -1,0 +1,13 @@
+{"gramatica": "tabela", "variante": "com-cabecalho-lateral",
+ "titulo": "Alertas que saem do relato do cidadão",
+ "subtitulo": "Prioridade, prazo da primeira ação e quem age, por tipo",
+ "destaque": "aviso",
+ "nota": "Assédio nunca vira aviso público, e o servidor recusa. Lotação é estratégica: agrupar por linha, sentido e faixa horária antes de agir.",
+ "conteudo": {"canto": "Tipo",
+  "colunas": [{"id": "prioridade", "rotulo": "Prioridade"}, {"id": "prazo", "rotulo": "Prazo"}, {"id": "responsaveis", "rotulo": "Responsáveis"}, {"id": "aviso", "rotulo": "Aviso público"}],
+  "linhas": [
+   {"rotulo": "Assédio ou importunação", "celulas": ["P1", "2 min", "Guarda Municipal ou PM, operadora e CCO", "Proibido"]},
+   {"rotulo": "Condução perigosa", "celulas": ["P2", "10 min", "Operadora e fiscalização", "Não"]},
+   {"rotulo": "Lotação", "celulas": ["P3", "60 min", "Planejamento e operadora", "Não"]},
+   {"rotulo": "Ar-condicionado", "celulas": ["P4", "60 min", "Operadora e fiscalização", "Não"]}
+  ]}}

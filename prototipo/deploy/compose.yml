@@ -1,0 +1,19 @@
+# Monitor Colaborativo na VPS: /docker/monitor-colaborativo (código em ./app, segredos em ./.env).
+# O banco é o serviço do /docker/mobilidade-db, na mesma rede "mobilidade". Traefik (rede do host) faz o HTTPS.
+services:
+  app:
+    build: ./app
+    restart: unless-stopped
+    env_file: .env                     # DATABASE_URL=postgresql://mobilidade_app:<senha>@mobilidade-db-postgres-1:5432/mobilidade
+    mem_limit: 256m
+    networks: [mobilidade]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=mobilidade
+      - traefik.http.routers.monitor-colaborativo.entrypoints=websecure
+      - traefik.http.routers.monitor-colaborativo.rule=Host(`${DOMINIO}`)
+      - traefik.http.routers.monitor-colaborativo.tls.certresolver=letsencrypt
+      - traefik.http.services.monitor-colaborativo.loadbalancer.server.port=8000
+networks:
+  mobilidade:
+    external: true

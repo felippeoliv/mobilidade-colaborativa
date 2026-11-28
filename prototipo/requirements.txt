@@ -1,0 +1,3 @@
+fastapi==0.*
+uvicorn[standard]
+psycopg[binary,pool]

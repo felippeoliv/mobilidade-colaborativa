@@ -1,0 +1,75 @@
+{
+ "gramatica": "tabela",
+ "variante": "com-cabecalho-lateral",
+ "titulo": "O que vem errado em cada campo",
+ "subtitulo": "Problemas conhecidos do GPS e como tratar cada um antes de prever",
+ "destaque": "o-que-fazer",
+ "nota": "Números medidos pela organização em 21/11/2026, das 10h às 11h30. Também há 4,1% de registros repetidos, e servico deve ser lido sempre como texto.",
+ "conteudo": {
+  "canto": "Campo",
+  "colunas": [
+   {
+    "id": "problema",
+    "rotulo": "Problema"
+   },
+   {
+    "id": "tamanho",
+    "rotulo": "Tamanho"
+   },
+   {
+    "id": "o-que-fazer",
+    "rotulo": "O que fazer"
+   }
+  ],
+  "linhas": [
+   {
+    "rotulo": "trip_id",
+    "celulas": [
+     "Quase nunca existe no GTFS",
+     "47% preenchido, 16% válido",
+     "Usar o shape_id"
+    ]
+   },
+   {
+    "rotulo": "shape_id",
+    "celulas": [
+     "Vazio ou inexistente no GTFS",
+     "22% sem traçado válido",
+     "Inferir pela linha ou marcar fora de serviço"
+    ]
+   },
+   {
+    "rotulo": "datetime",
+    "celulas": [
+     "Relógio errado ou reenvio antigo",
+     "0,4% com cerca de 3 h",
+     "Comparar com minuto_utc"
+    ]
+   },
+   {
+    "rotulo": "velocidade",
+    "celulas": [
+     "Unidade não documentada",
+     "31% zero, valores até 999",
+     "Não confiar sem filtro"
+    ]
+   },
+   {
+    "rotulo": "direction_id",
+    "celulas": [
+     "Quase sempre nulo",
+     "92% nulo",
+     "Sentido pelo shape_id em trips.txt"
+    ]
+   },
+   {
+    "rotulo": "Intervalo",
+    "celulas": [
+     "GPS espaçado",
+     "Mediana 10 s, 10% acima de 27 s",
+     "Interpolar entre registros"
+    ]
+   }
+  ]
+ }
+}

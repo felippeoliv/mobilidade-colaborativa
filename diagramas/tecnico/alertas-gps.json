@@ -1,0 +1,14 @@
+{"gramatica": "tabela", "variante": "com-cabecalho-lateral",
+ "titulo": "Alertas que saem do GPS",
+ "subtitulo": "Prioridade, prazo da primeira ação e quem age, por tipo",
+ "destaque": "aviso",
+ "nota": "A prioridade sobe um nível com 2 relatos confirmados ou buraco de 25 min ou mais. Prazos e responsáveis são proposta do time, a validar com a SMTR.",
+ "conteudo": {"canto": "Tipo",
+  "colunas": [{"id": "prioridade", "rotulo": "Prioridade"}, {"id": "prazo", "rotulo": "Prazo"}, {"id": "responsaveis", "rotulo": "Responsáveis"}, {"id": "aviso", "rotulo": "Aviso público"}],
+  "linhas": [
+   {"rotulo": "Buraco de intervalo", "celulas": ["P2", "5 min", "CCO e operadora", "Sim"]},
+   {"rotulo": "Comboio", "celulas": ["P3", "10 min", "CCO e operadora", "Não"]},
+   {"rotulo": "Desvio de itinerário", "celulas": ["P2", "10 min", "CCO, operadora e fiscalização", "Sim"]},
+   {"rotulo": "Rodando sem traçado", "celulas": ["P3", "30 min", "Operadora e equipe de dados", "Não"]},
+   {"rotulo": "GPS sem sinal", "celulas": ["P3", "30 min", "Operadora e equipe de dados", "Não"]}
+  ]}}

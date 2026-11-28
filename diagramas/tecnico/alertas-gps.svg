@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 546" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" data-palavras="97">
+<title>Alertas que saem do GPS</title>
+<style>
+:root{--paper:#FAFAF7;--ink:#1C1D21;--muted:#5E6068;--faint:#9294A0;--line:#A9AAB2;--divider:#E2E2DC;--node:#FFFFFF;--fill-1:#F1F1ED;--fill-2:#E5E5E0;--fill-3:#D3D3CD;--accent:#2F5E8E;--accent-bg:#E6EDF5;--accent-ink:#234A72;--seq-1:#E3EAF2;--seq-2:#C3D2E3;--seq-3:#94B0CF;--seq-4:#5F84AF;--seq-5:#3B6290;--on-strong:#FFFFFF;--on-ink:#FFFFFF;--zona-1:#3D74C9;--zona-1-bg:#F1F5FC;--zona-1-ink:#2C5FAE;--zona-2:#C45CA9;--zona-2-bg:#FBF2F8;--zona-2-ink:#A4418C;--zona-3:#2E9A7A;--zona-3-bg:#EFF8F4;--zona-3-ink:#227A60;--alerta:#DB7F2B;--alerta-ink:#B4621A}
+#dark:target ~ #art{--paper:transparent;--ink:#ECECF1;--muted:#A7A9B4;--faint:#767884;--line:#5D5F69;--divider:#2C2C33;--node:#1D1E24;--fill-1:#202128;--fill-2:#272830;--fill-3:#32333C;--accent:#3F6FA6;--accent-bg:#1A2838;--accent-ink:#A9C6E8;--seq-1:#1A2533;--seq-2:#203247;--seq-3:#2A4363;--seq-4:#355883;--seq-5:#4470A6;--on-strong:#F4F6FA;--on-ink:#15161A;--zona-1:#5B93E8;--zona-1-bg:#1A212C;--zona-1-ink:#6FA3F0;--zona-2:#E39AD4;--zona-2-bg:#271E26;--zona-2-ink:#EDA4DE;--zona-3:#4CC2A0;--zona-3-bg:#18241F;--zona-3-ink:#62D0AE;--alerta:#E8924A;--alerta-ink:#F2A262}
+#light:target ~ #art{--paper:transparent}
+text{font-family:Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif}
+</style>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker>
+<marker id="arr-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker>
+<marker id="arr-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker>
+<marker id="arr-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker>
+</defs>
+<view id="dark" viewBox="0 0 960 546"/>
+<view id="light" viewBox="0 0 960 546"/>
+<g id="art">
+<rect width="960" height="546" fill="var(--paper)"/>
+<text x="480.0" y="73.8" font-size="34" fill="var(--ink)" text-anchor="middle" font-weight="700" id="titulo">Alertas que saem do GPS</text>
+<text x="480.0" y="109.0" font-size="18" fill="var(--muted)" text-anchor="middle" id="subtitulo">Prioridade, prazo da primeira ação e quem age, por tipo</text>
+<clipPath id="tabela-recorte"><rect x="47.9" y="153.0" width="864.3" height="284.8" rx="8"/></clipPath>
+<g clip-path="url(#tabela-recorte)">
+<rect x="47.9" y="153.0" width="864.3" height="284.8" rx="0" fill="var(--node)" stroke="none"/>
+<rect x="47.9" y="153.0" width="864.3" height="64.8" rx="0" fill="var(--fill-2)" stroke="none"/>
+<rect x="47.9" y="217.8" width="221.3" height="220.0" rx="0" fill="var(--fill-1)" stroke="none"/>
+<rect x="762.5" y="217.8" width="149.6" height="220.0" rx="0" fill="var(--accent-bg)" stroke="none"/>
+<rect x="762.5" y="153.0" width="149.6" height="64.8" rx="0" fill="var(--accent)" stroke="none"/>
+</g>
+<line x1="47.9" y1="217.8" x2="912.1" y2="217.8" stroke="var(--line)" stroke-width="1.5"/>
+<line x1="47.9" y1="261.8" x2="912.1" y2="261.8" stroke="var(--divider)" stroke-width="1.5"/>
+<line x1="47.9" y1="305.8" x2="912.1" y2="305.8" stroke="var(--divider)" stroke-width="1.5"/>
+<line x1="47.9" y1="349.8" x2="912.1" y2="349.8" stroke="var(--divider)" stroke-width="1.5"/>
+<line x1="47.9" y1="393.8" x2="912.1" y2="393.8" stroke="var(--divider)" stroke-width="1.5"/>
+<line x1="269.2" y1="153.0" x2="269.2" y2="437.8" stroke="var(--divider)" stroke-width="1.5"/>
+<line x1="393.9" y1="153.0" x2="393.9" y2="437.8" stroke="var(--divider)" stroke-width="1.5"/>
+<line x1="484.9" y1="153.0" x2="484.9" y2="437.8" stroke="var(--divider)" stroke-width="1.5"/>
+<line x1="762.5" y1="153.0" x2="762.5" y2="437.8" stroke="var(--divider)" stroke-width="1.5"/>
+<rect x="47.9" y="153.0" width="864.3" height="284.8" rx="8" fill="none" stroke="var(--divider)" stroke-width="1.5" id="tabela" data-role="box"/>
+<path d="M763.5 154.0 H904.1 A7 7 0 0 1 911.1 161.0 V429.8 A7 7 0 0 1 904.1 436.8 H763.5 V154.0 Z" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" id="aviso" data-role="box"/>
+<text x="65.9" y="189.7" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="canto">Tipo</text>
+<text x="287.2" y="189.7" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="col-prioridade">Prioridade</text>
+<text x="411.9" y="189.7" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="col-prazo">Prazo</text>
+<text x="502.9" y="189.7" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="col-responsaveis">Responsáveis</text>
+<text x="780.5" y="179.1" font-size="16" fill="var(--on-strong)" text-anchor="start" font-weight="700" id="col-aviso">Aviso</text>
+<text x="780.5" y="200.2" font-size="16" fill="var(--on-strong)" text-anchor="start" font-weight="700">público</text>
+<text x="65.9" y="244.1" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="linha-buraco-de-intervalo">Buraco de intervalo</text>
+<text x="287.2" y="243.9" font-size="16" fill="var(--ink)" text-anchor="start" id="prioridade-buraco-de-intervalo">P2</text>
+<text x="411.9" y="243.9" font-size="16" fill="var(--ink)" text-anchor="start" id="prazo-buraco-de-intervalo">5 min</text>
+<text x="502.9" y="243.9" font-size="16" fill="var(--ink)" text-anchor="start" id="responsaveis-buraco-de-intervalo">CCO e operadora</text>
+<text x="780.5" y="243.9" font-size="16" fill="var(--accent-ink)" text-anchor="start" id="aviso-buraco-de-intervalo">Sim</text>
+<text x="65.9" y="288.1" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="linha-comboio">Comboio</text>
+<text x="287.2" y="287.9" font-size="16" fill="var(--ink)" text-anchor="start" id="prioridade-comboio">P3</text>
+<text x="411.9" y="287.9" font-size="16" fill="var(--ink)" text-anchor="start" id="prazo-comboio">10 min</text>
+<text x="502.9" y="287.9" font-size="16" fill="var(--ink)" text-anchor="start" id="responsaveis-comboio">CCO e operadora</text>
+<text x="780.5" y="287.9" font-size="16" fill="var(--accent-ink)" text-anchor="start" id="aviso-comboio">Não</text>
+<text x="65.9" y="332.1" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="linha-desvio-de-itinerario">Desvio de itinerário</text>
+<text x="287.2" y="331.9" font-size="16" fill="var(--ink)" text-anchor="start" id="prioridade-desvio-de-itinerario">P2</text>
+<text x="411.9" y="331.9" font-size="16" fill="var(--ink)" text-anchor="start" id="prazo-desvio-de-itinerario">10 min</text>
+<text x="502.9" y="331.9" font-size="16" fill="var(--ink)" text-anchor="start" id="responsaveis-desvio-de-itinerario">CCO, operadora e fiscalização</text>
+<text x="780.5" y="331.9" font-size="16" fill="var(--accent-ink)" text-anchor="start" id="aviso-desvio-de-itinerario">Sim</text>
+<text x="65.9" y="376.1" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="linha-rodando-sem-tracado">Rodando sem traçado</text>
+<text x="287.2" y="375.9" font-size="16" fill="var(--ink)" text-anchor="start" id="prioridade-rodando-sem-tracado">P3</text>
+<text x="411.9" y="375.9" font-size="16" fill="var(--ink)" text-anchor="start" id="prazo-rodando-sem-tracado">30 min</text>
+<text x="502.9" y="375.9" font-size="16" fill="var(--ink)" text-anchor="start" id="responsaveis-rodando-sem-tracado">Operadora e equipe de dados</text>
+<text x="780.5" y="375.9" font-size="16" fill="var(--accent-ink)" text-anchor="start" id="aviso-rodando-sem-tracado">Não</text>
+<text x="65.9" y="420.1" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="linha-gps-sem-sinal">GPS sem sinal</text>
+<text x="287.2" y="419.9" font-size="16" fill="var(--ink)" text-anchor="start" id="prioridade-gps-sem-sinal">P3</text>
+<text x="411.9" y="419.9" font-size="16" fill="var(--ink)" text-anchor="start" id="prazo-gps-sem-sinal">30 min</text>
+<text x="502.9" y="419.9" font-size="16" fill="var(--ink)" text-anchor="start" id="responsaveis-gps-sem-sinal">Operadora e equipe de dados</text>
+<text x="780.5" y="419.9" font-size="16" fill="var(--accent-ink)" text-anchor="start" id="aviso-gps-sem-sinal">Não</text>
+<text x="480.0" y="476.4" font-size="14" fill="var(--muted)" text-anchor="middle" font-style="italic" id="nota">A prioridade sobe um nível com 2 relatos confirmados ou buraco de 25 min</text>
+<text x="480.0" y="494.9" font-size="14" fill="var(--muted)" text-anchor="middle" font-style="italic">ou mais. Prazos e responsáveis são proposta do time, a validar com a SMTR.</text>
+</g>
+</svg>

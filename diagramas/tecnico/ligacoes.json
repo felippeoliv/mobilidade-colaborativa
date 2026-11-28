@@ -1,0 +1,205 @@
+{
+ "gramatica": "ontologia",
+ "variante": "grafo",
+ "titulo": "Como as bases se ligam",
+ "subtitulo": "O realizado (GPS), o planejado (GTFS) e a avaliação, pelas chaves que os unem",
+ "destaque": "tracado",
+ "nota": "Caminho confiável: registro, traçado, viagem, horário no ponto, ponto. O trip_id do GPS só existe no GTFS em 16% dos registros. O dia de sábado vem de calendar.txt.",
+ "conteudo": {
+  "centro": "tracado",
+  "grupos": [
+   {
+    "id": "realizado",
+    "rotulo": "Realizado: GPS"
+   },
+   {
+    "id": "planejado",
+    "rotulo": "Planejado: GTFS"
+   },
+   {
+    "id": "avaliacao",
+    "rotulo": "Avaliação"
+   }
+  ],
+  "objetos": [
+   {
+    "id": "veiculo",
+    "rotulo": "Veículo",
+    "exemplo": "B27231",
+    "propriedades": [
+     "id_veiculo"
+    ],
+    "icone": "caminhao",
+    "grupo": "realizado"
+   },
+   {
+    "id": "registro",
+    "rotulo": "Registro de GPS",
+    "exemplo": "B27231 às 13:52:11Z",
+    "propriedades": [
+     "minuto_utc",
+     "datetime",
+     "latitude",
+     "longitude",
+     "servico",
+     "shape_id"
+    ],
+    "icone": "local",
+    "grupo": "realizado"
+   },
+   {
+    "id": "tracado",
+    "rotulo": "Traçado",
+    "exemplo": "pttw, linha 629",
+    "propriedades": [
+     "shape_id",
+     "coordenadas"
+    ],
+    "icone": "generico",
+    "grupo": "planejado"
+   },
+   {
+    "id": "viagem",
+    "rotulo": "Viagem",
+    "propriedades": [
+     "trip_id",
+     "route_id",
+     "direction_id",
+     "shape_id"
+    ],
+    "icone": "documento",
+    "grupo": "planejado"
+   },
+   {
+    "id": "linha",
+    "rotulo": "Linha",
+    "exemplo": "629 Irajá - Saens Peña",
+    "propriedades": [
+     "route_id",
+     "route_short_name"
+    ],
+    "icone": "etiqueta",
+    "grupo": "planejado"
+   },
+   {
+    "id": "horario",
+    "rotulo": "Horário no Ponto",
+    "propriedades": [
+     "stop_sequence",
+     "horário relativo"
+    ],
+    "icone": "tabela",
+    "grupo": "planejado",
+    "ligacao": true
+   },
+   {
+    "id": "ponto",
+    "rotulo": "Ponto",
+    "exemplo": "Largo de Vicente de Carvalho",
+    "propriedades": [
+     "stop_id",
+     "latitude",
+     "longitude"
+    ],
+    "icone": "local",
+    "grupo": "planejado"
+   },
+   {
+    "id": "frequencia",
+    "rotulo": "Frequência",
+    "propriedades": [
+     "start_time",
+     "end_time",
+     "headway_secs"
+    ],
+    "icone": "relogio",
+    "grupo": "planejado"
+   },
+   {
+    "id": "pedido",
+    "rotulo": "Pedido de Previsão",
+    "propriedades": [
+     "feita_em",
+     "id_veiculo",
+     "stop_id",
+     "chegada_prevista"
+    ],
+    "icone": "documento",
+    "grupo": "avaliacao"
+   },
+   {
+    "id": "chegada",
+    "rotulo": "Chegada Observada",
+    "exemplo": "13:52:14Z",
+    "propriedades": [
+     "chegada_observada",
+     "stop_sequence"
+    ],
+    "icone": "evento",
+    "grupo": "avaliacao"
+   }
+  ],
+  "ligacoes": [
+   {
+    "de": "veiculo",
+    "para": "registro",
+    "rotulo": "envia"
+   },
+   {
+    "de": "registro",
+    "para": "tracado",
+    "rotulo": "informa"
+   },
+   {
+    "de": "registro",
+    "para": "linha",
+    "rotulo": "diz a linha"
+   },
+   {
+    "de": "viagem",
+    "para": "tracado",
+    "rotulo": "segue"
+   },
+   {
+    "de": "viagem",
+    "para": "linha",
+    "rotulo": "pertence a"
+   },
+   {
+    "de": "viagem",
+    "para": "horario",
+    "rotulo": "tem"
+   },
+   {
+    "de": "horario",
+    "para": "ponto",
+    "rotulo": "para em"
+   },
+   {
+    "de": "frequencia",
+    "para": "viagem",
+    "rotulo": "repete"
+   },
+   {
+    "de": "pedido",
+    "para": "veiculo",
+    "rotulo": "pergunta sobre"
+   },
+   {
+    "de": "pedido",
+    "para": "ponto",
+    "rotulo": "aponta"
+   },
+   {
+    "de": "chegada",
+    "para": "pedido",
+    "rotulo": "responde"
+   },
+   {
+    "de": "chegada",
+    "para": "tracado",
+    "rotulo": "medida no"
+   }
+  ]
+ }
+}

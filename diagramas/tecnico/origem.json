@@ -1,0 +1,120 @@
+{
+ "gramatica": "arquitetura",
+ "variante": "zonas",
+ "titulo": "De onde vêm os dados",
+ "subtitulo": "Fontes abertas da SMTR, o recorte entregue no repositório e quem guarda a resposta",
+ "destaque": "caso-principal",
+ "conteudo": {
+  "zonas": [
+   {
+    "id": "smtr",
+    "rotulo": "SMTR, Prefeitura do Rio",
+    "nos": [
+     {
+      "id": "api-frota",
+      "rotulo": "API de frota",
+      "detalhe": "its.mobilidade.rio",
+      "texto": "Um minuto por consulta, até 5 requisições por segundo",
+      "enfase": true
+     },
+     {
+      "id": "gtfs",
+      "rotulo": "GTFS planejado",
+      "detalhe": "dados.mobilidade.rio",
+      "forma": "dados",
+      "enfase": true
+     },
+     {
+      "id": "bigquery",
+      "rotulo": "Histórico completo",
+      "detalhe": "BigQuery rj-smtr",
+      "forma": "dados"
+     }
+    ]
+   },
+   {
+    "id": "repo",
+    "rotulo": "Repositório da trilha",
+    "colunas": [
+     [
+      {
+       "id": "caso-principal",
+       "rotulo": "Caso principal",
+       "forma": "dados",
+       "enfase": true
+      },
+      {
+       "id": "caso-adicional",
+       "rotulo": "Caso adicional",
+       "forma": "dados"
+      }
+     ],
+     [
+      {
+       "id": "historico",
+       "rotulo": "Histórico",
+       "forma": "dados"
+      },
+      {
+       "id": "exemplos",
+       "rotulo": "Exemplos",
+       "forma": "pilha"
+      }
+     ],
+     [
+      {
+       "id": "referencias",
+       "rotulo": "Referências",
+       "detalhe": "GTFS, anexo, modelos"
+      },
+      {
+       "id": "scripts",
+       "rotulo": "Scripts",
+       "detalhe": "Python"
+      }
+     ]
+    ]
+   }
+  ],
+  "externos": [
+   {
+    "id": "time",
+    "rotulo": "Time",
+    "forma": "pessoa"
+   },
+   {
+    "id": "jurados",
+    "rotulo": "Jurados",
+    "forma": "pessoa",
+    "lado": "direita"
+   }
+  ],
+  "ligacoes": [
+   {
+    "de": "api-frota",
+    "para": "historico",
+    "rotulo": "GPS baixado em novembro de 2026"
+   },
+   {
+    "de": "gtfs",
+    "para": "referencias",
+    "rotulo": "Mesmo GTFS"
+   },
+   {
+    "de": "time",
+    "para": "api-frota",
+    "rotulo": "Demo ao vivo, opcional",
+    "tracejada": true
+   },
+   {
+    "de": "time",
+    "para": "repo"
+   },
+   {
+    "de": "jurados",
+    "para": "repo",
+    "rotulo": "Medem com as chegadas guardadas"
+   }
+  ]
+ }
+}

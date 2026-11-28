@@ -1,0 +1,15 @@
+{"gramatica": "tabela", "variante": "com-cabecalho-lateral",
+ "titulo": "Os quatro acervos da trilha",
+ "subtitulo": "O que cada pasta traz e para que serve no projeto",
+ "destaque": "caso-principal",
+ "nota": "Horários na hora do Rio. Nos dois casos, datas e códigos de veículo foram trocados; aprenda por linha, trecho e horário.",
+ "conteudo": {"canto": "Pasta",
+  "colunas": [{"id": "caso-principal", "rotulo": "Caso principal"}, {"id": "caso-adicional", "rotulo": "Caso adicional"}, {"id": "historico", "rotulo": "Histórico"}, {"id": "exemplos", "rotulo": "Exemplos"}],
+  "linhas": [
+   {"rotulo": "Recorte", "celulas": ["Rede inteira, dois sábados", "Linha 371, sábado A", "Rede inteira, três sábados", "Cinco linhas, sábado 21/11"]},
+   {"rotulo": "Janela de GPS", "celulas": ["10h às 11h10", "10h às 11h10", "10h às 11h30", "10h às 11h30"]},
+   {"rotulo": "Volume de GPS", "celulas": ["1,8 milhão de registros", "8.055 registros, 28 veículos", "3,6 milhões de registros", "Recortes do histórico"]},
+   {"rotulo": "Pedidos", "celulas": ["42.480, feitos às 11h10", "226, feitos às 11h10", "Monte os seus", "A cada 10 min, de 10h20 a 11h10"]},
+   {"rotulo": "Chegadas observadas", "celulas": ["Ficam com os jurados", "Ficam com os jurados", "222.870 chegadas", "Incluídas, com guia"]},
+   {"rotulo": "Uso", "celulas": ["Entrega obrigatória", "Entrega obrigatória", "Treinar e validar", "Conferir o método"]}
+  ]}}

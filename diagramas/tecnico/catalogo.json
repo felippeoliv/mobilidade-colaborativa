@@ -1,0 +1,14 @@
+{"gramatica": "tabela", "variante": "com-cabecalho-lateral",
+ "titulo": "Catálogo das fontes",
+ "subtitulo": "O que cada fonte traz, quando chega, como acessar e para que serve aqui",
+ "destaque": "cidadao",
+ "nota": "Testado em 28/11/2026. Lake acessado com conta pessoal no projeto felippe-oliveira; colunas de cliente do Jaé são protegidas.",
+ "conteudo": {"canto": "Fonte",
+  "colunas": [{"id": "api", "rotulo": "API Centralizada"}, {"id": "gtfs", "rotulo": "GTFS e GTFS-RT"}, {"id": "lake", "rotulo": "Lake do Jaé"}, {"id": "repo", "rotulo": "Repositório da trilha"}, {"id": "cidadao", "rotulo": "Relato do cidadão"}],
+  "linhas": [
+   {"rotulo": "O que traz", "celulas": ["GPS de ônibus, BRT e VLT, inclusive fora de viagem", "Linhas, pontos, traçados e frequências; posições filtradas", "Cada embarque com hora, veículo, linha e posição", "GPS de sábados, pedidos e chegadas observadas", "Lotação, localização e condições, por texto ou áudio"]},
+   {"rotulo": "Quando chega", "celulas": ["Até 60 s", "Planejado vigente; RT com cache de 10 s", "Cerca de 3 h depois", "Fixo, baixado em novembro", "Na hora do relato"]},
+   {"rotulo": "Acesso", "celulas": ["Aberto, sem chave, 5 req/s", "Aberto, sem chave", "BigQuery rj-smtr, só leitura", "Clonado", "Nosso canal"]},
+   {"rotulo": "Histórico", "celulas": ["Varia por fornecedor; Zirix com 7 dias", "RT só o instante", "Consulta por data", "Três sábados e dois casos", "O que coletarmos"]},
+   {"rotulo": "Uso no projeto", "celulas": ["Demo ao vivo e conferência do relato", "Ligar ponto e linha; formato do bônus", "Demanda por linha e hora; lotação estimada", "Treinar, validar e entregar os CSVs", "Lotação real, que nenhuma base tem"]}
+  ]}}

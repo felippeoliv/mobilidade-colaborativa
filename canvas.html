@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mobilidade colaborativa · Builders Day Rio</title>
+<style>
+/* ============================================================
+   TEMA · tokens do chrome (dark é o default; .light restaura
+   a paleta clara)
+   ============================================================ */
+:root{
+  --grid:#0A0A0C; --grid-sm:rgba(255,255,255,.05); --grid-lg:rgba(255,255,255,.10);
+  --chrome-bg:rgba(16,16,19,.66); --chrome-border:rgba(255,255,255,.12);
+  --chrome-ink:#F4F4F6; --chrome-muted:#C3C3CB; --chrome-faint:#8A8A95;
+  --accent:#16A9C9; --accent-ink:#04252c;
+  --study-line:#D9A93F; --study-fill:rgba(217,169,63,.20);
+  --font-sans:"Segoe UI",system-ui,-apple-system,sans-serif;
+  --ease:cubic-bezier(.32,.72,0,1);
+}
+html.light{
+  --grid:#F6F6F3; --grid-sm:rgba(20,20,26,.055); --grid-lg:rgba(20,20,26,.12);
+  --chrome-bg:rgba(255,255,255,.72); --chrome-border:rgba(20,20,26,.14);
+  --chrome-ink:#16171d; --chrome-muted:#3d3f47; --chrome-faint:#7a7c88;
+  --study-line:#9a6b00; --study-fill:rgba(154,107,0,.14);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:var(--grid);font-family:var(--font-sans);
+  -webkit-font-smoothing:antialiased;user-select:none}
+/* width/height explícitos: <svg> é elemento substituído, inset:0 sozinho
+   deixaria ele no tamanho intrínseco (300x150) e cortaria o canvas inteiro */
+#canvas{position:fixed;top:0;left:0;width:100vw;height:100vh;display:block;cursor:grab;touch-action:none}
+#canvas.dragging{cursor:grabbing}
+#canvas.laser-active{cursor:none}
+text{-webkit-user-select:none;user-select:none}
+/* dtitle = título único por diagrama (grupo + versão numa linha só, ex. "COMPRAS · ATUAL"):
+   tspan.dteam é o nome do grupo (forte/ink), tspan.dstage é a versão (mais leve/muted). */
+text.dtitle{font-family:var(--font-sans);letter-spacing:.06em}
+tspan.dteam{font-weight:800;fill:var(--chrome-ink)}
+tspan.dstage{font-weight:700;fill:var(--chrome-muted)}
+/* classes pra slot placeholder ("em construção") se precisar antes do diagrama existir */
+text.gtitle{font-family:var(--font-sans);font-weight:800;fill:var(--chrome-ink);letter-spacing:.09em}
+text.stitle{font-family:var(--font-sans);font-weight:700;fill:var(--chrome-muted);letter-spacing:.05em}
+text.pending{fill:var(--chrome-faint)}
+#chrome{position:fixed;left:0;right:0;top:0;z-index:10;display:flex;align-items:center;gap:18px;
+  padding:14px 22px;pointer-events:none}
+.glass{background:var(--chrome-bg);border:1px solid var(--chrome-border);border-radius:999px;
+  -webkit-backdrop-filter:blur(14px) saturate(130%);backdrop-filter:blur(14px) saturate(130%);
+  box-shadow:0 4px 18px rgba(0,0,0,.22)}
+/* flex:none + nowrap: com muitos botões no #nav, o brand seria espremido pelo flex do
+   #chrome e o texto quebraria linha. */
+#brand{display:inline-flex;align-items:center;gap:11px;padding:9px 18px;pointer-events:auto;
+  flex:none;white-space:nowrap}
+#brand img{height:17px;display:block;opacity:.95;flex:none}
+html.light #brand img{filter:invert(1) hue-rotate(180deg);opacity:.85}
+#brand span{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--chrome-faint);font-weight:600;
+  white-space:nowrap}
+/* nav agrupado por GRUPO: com muitos diagramas, um botão por diagrama não cabe na barra.
+   São pílulas de grupo; as versões (ex.: ATUAL | PROPOSTO) aparecem como um switch DENTRO
+   da pílula só quando aquele grupo está ativo. Grupo "solo" (um diagrama só, sem switch): o próprio
+   teambtn carrega data-z. Quem carrega data-z é a unidade que o resto do script conhece
+   (ZONES, teclado, painel de visibilidade). */
+#nav{display:flex;gap:2px;padding:5px;pointer-events:auto;align-items:center;min-width:0}
+.teamgrp{display:flex;align-items:center;gap:2px;border-radius:999px;
+  transition:background .2s var(--ease)}
+.teamgrp.on{background:rgba(128,128,140,.13);padding-right:3px}
+.teamgrp.solo.on{background:transparent;padding-right:0}
+.teamgrp.hidden-diagram{display:none}
+#nav button{font-family:inherit;font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--chrome-muted);
+  background:transparent;border:0;border-radius:999px;padding:8px 15px;cursor:pointer;white-space:nowrap;
+  transition:background .2s var(--ease),color .2s var(--ease)}
+#nav button:hover{background:rgba(128,128,140,.14);color:var(--chrome-ink)}
+#nav button.on{background:var(--accent);color:var(--accent-ink)}
+.teamgrp.on .teambtn{color:var(--chrome-ink)}
+.stage{display:none;align-items:center;gap:2px}
+.teamgrp.on .stage{display:flex}
+.stage button{padding:7px 11px;font-size:11px;letter-spacing:.07em}
+#zoomui{display:flex;align-items:center;gap:2px;padding:5px;margin-left:auto;pointer-events:auto}
+#zoomui button{font-family:inherit;min-width:32px;height:32px;border:0;border-radius:999px;background:transparent;
+  color:var(--chrome-muted);font-size:15px;cursor:pointer;transition:background .2s,color .2s;padding:0 8px;
+  display:inline-flex;align-items:center;justify-content:center}
+#zoomui button:hover{background:rgba(128,128,140,.14);color:var(--chrome-ink)}
+#zoomui button svg{display:block;stroke:currentColor}
+#visbtn.open{background:rgba(128,128,140,.14);color:var(--chrome-ink)}
+#zoomui .pct{font-size:11.5px;color:var(--chrome-faint);width:46px;text-align:center;font-variant-numeric:tabular-nums}
+#theme{font-size:13px}
+.diagram-group.hidden{display:none}
+#nav button.hidden-diagram{display:none}
+
+/* status validado × rascunho (opcional, vale pra qualquer diagrama): só diagrama
+   validado com quem é dono do conteúdo fica pleno; hipótese de trabalho fica acinzentada
+   por padrão pra não passar a impressão de que já está fechada. Sem data-status = pleno. */
+.diagram-group[data-status="draft"] image.diagram{filter:grayscale(.88) opacity(.5)}
+.diagram-group[data-status="draft"] .dtitle{opacity:.55}
+text.dcaption{font-family:var(--font-sans);font-size:15px;letter-spacing:.05em;font-weight:700}
+text.dcaption.validated{fill:var(--accent)}
+text.dcaption.draft{fill:var(--chrome-faint);font-weight:600;letter-spacing:.08em}
+
+/* painel de visibilidade: botão de olho em #zoomui abre uma lista de checkbox, uma por
+   diagrama, pra ocultar da navegação/overview antes de uma apresentação. Estado persiste
+   em localStorage e aceita ?hide=id,id na URL. */
+#vis{position:relative}
+#vispanel{position:absolute;top:calc(100% + 8px);right:0;min-width:190px;padding:10px 6px;
+  display:none;flex-direction:column;gap:1px;border-radius:14px}
+#vispanel.open{display:flex}
+#vispanel label{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:8px;
+  font-size:12px;font-weight:600;color:var(--chrome-muted);cursor:pointer;white-space:nowrap}
+#vispanel label:hover{background:rgba(128,128,140,.14);color:var(--chrome-ink)}
+#vispanel input{accent-color:var(--accent);width:14px;height:14px;flex:none}
+#hint{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:10;
+  font-size:11.5px;letter-spacing:.07em;color:var(--chrome-faint);font-weight:500;padding:8px 18px;
+  white-space:nowrap;transition:opacity .5s var(--ease)}
+#hint b{color:var(--chrome-muted);font-weight:600}
+#hint.fade{opacity:0}
+@media(max-width:980px){#nav button{padding:8px 10px;font-size:11px}#brand span{display:none}}
+
+/* hotspot clicável sobre um <image>: o <image> rasteriza o SVG embutido e não repassa
+   clique pros <a> que existem dentro dele, então cada link ganha aqui um overlay invisível
+   na mesma coordenada (local no SVG de origem + offset do <image>; escala 1:1 = soma direta).
+   A forma do hotspot acompanha a silhueta do elemento-alvo (losango pra losango, rect pra
+   caixa), nunca um círculo genérico. Cor do hover = o mesmo tom de destaque usado dentro
+   do diagrama, não o accent da UI. */
+.study-hotspot{cursor:pointer}
+.study-hotspot .hotspot-shape{fill:transparent;stroke:none;pointer-events:all;transition:fill .15s var(--ease),stroke .15s var(--ease)}
+.study-hotspot:hover .hotspot-shape{fill:var(--study-fill);stroke:var(--study-line);stroke-width:1.6}
+
+/* laser pointer · toggle com "k", pra apontar em apresentação sem laser físico */
+#laser{position:fixed;inset:0;z-index:20;pointer-events:none;display:none}
+#laser.on{display:block}
+.laser-dot{position:absolute;top:0;left:0;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,#ff3b3b 0%,rgba(255,49,49,.85) 45%,rgba(255,40,40,.4) 68%,rgba(255,40,40,0) 78%);
+  box-shadow:0 0 8px 2px rgba(255,40,40,.6),0 0 20px 6px rgba(255,20,20,.3);
+  will-change:transform,opacity,width,height}
+</style>
+</head>
+<body>
+
+<div id="chrome">
+  <div id="brand" class="glass">
+    <!-- logo opcional: <img src="caminho/logo.png" alt=""> antes do span -->
+    <span>Mobilidade colaborativa</span>
+  </div>
+  <!-- data-label: rótulo completo do diagrama (o botão de versão mostra só "ATUAL"),
+       usado pelo painel de visibilidade. -->
+  <div id="nav" class="glass">
+    <div class="teamgrp solo" data-team="loop">
+      <button class="teambtn" data-z="loop" data-label="O loop">O loop</button>
+    </div>
+    <div class="teamgrp solo" data-team="fontes">
+      <button class="teambtn" data-z="fontes" data-label="Fontes">Fontes</button>
+    </div>
+    <div class="teamgrp solo" data-team="dois-lados">
+      <button class="teambtn" data-z="dois-lados" data-label="Dois lados">Dois lados</button>
+    </div>
+    <div class="teamgrp solo" data-team="quem-faz">
+      <button class="teambtn" data-z="quem-faz" data-label="Quem faz o quê">Quem faz o quê</button>
+    </div>
+  </div>
+  <div id="zoomui" class="glass">
+    <div id="vis">
+      <button id="visbtn" title="mostrar/ocultar diagramas">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7-10.5-7-10.5-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+      <div id="vispanel" class="glass"></div>
+    </div>
+    <button id="theme" title="alternar tema">☀</button>
+    <button id="zout">−</button><span class="pct" id="pct">100%</span><button id="zin">+</button>
+  </div>
+</div>
+
+<div id="hint"><b>Arraste</b> ou <b>dois dedos</b> para navegar · <b>pinça</b> para zoom · <b>k</b> liga o laser · <b>☀</b> troca o tema</div>
+
+<div id="laser"></div>
+
+<svg id="canvas" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <pattern id="grid" width="200" height="200" patternUnits="userSpaceOnUse">
+    <rect width="200" height="200" fill="var(--grid)"/>
+    <path d="M40 0V200 M80 0V200 M120 0V200 M160 0V200 M0 40H200 M0 80H200 M0 120H200 M0 160H200" stroke="var(--grid-sm)" stroke-width="1"/>
+    <path d="M0 0V200 M0 0H200" stroke="var(--grid-lg)" stroke-width="1.2"/>
+  </pattern>
+</defs>
+
+<g id="scene">
+  <rect x="-30000" y="-30000" width="62000" height="62000" fill="url(#grid)"/>
+
+  <!-- Fileira 1: a ideia (loop, entradas, dois lados). Fileira 2: o processo entre os atores. -->
+  <g class="diagram-group" data-diagram="loop">
+    <text class="dtitle" x="600" y="110" text-anchor="middle" font-size="40"><tspan class="dteam">O LOOP</tspan></text>
+    <image class="diagram" data-file="diagramas/ideia/01-loop.svg" x="120" y="182" width="960" height="870" href="diagramas/ideia/01-loop.svg#dark"/>
+  </g>
+
+  <g class="diagram-group" data-diagram="fontes">
+    <text class="dtitle" x="1680" y="110" text-anchor="middle" font-size="40"><tspan class="dteam">FONTES</tspan></text>
+    <image class="diagram" data-file="diagramas/ideia/02-fontes.svg" x="1200" y="182" width="960" height="500" href="diagramas/ideia/02-fontes.svg#dark"/>
+  </g>
+
+  <g class="diagram-group" data-diagram="dois-lados">
+    <text class="dtitle" x="2861" y="110" text-anchor="middle" font-size="40"><tspan class="dteam">DOIS LADOS</tspan></text>
+    <image class="diagram" data-file="diagramas/ideia/04-dois-lados.svg" x="2280" y="182" width="1162" height="415" href="diagramas/ideia/04-dois-lados.svg#dark"/>
+  </g>
+
+  <g class="diagram-group" data-diagram="quem-faz">
+    <text class="dtitle" x="1744" y="1180" text-anchor="middle" font-size="40"><tspan class="dteam">QUEM FAZ O QUÊ</tspan></text>
+    <image class="diagram" data-file="diagramas/ideia/03-quem-faz.svg" x="548" y="1252" width="2392" height="926" href="diagramas/ideia/03-quem-faz.svg#dark"/>
+  </g>
+
+</g>
+</svg>
+
+<script>
+(function(){
+  const svg = document.getElementById('canvas');
+  const scene = document.getElementById('scene');
+  const pct = document.getElementById('pct');
+  const hint = document.getElementById('hint');
+
+  // uma entrada por diagrama (mesmas chaves dos data-z do nav), com folga em volta
+  // do <image> (~40 em x, ~75 acima pro título). "all" é só fallback: em uso normal
+  // é recalculado em runtime a partir dos diagramas visíveis (recomputeAllZone).
+  const ZONES = {
+    "loop": {x:80, y:105, w:1040, h:980},
+    "fontes": {x:1160, y:105, w:1040, h:610},
+    "dois-lados": {x:2240, y:105, w:1242, h:525},
+    "quem-faz": {x:508, y:1175, w:2472, h:1036},
+    all:  {x:60, y:80, w:3440, h:2150}
+  };
+
+  let k=1, tx=0, ty=0;
+  let ak=1, atx=0, aty=0;
+  let animating=false;
+
+  function apply(){
+    scene.setAttribute('transform', `translate(${tx.toFixed(2)},${ty.toFixed(2)}) scale(${k.toFixed(5)})`);
+    pct.textContent = Math.round(k*100)+'%';
+  }
+  function fit(z, animate){
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const padTop = 84;
+    const nk = Math.min((vw-80)/z.w, (vh-padTop-70)/z.h);
+    const nx = vw/2 - nk*(z.x + z.w/2);
+    const ny = (padTop + (vh-padTop))/2 - nk*(z.y + z.h/2);
+    if(animate){ ak=nk; atx=nx; aty=ny; if(!animating){animating=true; requestAnimationFrame(tick);} }
+    else { k=nk; tx=nx; ty=ny; ak=nk; atx=nx; aty=ny; apply(); }
+  }
+  function tick(){
+    const e=.16;
+    k += (ak-k)*e; tx += (atx-tx)*e; ty += (aty-ty)*e;
+    apply();
+    if(Math.abs(ak-k)>.0004 || Math.abs(atx-tx)>.4 || Math.abs(aty-ty)>.4){ requestAnimationFrame(tick); }
+    else { k=ak; tx=atx; ty=aty; apply(); animating=false; }
+  }
+
+  // btns = só os botões de ESTÁGIO (os que têm data-z). O botão do time é atalho: leva ao
+  // primeiro estágio visível daquele time e abre o switch. activate() mantém o .on do botão
+  // e o .on do grupo em sincronia.
+  const btns = document.querySelectorAll('#nav button[data-z]');
+  const groups = document.querySelectorAll('.teamgrp');
+  function activate(z){
+    btns.forEach(b=>b.classList.toggle('on', b.dataset.z===z));
+    groups.forEach(g=>g.classList.toggle('on', !!g.querySelector('button.on')));
+  }
+  btns.forEach(b=>b.addEventListener('click',()=>{
+    activate(b.dataset.z);
+    fit(ZONES[b.dataset.z], true);
+    hint.classList.add('fade');
+  }));
+  groups.forEach(g=>{
+    const tb = g.querySelector('.teambtn');
+    if(!tb || tb.dataset.z) return; // grupo solo: o próprio teambtn já é botão de estágio
+    tb.addEventListener('click',()=>{
+      const first = g.querySelector('button[data-z]:not(.hidden-diagram)');
+      if(first) first.click();
+    });
+  });
+
+  // painel de visibilidade: ocultar diagrama(s) da nav, do overview e da navegação por
+  // teclado, pra controlar o que aparece numa apresentação sem editar o arquivo.
+  // Estado em localStorage + ?hide=id,id na URL (soma ao que já estava salvo).
+  const DIAGRAMS = Array.from(btns).map(b=>({id:b.dataset.z, label:b.dataset.label || b.textContent}));
+  const ORIGINAL_ALL = {...ZONES.all};
+  const hiddenSet = new Set();
+  try{
+    const saved = localStorage.getItem('canvasHidden');
+    if(saved) JSON.parse(saved).forEach(id=>hiddenSet.add(id));
+  }catch(e){}
+  const hideParam = new URLSearchParams(location.search).get('hide');
+  if(hideParam) hideParam.split(',').map(s=>s.trim()).filter(Boolean).forEach(id=>hiddenSet.add(id));
+
+  const visPanel = document.getElementById('vispanel');
+  DIAGRAMS.forEach(d=>{
+    const label = document.createElement('label');
+    const cb = document.createElement('input');
+    cb.type='checkbox'; cb.checked=!hiddenSet.has(d.id); cb.dataset.diagram=d.id;
+    cb.addEventListener('change',()=>{
+      if(cb.checked) hiddenSet.delete(d.id); else hiddenSet.add(d.id);
+      applyVisibility(true); saveHidden();
+    });
+    label.appendChild(cb);
+    label.appendChild(document.createTextNode(d.label));
+    visPanel.appendChild(label);
+  });
+  const showAllLink = document.createElement('label');
+  showAllLink.style.cssText = 'color:var(--chrome-faint);font-weight:600;justify-content:center;margin-top:2px';
+  showAllLink.textContent = 'mostrar tudo';
+  showAllLink.addEventListener('click',()=>{
+    hiddenSet.clear();
+    visPanel.querySelectorAll('input').forEach(cb=>cb.checked=true);
+    applyVisibility(true); saveHidden();
+  });
+  visPanel.appendChild(showAllLink);
+
+  function saveHidden(){ try{ localStorage.setItem('canvasHidden', JSON.stringify([...hiddenSet])); }catch(e){} }
+  function recomputeAllZone(){
+    const vis = DIAGRAMS.filter(d=>!hiddenSet.has(d.id));
+    if(!vis.length){ ZONES.all = {...ORIGINAL_ALL}; return; }
+    let minX=Infinity, minY=Infinity, maxX=-Infinity, maxY=-Infinity;
+    vis.forEach(d=>{
+      const z = ZONES[d.id];
+      minX=Math.min(minX,z.x); minY=Math.min(minY,z.y);
+      maxX=Math.max(maxX,z.x+z.w); maxY=Math.max(maxY,z.y+z.h);
+    });
+    ZONES.all = {x:minX-20, y:minY-60, w:(maxX-minX)+40, h:(maxY-minY)+80};
+  }
+  function applyVisibility(refit){
+    document.querySelectorAll('.diagram-group').forEach(g=>{
+      g.classList.toggle('hidden', hiddenSet.has(g.dataset.diagram));
+    });
+    btns.forEach(b=>b.classList.toggle('hidden-diagram', hiddenSet.has(b.dataset.z)));
+    // grupo de time sem nenhum estágio visível some da barra inteiro
+    groups.forEach(g=>g.classList.toggle('hidden-diagram',
+      !g.querySelector('button[data-z]:not(.hidden-diagram)')));
+    recomputeAllZone();
+    if(!refit) return;
+    const activeBtn = document.querySelector('#nav button[data-z].on');
+    if(!activeBtn || hiddenSet.has(activeBtn.dataset.z)){
+      activate(null);
+      fit(ZONES.all, true);
+    }
+  }
+  applyVisibility(false); // aplica o estado salvo sem animar; o fit inicial já usa o ZONES.all recalculado
+
+  const visBtn = document.getElementById('visbtn');
+  visBtn.addEventListener('click', e=>{
+    e.stopPropagation();
+    visPanel.classList.toggle('open');
+    visBtn.classList.toggle('open', visPanel.classList.contains('open'));
+  });
+  document.addEventListener('click', e=>{
+    if(e.target.closest('#vis')) return;
+    visPanel.classList.remove('open'); visBtn.classList.remove('open');
+  });
+
+  let down=false, px=0, py=0;
+  svg.addEventListener('pointerdown',e=>{
+    // clique num hotspot (ver .study-hotspot): não inicia pan nem captura o ponteiro,
+    // senão o setPointerCapture no svg rouba o alvo do click nativo do <a>.
+    if(e.target.closest && e.target.closest('.study-hotspot')) return;
+    down=true; px=e.clientX; py=e.clientY; svg.classList.add('dragging');
+    svg.setPointerCapture(e.pointerId); animating=false;
+  });
+  svg.addEventListener('pointermove',e=>{
+    if(!down) return;
+    tx += e.clientX-px; ty += e.clientY-py; px=e.clientX; py=e.clientY;
+    ak=k; atx=tx; aty=ty; apply(); hint.classList.add('fade');
+  });
+  const up=e=>{ down=false; svg.classList.remove('dragging'); };
+  svg.addEventListener('pointerup',up); svg.addEventListener('pointercancel',up);
+
+  // Trackpad-first: dois dedos deslizando faz pan (como um scroll nativo); pinça faz
+  // zoom centrado no cursor. Os navegadores marcam o wheel da pinça com ctrlKey:true
+  // mesmo sem tecla apertada (convenção de mercado, Figma/tldraw/Excalidraw), já que
+  // o deltaY sozinho não distingue pinça de swipe. Ctrl/Cmd+scroll de mouse cai no
+  // mesmo caminho de zoom.
+  function normalizeWheel(e){
+    const m = e.deltaMode===1 ? 16 : e.deltaMode===2 ? 400 : 1; // line/page -> px
+    return { dx:e.deltaX*m, dy:e.deltaY*m };
+  }
+  svg.addEventListener('wheel',e=>{
+    e.preventDefault(); animating=false; hint.classList.add('fade');
+    const {dx,dy} = normalizeWheel(e);
+    if(e.ctrlKey || e.metaKey){
+      const cdy = Math.max(-60, Math.min(60, dy)); // clamp: a pinça manda deltas
+      const f = Math.exp(-cdy*0.0014);              // minúsculos e frequentes, a roda
+      const nk = Math.min(3, Math.max(.03, k*f));   // física manda um grande; o clamp
+      const r = svg.getBoundingClientRect();        // mantém os dois com boa sensação.
+      const cx = e.clientX-r.left, cy = e.clientY-r.top;
+      tx = cx - (cx-tx)*(nk/k); ty = cy - (cy-ty)*(nk/k); k = nk;
+    } else {
+      tx -= dx; ty -= dy;
+    }
+    ak=k; atx=tx; aty=ty; apply();
+  },{passive:false});
+
+  // O Safari dispara eventos de gesto próprios durante a pinça (além do wheel+ctrlKey).
+  // Só engolir, pra ele não dar zoom na página inteira; nunca acionar o zoom do canvas
+  // por eles, senão a pinça dobraria o zoom.
+  ['gesturestart','gesturechange','gestureend'].forEach(name=>{
+    svg.addEventListener(name, e=>e.preventDefault());
+  });
+
+  function zoomBy(f){
+    animating=false;
+    const nk = Math.min(3, Math.max(.03, k*f));
+    const cx = window.innerWidth/2, cy = window.innerHeight/2;
+    tx = cx-(cx-tx)*(nk/k); ty = cy-(cy-ty)*(nk/k); k=nk;
+    ak=k; atx=tx; aty=ty; apply();
+  }
+  document.getElementById('zin').addEventListener('click',()=>zoomBy(1.25));
+  document.getElementById('zout').addEventListener('click',()=>zoomBy(1/1.25));
+
+  // tema: dark é o default; .light restaura a paleta clara. Troca também o fragmento
+  // #dark/#light de cada <image>, que é o que troca a paleta dentro de cada SVG.
+  const themeBtn = document.getElementById('theme');
+  function setTheme(t){
+    document.documentElement.classList.toggle('light', t==='light');
+    themeBtn.textContent = t==='light' ? '☾' : '☀';
+    document.querySelectorAll('image.diagram').forEach(im=>{
+      im.setAttribute('href', im.dataset.file + (t==='light' ? '#light' : '#dark'));
+    });
+    try{ localStorage.setItem('canvasTheme', t); }catch(e){}
+  }
+  themeBtn.addEventListener('click',()=>{
+    setTheme(document.documentElement.classList.contains('light') ? 'dark' : 'light');
+  });
+  try{ const saved = localStorage.getItem('canvasTheme'); if(saved) setTheme(saved); }catch(e){}
+
+  // laser pointer · "k" liga/desliga como toggle (em vez de "segurar"), pra apresentar
+  // sem precisar de mão livre. Ponto principal segue o mouse 1:1; cauda curta de ecos
+  // com easing dá o rastro.
+  const laserEl = document.getElementById('laser');
+  const LASER_TRAIL = 6;
+  const laserDots = Array.from({length: LASER_TRAIL+1}, ()=>{
+    const d = document.createElement('div');
+    d.className = 'laser-dot';
+    laserEl.appendChild(d);
+    return d;
+  });
+  let laserOn = false, laserRAF = null;
+  let mx = innerWidth/2, my = innerHeight/2;
+  const laserPos = laserDots.map(()=>({x:mx,y:my}));
+
+  window.addEventListener('pointermove', e=>{ mx=e.clientX; my=e.clientY; });
+
+  function laserTick(){
+    laserPos[0].x = mx; laserPos[0].y = my;
+    for(let i=1;i<laserPos.length;i++){
+      laserPos[i].x += (laserPos[i-1].x - laserPos[i].x)*0.4;
+      laserPos[i].y += (laserPos[i-1].y - laserPos[i].y)*0.4;
+    }
+    laserDots.forEach((d,i)=>{
+      const t = i/(laserDots.length-1);
+      const size = 13 - t*10;
+      d.style.width = d.style.height = size+'px';
+      d.style.opacity = (1 - t*0.82).toFixed(2);
+      d.style.transform = `translate(${laserPos[i].x-size/2}px, ${laserPos[i].y-size/2}px)`;
+    });
+    laserRAF = requestAnimationFrame(laserTick);
+  }
+  function setLaser(on){
+    laserOn = on;
+    laserEl.classList.toggle('on', on);
+    svg.classList.toggle('laser-active', on);
+    if(on){
+      laserPos.forEach(p=>{ p.x=mx; p.y=my; });
+      if(!laserRAF) laserTick();
+    } else if(laserRAF){
+      cancelAnimationFrame(laserRAF); laserRAF=null;
+    }
+  }
+
+  window.addEventListener('keydown',e=>{
+    // ordem de navegação = ordem dos botões no nav (derivada, nada a manter em dobro),
+    // filtrando os ocultos pelo painel de visibilidade (senão o índice desalinha com
+    // btns, que continuam no DOM só com display:none).
+    const order = Array.from(btns).map(b=>b.dataset.z).filter(id=>!hiddenSet.has(id));
+    const cur=document.querySelector('#nav button[data-z].on');
+    // na visão overview nenhum botão fica com .on: sem esse fallback, seta/t/k lançam
+    // TypeError. cur==null vira índice -1, então ArrowRight cai no 1º item.
+    let i = cur ? order.indexOf(cur.dataset.z) : -1;
+    if(e.key==='ArrowRight'||e.key===' '){ e.preventDefault(); i=Math.min(order.length-1,i+1); }
+    else if(e.key==='ArrowLeft'){ i=Math.max(0,i-1); }
+    else if(e.key==='0'){ i=order.length-1; }
+    else if(e.key==='t'||e.key==='T'){ themeBtn.click(); return; }
+    else if(e.key==='k'||e.key==='K'){ setLaser(!laserOn); return; }
+    else if(e.key==='Escape'&&laserOn){ setLaser(false); return; }
+    else return;
+    if(!order.length) return;
+    const target = Array.from(btns).find(b=>b.dataset.z===order[i]);
+    if(target) target.click();
+  });
+
+  // Nenhum botão fica com .on na visão overview: sem o fallback, resize lançava
+  // TypeError e o canvas parava de reajustar o zoom.
+  window.addEventListener('resize',()=>{
+    const cur=document.querySelector('#nav button[data-z].on');
+    fit(cur ? ZONES[cur.dataset.z] : ZONES.all, false);
+  });
+
+  // abrir direto numa zona: canvas.html?z=proposto · tema: canvas.html?theme=light
+  const q = new URLSearchParams(location.search);
+  const t0 = q.get('theme'); if(t0==='light'||t0==='dark') setTheme(t0);
+  const z0 = q.get('z');
+  // ?z=id ignorado se esse diagrama estiver oculto (painel de visibilidade/?hide=),
+  // senão o canvas abriria zoomado num diagrama sem botão aceso pra sair dele.
+  const start = (z0 && ZONES[z0] && !hiddenSet.has(z0)) ? z0 : 'all';
+  activate(start==='all' ? null : start);
+  fit(ZONES[start], false);
+  setTimeout(()=>hint.classList.add('fade'), 9000);
+})();
+</script>
+</body>
+</html>

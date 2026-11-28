@@ -1,0 +1,19 @@
+{
+  "_comentario": "Política inicial de avisar ou não, por tipo. Limiar sobre a confiança do detector; o triador pode discordar justificando. Ajustar com as decisões do operador.",
+  "tipos": {
+    "buraco":          {"limiar": 0.60, "condicao": "espera adicional >= 8 min e próximo veículo com ETA", "publico": "assinantes nos pontos a jusante, mesmo sentido", "gtfs_rt": "SIGNIFICANT_DELAYS", "expira_min": 30},
+    "atraso":          {"limiar": 0.60, "condicao": "atraso >= 10 min sobre o p50 histórico do trecho", "publico": "assinantes nos pontos a jusante", "gtfs_rt": "SIGNIFICANT_DELAYS", "expira_min": 30},
+    "viagem_nao_saiu": {"limiar": 0.70, "condicao": "sem partida no terminal por mais de 2x o headway planejado; texto fala em intervalo maior, nunca em viagem cancelada", "publico": "assinantes da linha no sentido", "gtfs_rt": "REDUCED_SERVICE", "expira_min": 45},
+    "desvio":          {"limiar": 0.70, "condicao": ">= 2 veículos ou 1 veículo + relato; listar pontos não atendidos", "publico": "assinantes dos pontos fora do novo trajeto", "gtfs_rt": "DETOUR", "expira_min": 60},
+    "comboio":         {"limiar": 0.90, "condicao": "só vira aviso se gerar buraco atrás; senão so_operador", "publico": "operador", "gtfs_rt": null, "expira_min": 15},
+    "lotacao":         {"limiar": 0.65, "condicao": ">= 3 relatos independentes; resposta a quem pergunta, sem aviso em massa", "publico": "quem consulta a linha + painel do operador", "gtfs_rt": "occupancy_status em VehiclePositions", "expira_min": 20},
+    "passou_direto":   {"limiar": 1.01, "condicao": "nunca público; vai para fiscalização com veículo e horário", "publico": "operador", "gtfs_rt": null, "expira_min": 0},
+    "ar_condicionado": {"limiar": 1.01, "condicao": "nunca público; conferir no D+1 com tipo_viagem 'Detectado com ar inoperante'", "publico": "operador", "gtfs_rt": null, "expira_min": 0},
+    "seguranca":       {"limiar": 1.01, "condicao": "nunca público nem automático; encaminhar a humano; risco de boato", "publico": "operador", "gtfs_rt": null, "expira_min": 0}
+  },
+  "roteamento": {
+    "quem_recebe": "usuário com a linha na memória do agente E ponto habitual a jusante do evento no mesmo sentido (até 15 pontos) E horário habitual dentro de +-60 min, ou que consultou a linha nos últimos 30 min",
+    "limites": "no máximo 1 aviso por linha a cada 20 min por usuário; nada entre 23h e 5h salvo se a pessoa pediu; opt-out com 'parar'",
+    "fechamento": "quando o evento expira ou o operador encerra, quem recebeu o aviso recebe 'normalizou' se a pessoa tiver pedido"
+  }
+}

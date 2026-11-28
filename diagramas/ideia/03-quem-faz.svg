@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2392 926" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" data-palavras="73">
+<title>Quem faz o quê no loop</title>
+<style>
+:root{--paper:#FAFAF7;--ink:#1C1D21;--muted:#5E6068;--faint:#9294A0;--line:#A9AAB2;--divider:#E2E2DC;--node:#FFFFFF;--fill-1:#F1F1ED;--fill-2:#E5E5E0;--fill-3:#D3D3CD;--accent:#2F5E8E;--accent-bg:#E6EDF5;--accent-ink:#234A72;--seq-1:#E3EAF2;--seq-2:#C3D2E3;--seq-3:#94B0CF;--seq-4:#5F84AF;--seq-5:#3B6290;--on-strong:#FFFFFF;--on-ink:#FFFFFF;--zona-1:#3D74C9;--zona-1-bg:#F1F5FC;--zona-1-ink:#2C5FAE;--zona-2:#C45CA9;--zona-2-bg:#FBF2F8;--zona-2-ink:#A4418C;--zona-3:#2E9A7A;--zona-3-bg:#EFF8F4;--zona-3-ink:#227A60;--alerta:#DB7F2B;--alerta-ink:#B4621A}
+#dark:target ~ #art{--paper:transparent;--ink:#ECECF1;--muted:#A7A9B4;--faint:#767884;--line:#5D5F69;--divider:#2C2C33;--node:#1D1E24;--fill-1:#202128;--fill-2:#272830;--fill-3:#32333C;--accent:#3F6FA6;--accent-bg:#1A2838;--accent-ink:#A9C6E8;--seq-1:#1A2533;--seq-2:#203247;--seq-3:#2A4363;--seq-4:#355883;--seq-5:#4470A6;--on-strong:#F4F6FA;--on-ink:#15161A;--zona-1:#5B93E8;--zona-1-bg:#1A212C;--zona-1-ink:#6FA3F0;--zona-2:#E39AD4;--zona-2-bg:#271E26;--zona-2-ink:#EDA4DE;--zona-3:#4CC2A0;--zona-3-bg:#18241F;--zona-3-ink:#62D0AE;--alerta:#E8924A;--alerta-ink:#F2A262}
+#light:target ~ #art{--paper:transparent}
+text{font-family:Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif}
+</style>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker>
+<marker id="arr-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker>
+<marker id="arr-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker>
+<marker id="arr-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker>
+</defs>
+<view id="dark" viewBox="0 0 2392 926"/>
+<view id="light" viewBox="0 0 2392 926"/>
+<g id="art">
+<rect width="2392" height="926" fill="var(--paper)"/>
+<text x="1196.0" y="73.8" font-size="34" fill="var(--ink)" text-anchor="middle" font-weight="700" id="titulo">Quem faz o quê no loop</text>
+<text x="1196.0" y="109.0" font-size="18" fill="var(--muted)" text-anchor="middle" id="subtitulo">Do cadastro da frota à decisão do operador, e de volta ao cidadão</text>
+<defs><marker id="msg-aberta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-linejoin="round"/></marker></defs>
+<rect x="48.0" y="153.0" width="2296.0" height="724.4" rx="8" fill="none" stroke="var(--muted)" stroke-width="1.5" id="pool-mobilidade" data-role="pool"/>
+<line x1="92.0" y1="153.0" x2="92.0" y2="877.4" stroke="var(--muted)" stroke-width="1.5"/>
+<text x="73.8" y="515.2" font-size="14" fill="var(--ink)" text-anchor="middle" font-weight="700" letter-spacing="0.12em" id="pool-mobilidade-nome" transform="rotate(-90 73.8 515.2)">MOBILIDADE RIO</text>
+<rect x="92.0" y="153.0" width="44.0" height="207.3" rx="0" fill="var(--fill-1)" stroke="none" id="raia-cidadao" data-role="lane"/>
+<text x="117.8" y="256.6" font-size="14" fill="var(--muted)" text-anchor="middle" font-weight="700" letter-spacing="0.12em" id="raia-cidadao-nome" transform="rotate(-90 117.8 256.6)">CIDADÃO</text>
+<rect x="92.0" y="360.3" width="44.0" height="309.8" rx="0" fill="var(--fill-1)" stroke="none" id="raia-plataforma" data-role="lane"/>
+<text x="117.8" y="515.2" font-size="14" fill="var(--muted)" text-anchor="middle" font-weight="700" letter-spacing="0.12em" id="raia-plataforma-nome" transform="rotate(-90 117.8 515.2)">PLATAFORMA</text>
+<line x1="92.0" y1="360.3" x2="2344.0" y2="360.3" stroke="var(--line)" stroke-width="1"/>
+<rect x="92.0" y="670.1" width="44.0" height="207.3" rx="0" fill="var(--fill-1)" stroke="none" id="raia-operador" data-role="lane"/>
+<text x="117.8" y="773.7" font-size="14" fill="var(--muted)" text-anchor="middle" font-weight="700" letter-spacing="0.12em" id="raia-operador-nome" transform="rotate(-90 117.8 773.7)">OPERADOR SMTR</text>
+<line x1="92.0" y1="670.1" x2="2344.0" y2="670.1" stroke="var(--line)" stroke-width="1"/>
+<line x1="136.0" y1="153.0" x2="136.0" y2="877.4" stroke="var(--line)" stroke-width="1"/>
+<path d="M258.7 256.6 L339.3 256.6" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr-muted)" id="fluxo-inicio-cadastrar" data-role="sequencia"/>
+<path d="M525.3 256.6 L571.3 256.6" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr-muted)" id="fluxo-cadastrar-junta" data-role="sequencia"/>
+<path d="M633.3 256.6 L679.3 256.6" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr-muted)" id="fluxo-junta-consultar" data-role="sequencia"/>
+<path d="M865.3 256.6 L911.3 256.6" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr-muted)" id="fluxo-consultar-contribuir" data-role="sequencia"/>
+<path d="M1901.3 463.9 L1921.3 463.9 Q1927.3 463.9 1927.3 469.9 L1927.3 767.7 Q1927.3 773.7 1933.3 773.7 L1947.3 773.7" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr-muted)" id="fluxo-insights-decidir" data-role="sequencia"/>
+<path d="M2133.3 773.7 L2214.6 773.7" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr-muted)" id="fluxo-decidir-fim" data-role="sequencia"/>
+<path d="M1561.3 463.9 L1607.3 463.9" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr-muted)" id="fluxo-contextualizar-divide" data-role="sequencia"/>
+<path d="M1669.3 463.9 L1715.3 463.9" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr-muted)" id="fluxo-divide-insights" data-role="sequencia"/>
+<path d="M1641.3 435.9 L1641.3 353.3 Q1641.3 347.3 1635.3 347.3 L1129.3 347.3 A6 6 0 0 0 1117.3 347.3 L611.3 347.3 Q605.3 347.3 605.3 341.3 L605.3 290.6" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr-muted)" id="fluxo-divide-junta" data-role="sequencia"/>
+<path d="M1097.3 256.6 L1117.3 256.6 Q1123.3 256.6 1123.3 262.6 L1123.3 457.9 Q1123.3 463.9 1129.3 463.9 L1143.3 463.9" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr-acc)" id="fluxo-contribuir-traduzir" data-role="sequencia"/>
+<path d="M1329.3 463.9 L1375.3 463.9" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr-acc)" id="fluxo-traduzir-contextualizar" data-role="sequencia"/>
+<circle cx="240.7" cy="256.6" r="18.0" fill="var(--node)" stroke="var(--ink)" stroke-width="1.5" id="inicio" data-role="evento"/>
+<text x="240.7" y="294.0" font-size="15" fill="var(--ink)" text-anchor="middle" id="inicio-rotulo">Cidadão entra</text>
+<rect x="345.3" y="187.0" width="180.0" height="139.3" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" id="cadastrar" data-role="box"/>
+<circle cx="362.3" cy="200.8" r="3.2" fill="none" stroke="var(--muted)" stroke-width="1.5"/>
+<path d="M355.8 211.5 C355.8 205.0 368.8 205.0 368.8 211.5" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="435.3" y="249.6" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700">Cadastrar frotas</text>
+<text x="435.3" y="272.5" font-size="15" fill="var(--muted)" text-anchor="middle">As que mais utiliza</text>
+<polygon points="577.3,256.6 605.3,228.6 633.3,256.6 605.3,284.6" fill="var(--fill-2)" stroke="var(--muted)" stroke-width="1.5" stroke-linejoin="round" id="junta" data-role="gateway"/>
+<path d="M595.8 247.1 L614.8 266.1 M614.8 247.1 L595.8 266.1" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="685.3" y="187.0" width="180.0" height="139.3" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" id="consultar" data-role="box"/>
+<circle cx="702.3" cy="200.8" r="3.2" fill="none" stroke="var(--muted)" stroke-width="1.5"/>
+<path d="M695.8 211.5 C695.8 205.0 708.8 205.0 708.8 211.5" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="775.3" y="239.7" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700">Consultar a frota</text>
+<text x="775.3" y="262.6" font-size="15" fill="var(--muted)" text-anchor="middle">Lotação, momentos</text>
+<text x="775.3" y="282.4" font-size="15" fill="var(--muted)" text-anchor="middle">e lugares</text>
+<rect x="917.3" y="187.0" width="180.0" height="139.3" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" id="contribuir" data-role="box"/>
+<circle cx="934.3" cy="200.8" r="3.2" fill="none" stroke="var(--muted)" stroke-width="1.5"/>
+<path d="M927.8 211.5 C927.8 205.0 940.8 205.0 940.8 211.5" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1007.3" y="229.8" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700">Contribuir</text>
+<text x="1007.3" y="252.7" font-size="15" fill="var(--muted)" text-anchor="middle">Pelo WhatsApp</text>
+<text x="1007.3" y="272.5" font-size="15" fill="var(--muted)" text-anchor="middle">e outros canais,</text>
+<text x="1007.3" y="292.3" font-size="15" fill="var(--muted)" text-anchor="middle">inclusive áudio</text>
+<rect x="1149.3" y="394.3" width="180.0" height="139.3" rx="8" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="2.5" id="traduzir" data-role="box"/>
+<circle cx="1166.3" cy="411.3" r="4.6" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+<path d="M1170.9 411.3 L1173.7 411.3 M1169.5 414.5 L1171.5 416.5 M1166.3 415.9 L1166.3 418.7 M1163.0 414.5 L1161.1 416.5 M1161.7 411.3 L1158.9 411.3 M1163.0 408.0 L1161.1 406.0 M1166.3 406.7 L1166.3 403.9 M1169.5 408.0 L1171.5 406.0" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1166.3" cy="411.3" r="1.6" fill="none" stroke="var(--accent)" stroke-width="1.2"/>
+<text x="1239.3" y="436.4" font-size="16" fill="var(--accent-ink)" text-anchor="middle" font-weight="700">Interpretar</text>
+<text x="1239.3" y="457.5" font-size="16" fill="var(--accent-ink)" text-anchor="middle" font-weight="700">o input</text>
+<text x="1239.3" y="480.5" font-size="15" fill="var(--muted)" text-anchor="middle">O que chega pelo</text>
+<text x="1239.3" y="500.3" font-size="15" fill="var(--muted)" text-anchor="middle">canal vira dado</text>
+<rect x="1381.3" y="394.3" width="180.0" height="139.3" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" id="contextualizar" data-role="box"/>
+<circle cx="1398.3" cy="411.3" r="4.6" fill="none" stroke="var(--muted)" stroke-width="1.5"/>
+<path d="M1402.9 411.3 L1405.7 411.3 M1401.5 414.5 L1403.5 416.5 M1398.3 415.9 L1398.3 418.7 M1395.0 414.5 L1393.1 416.5 M1393.7 411.3 L1390.9 411.3 M1395.0 408.0 L1393.1 406.0 M1398.3 406.7 L1398.3 403.9 M1401.5 408.0 L1403.5 406.0" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1398.3" cy="411.3" r="1.6" fill="none" stroke="var(--muted)" stroke-width="1.2"/>
+<text x="1471.3" y="436.4" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700">Atualizar</text>
+<text x="1471.3" y="457.5" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700">o dataset</text>
+<text x="1471.3" y="480.5" font-size="15" fill="var(--muted)" text-anchor="middle">Cruza com a</text>
+<text x="1471.3" y="500.3" font-size="15" fill="var(--muted)" text-anchor="middle">frota e o histórico</text>
+<path d="M1471.3 533.6 V559.6" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="3 4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1451.3 565.6 V589.6 A20.0 6 0 0 0 1491.3 589.6 V565.6 A20.0 6 0 0 0 1451.3 565.6 Z" fill="var(--node)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" id="contextualizar-dado" data-role="dado"/>
+<path d="M1451.3 565.6 A20.0 6 0 0 0 1491.3 565.6" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1451.3 570.6 A20.0 6 0 0 0 1491.3 570.6" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1451.3 575.6 A20.0 6 0 0 0 1491.3 575.6" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1471.3" y="613.0" font-size="15" fill="var(--ink)" text-anchor="middle" id="contextualizar-dado-rotulo">Dataset da</text>
+<text x="1471.3" y="632.8" font-size="15" fill="var(--ink)" text-anchor="middle">mobilidade</text>
+<polygon points="1613.3,463.9 1641.3,435.9 1669.3,463.9 1641.3,491.9" fill="var(--fill-2)" stroke="var(--muted)" stroke-width="1.5" stroke-linejoin="round" id="divide" data-role="gateway"/>
+<path d="M1629.4 463.9 H1653.2 M1641.3 452.0 V475.8" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1721.3" y="394.3" width="180.0" height="139.3" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" id="insights" data-role="box"/>
+<circle cx="1738.3" cy="411.3" r="4.6" fill="none" stroke="var(--muted)" stroke-width="1.5"/>
+<path d="M1742.9 411.3 L1745.7 411.3 M1741.5 414.5 L1743.5 416.5 M1738.3 415.9 L1738.3 418.7 M1735.0 414.5 L1733.1 416.5 M1733.7 411.3 L1730.9 411.3 M1735.0 408.0 L1733.1 406.0 M1738.3 406.7 L1738.3 403.9 M1741.5 408.0 L1743.5 406.0" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1738.3" cy="411.3" r="1.6" fill="none" stroke="var(--muted)" stroke-width="1.2"/>
+<text x="1811.3" y="468.2" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700">Gerar insights</text>
+<rect x="1953.3" y="704.1" width="180.0" height="139.3" rx="8" fill="var(--node)" stroke="var(--line)" stroke-width="1.5" id="decidir" data-role="box"/>
+<circle cx="1970.3" cy="717.9" r="3.2" fill="none" stroke="var(--muted)" stroke-width="1.5"/>
+<path d="M1963.8 728.6 C1963.8 722.1 1976.8 722.1 1976.8 728.6" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="2043.3" y="767.5" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700">Decidir</text>
+<text x="2043.3" y="788.6" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700">sobre a frota</text>
+<circle cx="2238.6" cy="773.7" r="17.0" fill="var(--node)" stroke="var(--ink)" stroke-width="3.5" id="fim" data-role="evento"/>
+<text x="2238.6" y="811.1" font-size="15" fill="var(--ink)" text-anchor="middle" id="fim-rotulo">Frota ajustada</text>
+</g>
+</svg>

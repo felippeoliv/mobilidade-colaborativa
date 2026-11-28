@@ -1,0 +1,57 @@
+{
+ "gramatica": "tabela",
+ "variante": "com-cabecalho-lateral",
+ "titulo": "Glossário: o planejado (GTFS)",
+ "subtitulo": "Como a SMTR descreve o que deveria acontecer, arquivo por arquivo",
+ "conteudo": {
+  "canto": "Termo",
+  "colunas": [
+   "O que é",
+   "Onde aparece"
+  ],
+  "linhas": [
+   {
+    "rotulo": "Linha",
+    "celulas": [
+     "O número do letreiro, como 629",
+     "servico no GPS, routes.txt"
+    ]
+   },
+   {
+    "rotulo": "Viagem",
+    "celulas": [
+     "Uma ida de ponta a ponta em um horário",
+     "trip_id, trips.txt"
+    ]
+   },
+   {
+    "rotulo": "Traçado",
+    "celulas": [
+     "O desenho da linha na rua, como sequência de coordenadas",
+     "shape_id, shapes.txt"
+    ]
+   },
+   {
+    "rotulo": "Ponto",
+    "celulas": [
+     "Parada do ônibus, com latitude e longitude",
+     "stop_id, stops.txt"
+    ]
+   },
+   {
+    "rotulo": "Horário no ponto",
+    "celulas": [
+     "Ordem dos pontos na viagem e horário programado",
+     "stop_times.txt"
+    ]
+   },
+   {
+    "rotulo": "Frequência",
+    "celulas": [
+     "Intervalo programado entre ônibus",
+     "frequencies.txt"
+    ]
+   }
+  ]
+ }
+}

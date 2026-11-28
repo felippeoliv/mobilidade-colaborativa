@@ -1,0 +1,58 @@
+{
+ "gramatica": "tabela",
+ "variante": "simples",
+ "titulo": "Endpoints que desligam",
+ "subtitulo": "Tudo em dados.mobilidade.rio com GPS sai do ar até 30/11/2026",
+ "destaque": "substituto",
+ "nota": "Segundo o data.rio. O GTFS planejado e o GTFS-RT seguem em dados.mobilidade.rio.",
+ "conteudo": {
+  "colunas": [
+   {
+    "id": "antigo",
+    "rotulo": "Endpoint antigo"
+   },
+   {
+    "id": "substituto",
+    "rotulo": "Usar no lugar"
+   }
+  ],
+  "linhas": [
+   {
+    "celulas": [
+     "/gps/sppo, já não responde",
+     "API Centralizada, modo onibus"
+    ]
+   },
+   {
+    "celulas": [
+     "/gps/brt",
+     "API Centralizada, modo brt, ou GTFS-RT do BRT"
+    ]
+   },
+   {
+    "celulas": [
+     "/sppo/zirix/gps",
+     "API Centralizada, fornecedor zirix"
+    ]
+   },
+   {
+    "celulas": [
+     "/sppo/zirix/realocacao",
+     "Sem substituto aberto encontrado"
+    ]
+   },
+   {
+    "celulas": [
+     "/sppo/conecta/gps",
+     "API Centralizada, fornecedor conecta"
+    ]
+   },
+   {
+    "celulas": [
+     "/sistema-rio/maxtrack/gps",
+     "API Centralizada, fornecedor maxtrack"
+    ]
+   }
+  ]
+ }
+}

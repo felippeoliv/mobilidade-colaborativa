@@ -1,0 +1,57 @@
+{
+ "gramatica": "tabela",
+ "variante": "com-cabecalho-lateral",
+ "titulo": "Glossário: o realizado e a avaliação",
+ "subtitulo": "O que o GPS mostra de fato e como a previsão é medida",
+ "conteudo": {
+  "canto": "Termo",
+  "colunas": [
+   "O que é",
+   "Onde aparece"
+  ],
+  "linhas": [
+   {
+    "rotulo": "Registro de GPS",
+    "celulas": [
+     "Posição de um veículo num instante",
+     "datetime, latitude, longitude"
+    ]
+   },
+   {
+    "rotulo": "Veículo",
+    "celulas": [
+     "O ônibus seguido ao longo do tempo, como B27231",
+     "id_veiculo"
+    ]
+   },
+   {
+    "rotulo": "Minuto UTC",
+    "celulas": [
+     "Bloco de um minuto da API, 3 horas à frente do Rio",
+     "minuto_utc"
+    ]
+   },
+   {
+    "rotulo": "Projetar",
+    "celulas": [
+     "Posicionar o GPS ao longo do traçado",
+     "Ignorar acima de 60 m"
+    ]
+   },
+   {
+    "rotulo": "Pedido de previsão",
+    "celulas": [
+     "No instante feita_em, quando o veículo chega ao ponto?",
+     "pedidos-de-previsao.csv"
+    ]
+   },
+   {
+    "rotulo": "Chegada observada",
+    "celulas": [
+     "Instante em que o veículo passou no ponto, pelo GPS",
+     "chegada_observada"
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,9 @@
+.venv
+.env
+.credenciais
+lake
+_legado
+qa
+pipeline
+dados-simulados
+__pycache__

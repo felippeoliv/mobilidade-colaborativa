@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1369 592" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" data-palavras="72">
+<title>Este registro pode entrar na previsão?</title>
+<style>
+:root{--paper:#FAFAF7;--ink:#1C1D21;--muted:#5E6068;--faint:#9294A0;--line:#A9AAB2;--divider:#E2E2DC;--node:#FFFFFF;--fill-1:#F1F1ED;--fill-2:#E5E5E0;--fill-3:#D3D3CD;--accent:#2F5E8E;--accent-bg:#E6EDF5;--accent-ink:#234A72;--seq-1:#E3EAF2;--seq-2:#C3D2E3;--seq-3:#94B0CF;--seq-4:#5F84AF;--seq-5:#3B6290;--on-strong:#FFFFFF;--on-ink:#FFFFFF;--zona-1:#3D74C9;--zona-1-bg:#F1F5FC;--zona-1-ink:#2C5FAE;--zona-2:#C45CA9;--zona-2-bg:#FBF2F8;--zona-2-ink:#A4418C;--zona-3:#2E9A7A;--zona-3-bg:#EFF8F4;--zona-3-ink:#227A60;--alerta:#DB7F2B;--alerta-ink:#B4621A}
+#dark:target ~ #art{--paper:transparent;--ink:#ECECF1;--muted:#A7A9B4;--faint:#767884;--line:#5D5F69;--divider:#2C2C33;--node:#1D1E24;--fill-1:#202128;--fill-2:#272830;--fill-3:#32333C;--accent:#3F6FA6;--accent-bg:#1A2838;--accent-ink:#A9C6E8;--seq-1:#1A2533;--seq-2:#203247;--seq-3:#2A4363;--seq-4:#355883;--seq-5:#4470A6;--on-strong:#F4F6FA;--on-ink:#15161A;--zona-1:#5B93E8;--zona-1-bg:#1A212C;--zona-1-ink:#6FA3F0;--zona-2:#E39AD4;--zona-2-bg:#271E26;--zona-2-ink:#EDA4DE;--zona-3:#4CC2A0;--zona-3-bg:#18241F;--zona-3-ink:#62D0AE;--alerta:#E8924A;--alerta-ink:#F2A262}
+#light:target ~ #art{--paper:transparent}
+text{font-family:Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif}
+</style>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker>
+<marker id="arr-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker>
+<marker id="arr-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker>
+<marker id="arr-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker>
+</defs>
+<view id="dark" viewBox="0 0 1369 592"/>
+<view id="light" viewBox="0 0 1369 592"/>
+<g id="art">
+<rect width="1369" height="592" fill="var(--paper)"/>
+<text x="684.5" y="73.8" font-size="34" fill="var(--ink)" text-anchor="middle" font-weight="700" id="titulo">Este registro pode entrar na previsão?</text>
+<text x="684.5" y="109.0" font-size="18" fill="var(--muted)" text-anchor="middle" id="subtitulo">A regra de corte vale para cada pedido, no instante feita_em</text>
+<path d="M283.5 288.7 L333.5 288.7" fill="none" stroke="var(--line)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr)" id="seta-datetime-antes-de-feita-em"/>
+<path d="M598.7 288.7 L610.7 288.7 Q620.7 288.7 620.7 278.7 L620.7 210.0 Q620.7 200.0 630.7 200.0 L704.7 200.0" fill="none" stroke="var(--line)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr)" id="saida-datetime-antes-de-feita-em-futuro"/>
+<path d="M598.7 288.7 L610.7 288.7 Q620.7 288.7 620.7 298.7 L620.7 367.3 Q620.7 377.3 630.7 377.3 L704.7 377.3" fill="none" stroke="var(--line)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr)" id="saida-datetime-antes-de-feita-em-recebid"/>
+<path d="M977.5 377.3 L989.5 377.3 Q999.5 377.3 999.5 387.3 L999.5 426.4 Q999.5 436.4 1009.5 436.4 L1083.5 436.4" fill="none" stroke="var(--line)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr)" id="saida-recebido-em-minuto-anterior-atrasa"/>
+<path d="M977.5 377.3 L989.5 377.3 Q999.5 377.3 999.5 367.3 L999.5 328.2 Q999.5 318.2 1009.5 318.2 L1083.5 318.2" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr-acc)" id="saida-recebido-em-minuto-anterior-pode-u"/>
+<rect x="47.5" y="251.5" width="230.0" height="74.4" rx="8" fill="var(--node)" stroke="var(--divider)" stroke-width="1.5" id="registro-de-gps" data-role="box"/>
+<text x="162.5" y="279.7" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700">Registro de GPS</text>
+<text x="162.5" y="306.6" font-size="15" fill="var(--muted)" text-anchor="middle">Pedido feito em feita_em</text>
+<polygon points="341.5,288.7 467.1,213.3 592.7,288.7 467.1,364.0" fill="var(--fill-2)" stroke="none" stroke-linejoin="round" id="datetime-antes-de-feita-em" data-role="gateway"/>
+<text x="467.1" y="271.9" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700">datetime</text>
+<text x="467.1" y="293.0" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700">antes de</text>
+<text x="467.1" y="314.1" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700">feita_em?</text>
+<rect x="712.7" y="153.0" width="230.0" height="94.2" rx="8" fill="var(--node)" stroke="var(--divider)" stroke-width="1.5" id="futuro" data-role="box"/>
+<text x="827.7" y="181.1" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700">Fora</text>
+<text x="827.7" y="208.0" font-size="15" fill="var(--muted)" text-anchor="middle">Posição ainda</text>
+<text x="827.7" y="227.8" font-size="15" fill="var(--muted)" text-anchor="middle">não aconteceu</text>
+<polygon points="712.7,377.3 842.1,299.7 971.5,377.3 842.1,455.0" fill="var(--fill-2)" stroke="none" stroke-linejoin="round" id="recebido-em-minuto-anterior" data-role="gateway"/>
+<text x="842.1" y="360.5" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700">Recebido</text>
+<text x="842.1" y="381.6" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700">em minuto</text>
+<text x="842.1" y="402.8" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700">anterior?</text>
+<rect x="1091.5" y="271.1" width="230.0" height="94.2" rx="8" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="2.5" id="pode-usar" data-role="box"/>
+<text x="1206.5" y="299.3" font-size="16" fill="var(--accent-ink)" text-anchor="middle" font-weight="700">Pode usar</text>
+<text x="1206.5" y="326.2" font-size="15" fill="var(--muted)" text-anchor="middle">minuto_utc antes</text>
+<text x="1206.5" y="346.0" font-size="15" fill="var(--muted)" text-anchor="middle">de feita_em</text>
+<rect x="1091.5" y="389.3" width="230.0" height="94.2" rx="8" fill="var(--node)" stroke="var(--divider)" stroke-width="1.5" id="atrasado" data-role="box"/>
+<text x="1206.5" y="417.5" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700">Fora</text>
+<text x="1206.5" y="444.4" font-size="15" fill="var(--muted)" text-anchor="middle">Ainda não chegou</text>
+<text x="1206.5" y="464.2" font-size="15" fill="var(--muted)" text-anchor="middle">ao servidor</text>
+<text x="694.7" y="186.5" font-size="16" fill="var(--muted)" text-anchor="end" font-weight="700" id="rotulo-datetime-antes-de-feita-em-futuro">Não</text>
+<text x="694.7" y="363.8" font-size="16" fill="var(--muted)" text-anchor="end" font-weight="700" id="rotulo-datetime-antes-de-feita-em-recebi">Sim</text>
+<text x="1073.5" y="422.9" font-size="16" fill="var(--muted)" text-anchor="end" font-weight="700" id="rotulo-recebido-em-minuto-anterior-atras">Não</text>
+<text x="1073.5" y="304.7" font-size="16" fill="var(--muted)" text-anchor="end" font-weight="700" id="rotulo-recebido-em-minuto-anterior-pode">Sim</text>
+<text x="684.5" y="522.1" font-size="14" fill="var(--muted)" text-anchor="middle" font-style="italic" id="nota">Exemplo: um registro de 11h09 recebido às 11h12 não existe para uma</text>
+<text x="684.5" y="540.6" font-size="14" fill="var(--muted)" text-anchor="middle" font-style="italic">previsão às 11h10. Nos dois casos, os arquivos já terminam antes de feita_em.</text>
+</g>
+</svg>
