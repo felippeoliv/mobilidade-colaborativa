@@ -10,6 +10,10 @@ Trilha Prefeitura do Rio / SMTR (Desafio 10 do Desafio Rio): *quando o próximo 
 |---|---|
 | `jurados` | `g7pnpeg2kdYicPRw` |
 
+## Vídeo de apresentação (1 min)
+
+**[Assistir no Google Drive](https://drive.google.com/file/d/1dpxCCNo79SyJGSS7Cnu7xOtJZt3BfylJ/view)**: console de operação (visão geral, frota, alertas, IA e aviso ao público, cidadão) e o fluxo do passageiro no WhatsApp com o bot Valeu.
+
 A ideia: o cidadão contribui (WhatsApp, inclusive áudio) com o que vê no ponto e no ônibus; o relato é cruzado com o GPS da frota e vira alerta para a operação, que decide o que fazer e o que avisar. O ciclo fecha com a resposta ao cidadão.
 
 - **`prototipo/`**: o produto. Console de operação com Frota e Alertas, Postgres + PostGIS, API e front. Comece pelo [README do protótipo](prototipo/README.md).
