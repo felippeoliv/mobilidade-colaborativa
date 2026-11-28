@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Valeu — Demo WhatsApp</title>
+<style>
+  :root { --wa-bg:#efeae2; --wa-out:#d9fdd3; --wa-in:#fff; --wa-head:#008069; --mobi:#0b5cff; --line:#e3e5e8; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Segoe UI",Roboto,sans-serif; background:#f4f5f7; color:#1f2328; height:100vh; overflow:hidden; }
+  .app { display:grid; grid-template-columns:280px 380px 1fr; height:100vh; }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:#555; margin:0 0 10px; }
+
+  /* ---------- controle ---------- */
+  .ctrl { padding:20px; border-right:1px solid var(--line); background:#fff; overflow-y:auto; }
+  .brand { font-weight:900; font-size:22px; color:var(--mobi); margin-bottom:2px; }
+  .sub { font-size:12px; color:#666; margin-bottom:20px; }
+  .card { border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:16px; font-size:13px; }
+  .kv { display:flex; justify-content:space-between; gap:8px; padding:3px 0; }
+  .kv span:first-child { color:#777; }
+  .kv span:last-child { font-weight:600; text-align:right; }
+  .state-badge { display:inline-block; background:#eef3ff; color:var(--mobi); padding:4px 8px; border-radius:6px; font-weight:600; font-size:12px; margin-bottom:8px; }
+  .pbar { height:8px; background:#eee; border-radius:4px; overflow:hidden; margin-top:6px; }
+  .pbar span { display:block; height:100%; background:#25d366; transition:width .4s; }
+  .ctrl button { width:100%; text-align:left; padding:10px 12px; margin-bottom:8px; border-radius:8px; border:1px solid var(--line); background:#fff; font-size:13px; cursor:pointer; font-weight:500; }
+  .ctrl button:hover:not(:disabled) { background:#f6f8ff; border-color:var(--mobi); }
+  .ctrl button:disabled { opacity:.4; cursor:not-allowed; }
+  .ctrl button.a { border-left:4px solid #d93025; } .ctrl button.b { border-left:4px solid #188038; }
+  .hint { font-size:11px; color:#888; line-height:1.4; }
+  .toast { font-size:12px; color:#d93025; min-height:16px; }
+
+  /* ---------- celular ---------- */
+  .phone-col { display:flex; align-items:center; justify-content:center; background:#e9ebee; }
+  .phone { width:340px; height:min(700px, 94vh); border-radius:40px; background:#111; padding:10px; box-shadow:0 12px 40px rgba(0,0,0,.25); }
+  .inner { position:relative; width:100%; height:100%; border-radius:31px; overflow:hidden; background:var(--wa-bg); }
+  .view { position:absolute; inset:0; display:flex; flex-direction:column; }
+  .view[hidden] { display:none; }
+  .poster { background:linear-gradient(160deg,#0b5cff,#062e80); color:#fff; align-items:center; justify-content:center; padding:24px; text-align:center; gap:14px; }
+  .poster h3 { margin:0; font-size:26px; }
+  .qr { width:150px; height:150px; background:conic-gradient(#000 25%,#fff 0 50%,#000 0 75%,#fff 0) 0 0/20px 20px; border:10px solid #fff; border-radius:6px; }
+  .scan { margin-top:8px; background:#fff; color:var(--mobi); border:0; border-radius:24px; padding:12px 20px; font-weight:700; font-size:14px; cursor:pointer; }
+  .site { background:#fff; }
+  .urlbar { background:#f1f3f4; padding:14px 10px 8px; font-size:11px; color:#444; text-align:center; }
+  .urlbar span { background:#fff; border-radius:14px; padding:5px 12px; display:inline-block; }
+  .site-body { flex:1; padding:22px 20px; display:flex; flex-direction:column; gap:12px; position:relative; }
+  .logo { font-weight:900; font-size:22px; color:var(--mobi); }
+  .site-body h4 { margin:0; font-size:19px; }
+  .site-body p { margin:0; font-size:13px; color:#555; line-height:1.45; }
+  .pill { background:#eef3ff; color:var(--mobi); border-radius:8px; padding:8px 10px; font-size:12px; }
+  .cta { background:var(--mobi); color:#fff; text-align:center; padding:12px; border-radius:24px; font-weight:600; font-size:14px; border:0; cursor:pointer; margin-top:auto; }
+  .dim { position:absolute; inset:0; background:rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; padding:20px; }
+  .dim[hidden] { display:none; }
+  .dialog { background:#fff; border-radius:14px; padding:16px; font-size:13px; text-align:center; box-shadow:0 8px 24px rgba(0,0,0,.3); }
+  .dialog b { display:block; margin-bottom:6px; }
+  .dialog .row { display:flex; gap:8px; margin-top:12px; }
+  .dialog .row button { flex:1; padding:9px; border-radius:8px; border:0; background:#f1f3f4; font-weight:600; font-size:12px; cursor:pointer; }
+  .dialog .row button.ok { background:var(--mobi); color:#fff; }
+  .opening { text-align:center; color:#188038; font-weight:600; font-size:13px; }
+
+  .wa-head { background:var(--wa-head); color:#fff; padding:16px 12px 10px; display:flex; align-items:center; gap:10px; }
+  .avatar { width:34px; height:34px; border-radius:50%; background:#fff; color:var(--mobi); font-weight:800; display:flex; align-items:center; justify-content:center; font-size:11px; }
+  .wa-head small { display:block; opacity:.85; font-size:11px; }
+  .chat { flex:1; padding:10px; display:flex; flex-direction:column; gap:6px; overflow-y:auto; font-size:13.5px; }
+  .msg { max-width:85%; padding:6px 8px 4px; border-radius:8px; box-shadow:0 1px 0 rgba(0,0,0,.08); line-height:1.38; word-wrap:break-word; animation:pop .15s ease-out; }
+  @keyframes pop { from { transform:scale(.96); opacity:0; } }
+  .in { background:var(--wa-in); align-self:flex-start; border-top-left-radius:0; }
+  .out { background:var(--wa-out); align-self:flex-end; border-top-right-radius:0; }
+  .time { font-size:10px; color:#888; text-align:right; margin-top:2px; }
+  .btns { align-self:flex-start; width:85%; display:flex; flex-direction:column; gap:3px; }
+  .btn { background:#fff; color:#027eb5; text-align:center; padding:8px; border-radius:8px; font-weight:500; box-shadow:0 1px 0 rgba(0,0,0,.08); cursor:pointer; border:0; font-size:13px; }
+  .btn:hover { background:#f5fbff; }
+  .btns.used .btn { opacity:.45; cursor:default; pointer-events:none; }
+  .btns.used .btn.chosen { opacity:1; background:#e7f7ff; }
+  .audio { display:flex; align-items:center; gap:6px; min-width:170px; }
+  .audio .wave { flex:1; height:16px; background:repeating-linear-gradient(90deg,#8a9 0 2px,transparent 2px 5px); border-radius:2px; }
+  .transc { font-size:11px; color:#555; font-style:italic; margin-top:3px; }
+  .sys { align-self:center; background:#fff7c2; font-size:11px; padding:4px 8px; border-radius:6px; color:#555; text-align:center; max-width:90%; }
+  .sys::before { content:"⚙️ backend · "; opacity:.6; }
+  .link { color:#027eb5; text-decoration:underline; cursor:pointer; }
+  .input { background:#f0f0f0; padding:8px; display:flex; gap:6px; align-items:center; position:relative; }
+  .input input { flex:1; border:0; background:#fff; border-radius:18px; padding:9px 12px; font-size:13px; outline:none; }
+  .send { width:38px; height:38px; border-radius:50%; background:var(--wa-head); color:#fff; border:0; font-size:16px; cursor:pointer; flex:0 0 38px; }
+  .send.rec { background:#d93025; animation:pulse 1s infinite; }
+  @keyframes pulse { 50% { transform:scale(1.08); } }
+  .recbox { position:absolute; left:8px; right:52px; top:8px; bottom:8px; background:#fff; border-radius:18px; padding:4px 12px; font-size:12px; display:flex; flex-direction:column; justify-content:center; overflow:hidden; }
+  .recbox[hidden] { display:none; }
+  .recbox b { color:#d93025; font-size:11px; }
+  .recbox span { color:#333; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .overlay { position:absolute; inset:0; background:rgba(255,255,255,.96); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; font-size:14px; z-index:5; }
+  .overlay[hidden] { display:none; }
+
+  /* ---------- backend ---------- */
+  .backend { display:flex; flex-direction:column; min-width:0; border-left:1px solid var(--line); background:#fff; }
+  .panel { padding:16px 20px; overflow-y:auto; min-height:0; }
+  .panel.log { flex:1.3; border-bottom:1px solid var(--line); }
+  .panel.ds { flex:1; background:#fafbfc; }
+  .head-row { display:flex; justify-content:space-between; align-items:center; }
+  .head-row button { font-size:11px; border:1px solid var(--line); background:#fff; border-radius:6px; padding:3px 8px; cursor:pointer; }
+  .entry { border:1px solid var(--line); border-radius:8px; margin-bottom:6px; font-size:12px; overflow:hidden; animation:pop .15s; }
+  .entry summary { padding:6px 10px; cursor:pointer; display:flex; gap:8px; align-items:center; list-style:none; }
+  .entry summary::-webkit-details-marker { display:none; }
+  .badge { font-size:10px; font-weight:700; padding:2px 6px; border-radius:4px; white-space:nowrap; }
+  .entry.in .badge { background:#e6f4ea; color:#188038; }
+  .entry.out .badge { background:#e8f0fe; color:#1a56db; }
+  .entry.ai .badge { background:#f3e8fd; color:#8430ce; }
+  .entry .ep { font-family:ui-monospace,Menlo,monospace; font-size:11.5px; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .entry .t { color:#999; font-size:10px; }
+  .entry pre { margin:0; padding:8px 10px; background:#0f172a; color:#e2e8f0; font-size:11px; overflow-x:auto; max-height:260px; }
+  .stats { display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
+  .stat { background:#fff; border:1px solid var(--line); border-radius:8px; padding:8px 12px; min-width:90px; }
+  .stat b { display:block; font-size:20px; }
+  .stat span { font-size:11px; color:#666; }
+  .report { background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin-bottom:8px; font-size:12px; animation:pop .2s; }
+  .report .rt { font-weight:700; margin-bottom:4px; display:flex; justify-content:space-between; }
+  .tipo { font-size:10px; padding:2px 6px; border-radius:4px; text-transform:uppercase; }
+  .tipo.checkin { background:#e6f4ea; color:#188038; } .tipo.atraso { background:#fce8e6; color:#c5221f; }
+  .tipo.nao_parou { background:#fef7e0; color:#b06000; } .tipo.abandono { background:#f1f3f4; color:#555; }
+  .fields { display:grid; grid-template-columns:auto 1fr; gap:2px 10px; }
+  .fields span:nth-child(odd) { color:#777; }
+  .empty { color:#999; font-size:12px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ========== CONTROLE ========== -->
+  <aside class="ctrl">
+    <div class="brand">Valeu</div>
+    <div class="sub">Demo do fluxo WhatsApp · celular simulado</div>
+
+    <h2>Sessão</h2>
+    <div class="card">
+      <div class="state-badge" id="st-state">aguardando QR code</div>
+      <div class="kv"><span>Ponto</span><span id="st-stop">—</span></div>
+      <div class="kv"><span>Linha</span><span id="st-line">—</span></div>
+      <div class="kv"><span>Ônibus</span><span id="st-bus">—</span></div>
+      <div class="kv"><span>ETA</span><span id="st-eta">—</span></div>
+      <div class="kv"><span>Destino</span><span id="st-dest">—</span></div>
+      <div class="kv"><span>Pontos</span><span id="st-pts">—</span></div>
+      <div class="pbar"><span id="st-bar" style="width:0"></span></div>
+    </div>
+
+    <h2>Simular GPS da frota</h2>
+    <button class="a" id="sim-late" disabled>⏰ Ônibus atrasou<br><small>Caminho A · ETA + 2 min sem passar no ponto</small></button>
+    <button class="b" id="sim-passed" disabled>🚌 Ônibus passou no ponto<br><small>Caminho B · "Conseguiu pegar?"</small></button>
+    <div class="toast" id="toast"></div>
+
+    <h2 style="margin-top:12px">Demo</h2>
+    <button id="sim-bonus">⭐ +200 pts (testar R$50)</button>
+    <button id="reset">🚏 Recomeçar (novo QR code)</button>
+    <p class="hint">Dica: toque no 🎤 pra mandar áudio de verdade (transcrição pt-BR do navegador; funciona melhor no Chrome). Se o microfone não estiver disponível, ele pede o texto do "áudio".</p>
+  </aside>
+
+  <!-- ========== CELULAR ========== -->
+  <main class="phone-col">
+    <div class="phone"><div class="inner">
+
+      <div class="view poster" id="v-poster">
+        <h3>Seu ônibus atrasou? Lotou?</h3>
+        <div>Conta pra gente no WhatsApp e<br><b>ganhe crédito na passagem</b></div>
+        <div class="qr"></div>
+        <div style="font-size:12px;opacity:.85">Ponto <span class="stop-id">2024O00015S0</span> · <span class="stop-name">…</span><br>Valeu · Prefeitura do Rio</div>
+        <button class="scan" id="scan">📷 Escanear QR code</button>
+      </div>
+
+      <div class="view site" id="v-site" hidden>
+        <div class="urlbar"><span>🔒 valeu.rio/p/<span class="stop-id">2024O00015S0</span></span></div>
+        <div class="site-body">
+          <div class="logo">Valeu</div>
+          <h4>Obrigado por ajudar o transporte do Rio 💙</h4>
+          <p>Pra confirmar que você está no ponto e te avisar do seu ônibus, precisamos da sua localização. É só uma vez, depois é tudo pelo WhatsApp.</p>
+          <div class="pill">📍 Ponto <span class="stop-name">…</span></div>
+          <div class="opening" id="opening" hidden>✅ Tudo certo! Abrindo o WhatsApp…</div>
+          <button class="cta" id="allow">📍 Permitir localização</button>
+          <p style="font-size:11px;text-align:center">Ao continuar você concorda com os termos · LGPD</p>
+          <div class="dim" id="dialog" hidden><div class="dialog"><b>"valeu.rio" quer usar sua localização</b>
+            <span style="color:#666;font-size:12px">Usada para acompanhar sua viagem.</span>
+            <div class="row"><button id="dlg-deny">Não permitir</button><button class="ok" id="dlg-ok">Permitir</button></div></div></div>
+        </div>
+      </div>
+
+      <div class="view" id="v-chat" hidden>
+        <div class="wa-head"><div class="avatar">V</div><div>Valeu Rio<small id="wa-status">conta comercial</small></div></div>
+        <div class="chat" id="chat">
+          <div class="sys" style="background:#fff">🔒 As mensagens são protegidas com criptografia de ponta a ponta</div>
+        </div>
+        <div class="input">
+          <input id="text" placeholder="Mensagem" autocomplete="off">
+          <div class="recbox" id="recbox" hidden><b>🔴 Gravando… toque ➤ pra enviar</b><span id="rec-text">fale agora…</span></div>
+          <button class="send" id="send" title="Enviar / gravar áudio">🎤</button>
+        </div>
+      </div>
+
+      <div class="overlay" id="loc-overlay" hidden>
+        <div style="font-size:12px;color:#666">🔒 valeu.rio/c/…</div>
+        <div style="font-size:34px">📍</div>
+        <div id="loc-text">Confirmando sua localização…</div>
+      </div>
+    </div></div>
+  </main>
+
+  <!-- ========== BACKEND ========== -->
+  <section class="backend">
+    <div class="panel log" id="log-panel">
+      <div class="head-row"><h2>Backend · webhooks e chamadas WAHA</h2><button id="clear-log">limpar</button></div>
+      <div id="log"><p class="empty">Os payloads aparecem aqui no formato que a WAHA mandaria (entrada) e receberia (saída).</p></div>
+    </div>
+    <div class="panel ds">
+      <h2>Dataset Valeu · relatos qualificados</h2>
+      <div class="stats">
+        <div class="stat"><b id="s-total">0</b><span>relatos</span></div>
+        <div class="stat"><b id="s-lot">0</b><span>lotado</span></div>
+        <div class="stat"><b id="s-atr">0</b><span>atrasos</span></div>
+        <div class="stat"><b id="s-np">0</b><span>não parou</span></div>
+        <div class="stat"><b id="s-ins">0</b><span>inseguro</span></div>
+      </div>
+      <div id="reports"><p class="empty">Nenhum relato ainda.</p></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const CHAT_ID = '5521987654321@c.us'; // "celular" do cidadão
+const BOT_ID  = '5521900000000@c.us'; // número do Valeu
+const STOP_ID = '2024O00015S0';
+const $ = (s) => document.querySelector(s);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const rid = () => Math.random().toString(16).slice(2, 14).toUpperCase();
+const ts = () => Math.floor(Date.now() / 1000);
+const hhmm = (d = new Date()) => d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const post = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then((r) => r.json());
+
+let stop = null;
+
+// ---------- telas do celular ----------
+function show(view) { for (const v of ['poster', 'site', 'chat']) $('#v-' + v).hidden = v !== view; }
+
+async function loadStop() {
+  stop = await (await fetch('/api/stop/' + STOP_ID)).json();
+  document.querySelectorAll('.stop-name').forEach((e) => (e.textContent = stop.name));
+}
+
+$('#scan').onclick = () => { show('site'); $('#dialog').hidden = true; $('#opening').hidden = true; $('#allow').hidden = false; };
+$('#allow').onclick = () => ($('#dialog').hidden = false);
+$('#dlg-ok').onclick = () => startSession('gps_simulado');
+$('#dlg-deny').onclick = () => startSession('ponto');
+
+async function startSession(source) {
+  $('#dialog').hidden = true;
+  const j = () => (Math.random() - 0.5) * 0.0004; // ~20 m em volta do ponto
+  const body = source === 'ponto' ? { stopId: STOP_ID, source } : { stopId: STOP_ID, lat: stop.lat + j(), lng: stop.lng + j(), source };
+  const r = await post('/site/session', body);
+  $('#allow').hidden = true;
+  $('#opening').hidden = false;
+  await sleep(900);
+  show('chat');
+  $('#text').value = `Oi Valeu! 🚌 #${r.token}`;
+  updateSendBtn();
+  $('#text').focus();
+}
+
+// ---------- chat ----------
+const chatEl = $('#chat');
+function fmt(s) {
+  return esc(s)
+    .replace(/\*([^*\n]+)\*/g, '<b>$1</b>')
+    .replace(/(^|\s)_([^_\n]+)_/g, '$1<i>$2</i>')
+    .replace(/([\w.-]+\.[a-z]{2,})\/c\/([A-Z0-9]{5})/g, '<a class="link" data-confirm="$2">$1/c/$2</a>')
+    .replace(/\n/g, '<br>');
+}
+function scrollDown() { chatEl.scrollTop = chatEl.scrollHeight; }
+function addBubble(dir, html) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + dir;
+  d.innerHTML = html + `<div class="time">${hhmm()}${dir === 'out' ? ' ✓✓' : ''}</div>`;
+  chatEl.appendChild(d); scrollDown();
+}
+function addSys(text) {
+  const d = document.createElement('div'); d.className = 'sys'; d.textContent = text;
+  chatEl.appendChild(d); scrollDown();
+}
+function addButtons(options) {
+  const wrap = document.createElement('div'); wrap.className = 'btns';
+  for (const opt of options) {
+    const b = document.createElement('button'); b.className = 'btn'; b.textContent = opt;
+    b.onclick = () => { b.classList.add('chosen'); sendVote(opt); };
+    wrap.appendChild(b);
+  }
+  chatEl.appendChild(wrap); scrollDown();
+}
+const lockButtons = () => document.querySelectorAll('.btns:not(.used)').forEach((b) => b.classList.add('used'));
+
+// fila de mensagens do bot com "digitando…"
+const queue = []; let draining = false;
+function enqueue(m) { queue.push(m); if (!draining) drain(); }
+async function drain() {
+  draining = true;
+  while (queue.length) {
+    const m = queue.shift();
+    if (m.kind !== 'sys') {
+      $('#wa-status').textContent = 'digitando…';
+      await sleep(Math.min(1300, 350 + (m.text || m.name || '').length * 5));
+      $('#wa-status').textContent = 'online';
+    }
+    if (m.kind === 'text') addBubble('in', fmt(m.text));
+    else if (m.kind === 'poll') { if (m.name) addBubble('in', fmt(m.name)); addButtons(m.options); }
+    else if (m.kind === 'sys') addSys(m.text);
+  }
+  draining = false;
+}
+
+// ---------- envio no formato de webhook da WAHA ----------
+function webhook(event, payload) { return post('/webhook', { event, session: 'default', engine: 'SIMULADOR', payload }); }
+function baseMsg() { return { id: `false_${CHAT_ID}_${rid()}`, timestamp: ts(), from: CHAT_ID, fromMe: false, to: BOT_ID }; }
+
+function sendText(text) {
+  addBubble('out', fmt(text)); lockButtons();
+  webhook('message', { ...baseMsg(), body: text, hasMedia: false, type: 'chat' });
+}
+function sendVote(opt) {
+  addBubble('out', fmt(opt)); lockButtons();
+  webhook('poll.vote', { vote: { id: rid(), selectedOptions: [opt], timestamp: ts(), from: CHAT_ID }, poll: { id: rid(), to: CHAT_ID } });
+}
+function sendAudio(transcript, dur) {
+  addBubble('out', `<div class="audio">▶ <div class="wave"></div> 0:${String(dur).padStart(2, '0')}</div><div class="transc">"${esc(transcript)}"</div>`);
+  lockButtons();
+  const m = baseMsg();
+  webhook('message', { ...m, body: '', hasMedia: true, type: 'ptt', duration: dur,
+    media: { url: `http://waha:3000/api/files/${m.id}.oga`, mimetype: 'audio/ogg; codecs=opus' },
+    _transcript: transcript }); // ← na vida real o backend transcreve o .oga; aqui o navegador já transcreveu
+}
+
+// ---------- input: texto ou áudio ----------
+const textEl = $('#text'), sendBtn = $('#send');
+function updateSendBtn() { sendBtn.textContent = textEl.value.trim() ? '➤' : '🎤'; }
+textEl.addEventListener('input', updateSendBtn);
+textEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); sendBtn.click(); } });
+sendBtn.onclick = () => {
+  if (rec) { rec.stop(); return; }
+  const v = textEl.value.trim();
+  if (v) { sendText(v); textEl.value = ''; updateSendBtn(); return; }
+  startRec();
+};
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, recStart = 0, heard = '', recFailed = false;
+function fallbackAudio() {
+  const t = prompt('🎤 Simular áudio: o que você falaria?');
+  if (t && t.trim()) sendAudio(t.trim(), Math.max(2, Math.round(t.length / 12)));
+}
+function stopRecUI() { $('#recbox').hidden = true; sendBtn.classList.remove('rec'); updateSendBtn(); }
+function startRec() {
+  if (!SR) return fallbackAudio();
+  rec = new SR(); rec.lang = 'pt-BR'; rec.interimResults = true; rec.continuous = true;
+  heard = ''; recFailed = false; recStart = Date.now();
+  $('#recbox').hidden = false; $('#rec-text').textContent = 'fale agora…';
+  sendBtn.classList.add('rec'); sendBtn.textContent = '➤';
+  rec.onresult = (e) => {
+    heard = Array.from(e.results).map((r) => r[0].transcript).join(' ').trim();
+    $('#rec-text').textContent = heard || 'fale agora…';
+  };
+  rec.onerror = (e) => { console.warn('speech', e.error); if (e.error !== 'no-speech' && e.error !== 'aborted') recFailed = true; };
+  rec.onend = () => {
+    const dur = Math.max(1, Math.round((Date.now() - recStart) / 1000));
+    stopRecUI(); rec = null;
+    if (heard) sendAudio(heard, dur);
+    else if (recFailed) fallbackAudio();
+  };
+  try { rec.start(); } catch (e) { stopRecUI(); rec = null; fallbackAudio(); }
+}
+
+// ---------- link B5: confirmar localização ----------
+chatEl.addEventListener('click', async (e) => {
+  const a = e.target.closest('[data-confirm]');
+  if (!a) return;
+  $('#loc-text').textContent = 'Confirmando sua localização…';
+  $('#loc-overlay').hidden = false;
+  await sleep(1100);
+  const r = await post('/confirm-location', { chatId: CHAT_ID, lat: stop.lat - 0.004, lng: stop.lng + 0.003 });
+  $('#loc-text').textContent = r.ok ? '✅ Localização confirmada! Pode voltar pro WhatsApp.' : '⚠️ ' + r.error;
+  await sleep(1000);
+  $('#loc-overlay').hidden = true;
+});
+
+// ---------- painel de controle ----------
+const STATE_LABEL = {
+  ASK_LINE: '1 · Pergunta: qual ônibus', ASK_DEST: '2 · Pergunta: onde desce', CONFIRM_DEST: '2 · Confirmando destino',
+  MONITORING: '3.1 · Monitorando GPS do ônibus', LATE_ASK: 'A · Ônibus atrasado', ASK_BOARDED: 'B · Conseguiu pegar?',
+  B1: 'B1 · Lotação', B2: 'B2 · Segurança', B3: 'B3 · Ar-condicionado', B4: 'B4 · Áudio livre', B5: 'B5 · Confirmar localização',
+  PROCESSING: '⚙️ Processando relato', DONE: '✅ Concluído', REWARD: '🎉 Recompensa',
+};
+function renderState(s) {
+  const set = (id, v) => ($(id).textContent = v ?? '—');
+  if (!s) { ['#st-stop', '#st-line', '#st-bus', '#st-eta', '#st-dest', '#st-pts'].forEach((i) => set(i)); set('#st-state', 'aguardando QR code'); $('#st-bar').style.width = '0'; toggleSims(null); return; }
+  set('#st-state', STATE_LABEL[s.state] || s.state || 'aguardando QR code');
+  set('#st-stop', s.stop); set('#st-line', s.line); set('#st-bus', s.bus);
+  set('#st-eta', s.eta ? hhmm(new Date(s.eta)) : null); set('#st-dest', s.dest);
+  set('#st-pts', s.points != null ? `${s.points} / 500` : null);
+  $('#st-bar').style.width = Math.min(100, ((s.points || 0) / 500) * 100) + '%';
+  toggleSims(s.state);
+}
+function toggleSims(state) {
+  const on = state === 'MONITORING' || state === 'LATE_ASK';
+  $('#sim-late').disabled = !on; $('#sim-passed').disabled = !on;
+}
+async function sim(kind) {
+  const r = await post('/sim/' + kind, { chatId: CHAT_ID });
+  $('#toast').textContent = r.ok ? '' : r.error;
+}
+$('#sim-late').onclick = () => sim('bus-late');
+$('#sim-passed').onclick = () => sim('bus-passed');
+$('#sim-bonus').onclick = () => sim('bonus-points');
+$('#reset').onclick = async () => {
+  await sim('reset');
+  queue.length = 0;
+  chatEl.innerHTML = '<div class="sys" style="background:#fff">🔒 As mensagens são protegidas com criptografia de ponta a ponta</div>';
+  textEl.value = ''; updateSendBtn(); $('#wa-status').textContent = 'conta comercial';
+  show('poster');
+};
+
+// ---------- painel do backend ----------
+const BADGE = { in: '⬅ ENTRADA', out: '➡ WAHA API', ai: '🧠 BACKEND' };
+let firstLog = true;
+function addLog({ dir, endpoint, payload }) {
+  const log = $('#log');
+  if (firstLog) { log.innerHTML = ''; firstLog = false; }
+  const d = document.createElement('details');
+  d.className = 'entry ' + dir;
+  d.innerHTML = `<summary><span class="badge">${BADGE[dir]}</span><span class="ep">${esc(endpoint)}</span><span class="t">${hhmm()}</span></summary><pre>${esc(JSON.stringify(payload, null, 2))}</pre>`;
+  if (dir === 'ai') d.open = true;
+  log.appendChild(d);
+  const panel = $('#log-panel'); panel.scrollTop = panel.scrollHeight;
+}
+$('#clear-log').onclick = () => { $('#log').innerHTML = ''; };
+
+const reports = [];
+const LABEL = { checkin: 'Check-in', atraso: 'Atraso', nao_parou: 'Não parou', abandono: 'Desistiu' };
+function addReport(r) {
+  reports.push(r);
+  const box = $('#reports');
+  if (reports.length === 1) box.innerHTML = '';
+  const skip = new Set(['id', 'ts', 'tipo', 'ponto']);
+  const rows = Object.entries(r).filter(([k, v]) => !skip.has(k) && v != null && !(Array.isArray(v) && !v.length))
+    .map(([k, v]) => `<span>${esc(k)}</span><span>${esc(Array.isArray(v) ? v.join(', ') : v)}</span>`).join('');
+  const d = document.createElement('div');
+  d.className = 'report';
+  d.innerHTML = `<div class="rt"><span>#${r.id} · ${esc(r.linha || '')} · ${esc(r.ponto.nome)}</span><span class="tipo ${r.tipo}">${LABEL[r.tipo] || r.tipo}</span></div><div class="fields">${rows}</div>`;
+  box.prepend(d);
+  $('#s-total').textContent = reports.length;
+  $('#s-lot').textContent = reports.filter((x) => x.lotacao === 'lotado').length;
+  $('#s-atr').textContent = reports.filter((x) => x.tipo === 'atraso').length;
+  $('#s-np').textContent = reports.filter((x) => x.tipo === 'nao_parou').length;
+  $('#s-ins').textContent = reports.filter((x) => x.seguranca === 'inseguro').length;
+}
+
+// ---------- eventos do servidor ----------
+const es = new EventSource('/events');
+es.onmessage = (e) => {
+  const evt = JSON.parse(e.data);
+  if (evt.type === 'msg' && evt.chatId === CHAT_ID) enqueue(evt.msg);
+  else if (evt.type === 'log') addLog(evt);
+  else if (evt.type === 'report') addReport(evt.report);
+  else if (evt.type === 'state') renderState(evt.state);
+};
+
+loadStop();
+</script>
+</body>
+</html>

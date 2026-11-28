@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Valeu · 10 fontes pro logo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Unbounded:wght@800&family=Syne:wght@800&family=Space+Grotesk:wght@700&family=Anton&family=Rubik:ital,wght@0,900;1,900&family=Righteous&family=Big+Shoulders+Display:wght@900&family=Krona+One&family=Inter+Tight:wght@400;600&family=DM+Mono:wght@500&family=Doto:wght@900&display=swap">
+<style>
+  :root { --busao:#F4B400; --led:#FF8A1E; --papel:#F5ECDA; --tinta:#1B1511; --noite:#12202F; --muted:#6b6052; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--papel); color: var(--tinta); font-family: 'Inter Tight', system-ui, sans-serif; padding: 40px max(16px, 4vw) 80px; }
+  header { max-width: 1200px; margin: 0 auto 32px; }
+  header .k { font-family: 'Doto', monospace; font-weight: 900; color: var(--led); background: #0d0a07; display: inline-block; padding: 6px 10px; font-size: 18px; letter-spacing: .06em; }
+  header h1 { font-size: clamp(28px, 4vw, 44px); margin: 14px 0 6px; letter-spacing: -.02em; }
+  header p { margin: 0; color: var(--muted); max-width: 60ch; }
+  .list { max-width: 1200px; margin: 0 auto; display: grid; gap: 18px; }
+  .opt { display: grid; grid-template-columns: 220px 1fr; gap: 18px; align-items: stretch; border-top: 2px solid var(--tinta); padding-top: 14px; }
+  .meta .n { font-family: 'Doto', monospace; font-weight: 900; font-size: 40px; line-height: 1; color: var(--tinta); }
+  .meta b { display: block; font-size: 18px; margin: 8px 0 4px; }
+  .meta span { font-size: 14px; color: var(--muted); line-height: 1.4; display: block; }
+  .tiles { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 8px; }
+  .tile { display: flex; align-items: center; justify-content: center; min-height: 150px; border-radius: 4px; padding: 16px; overflow: hidden; }
+  .t1 { background: #fff8ea; box-shadow: inset 0 0 0 1px rgba(27,21,17,.15); color: var(--tinta); }
+  .t2 { background: var(--busao); color: var(--tinta); }
+  .t3 { background: var(--noite); color: var(--papel); }
+  .logo { line-height: 1; white-space: nowrap; display: inline-flex; align-items: baseline; }
+  .t1 .logo { font-size: clamp(44px, 6vw, 84px); }
+  .t2 .logo, .t3 .logo { font-size: clamp(32px, 3.6vw, 54px); }
+  .dot { display: inline-block; width: .19em; height: .19em; border-radius: 50%; background: var(--led); margin-left: .05em; }
+  .t2 .dot { background: var(--tinta); }
+  .t3 .dot { box-shadow: 0 0 .3em var(--led); }
+  @media (max-width: 800px) { .opt { grid-template-columns: 1fr; } .tiles { grid-template-columns: 1fr 1fr; } .t1 { grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+<header>
+  <span class="k">Valeu · logo</span>
+  <h1>10 sans serif pro logo</h1>
+  <p>Mesmo desenho em todas: "Valeu" com V maiúsculo e o ponto âmbar do letreiro. Papel, amarelo busão e noite. Me diz o número.</p>
+</header>
+<div class="list" id="list"></div>
+<script>
+const fonts = [
+  ['Archivo Black', "'Archivo Black'", 400, '', 'Grotesca pesada e compacta. Placa de rua, jornal popular.', '-0.03em'],
+  ['Bricolage Grotesque', "'Bricolage Grotesque'", 800, '', 'Grotesca com quirks, contemporânea mas com calor. Mais "marca de 2026".', '-0.04em'],
+  ['Unbounded', "'Unbounded'", 800, '', 'Larga e arredondada, bem anos 90 / rave / surfwear.', '-0.02em'],
+  ['Syne', "'Syne'", 800, '', 'Expandida, cara de capa de revista de arte e flyer de festa.', '-0.02em'],
+  ['Space Grotesk', "'Space Grotesk'", 700, '', 'Grotesca técnica com detalhes mono. Mais tech e limpa.', '-0.04em'],
+  ['Anton', "'Anton'", 400, '', 'Condensada e alta, letreiro de cinema, faixa de feira.', '0'],
+  ['Rubik Black Italic', "'Rubik'", 900, 'italic', 'Arredondada, em itálico pra dar movimento. Simpática, de bairro.', '-0.03em'],
+  ['Righteous', "'Righteous'", 400, '', 'Retrô geométrica, letreiro de lanchonete e prancha de surf.', '-0.01em'],
+  ['Big Shoulders Display', "'Big Shoulders Display'", 900, '', 'Condensada de sinalização urbana, cara de placa de ônibus.', '0'],
+  ['Krona One', "'Krona One'", 400, '', 'Extra larga, anos 90 puro, tipo logo de marca de skate.', '-0.03em'],
+];
+document.getElementById('list').innerHTML = fonts.map(([name, fam, w, st, note, ls], i) => {
+  const logo = `<span class="logo" style="font-family:${fam},sans-serif;font-weight:${w};font-style:${st||'normal'};letter-spacing:${ls}">Valeu<span class="dot"></span></span>`;
+  return `<section class="opt"><div class="meta"><div class="n">${String(i+1).padStart(2,'0')}</div><b>${name}</b><span>${note}</span></div>
+    <div class="tiles"><div class="tile t1">${logo}</div><div class="tile t2">${logo}</div><div class="tile t3">${logo}</div></div></section>`;
+}).join('');
+</script>
+</body>
+</html>

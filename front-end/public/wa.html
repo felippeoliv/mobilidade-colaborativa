@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Valeu · conectar WhatsApp</title>
+<style>
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; background:#0F1B2D; color:#F5F2EA; font-family: system-ui, sans-serif; }
+  .card { text-align:center; }
+  img { width: 380px; height: 380px; background:#fff; border-radius: 16px; padding: 12px; }
+  .code { font-size: 44px; font-weight: 800; letter-spacing: 4px; color:#F2B705; margin: 18px 0 6px; }
+  .ok { font-size: 40px; }
+  p { opacity:.8; }
+</style>
+</head>
+<body>
+<div class="card" id="card"><p>Carregando…</p></div>
+<script>
+async function tick() {
+  const s = await fetch('/api/wa-status').then((r) => r.json()).catch(() => ({}));
+  const card = document.getElementById('card');
+  if (s.connected) { card.innerHTML = '<div class="ok">✅ WhatsApp conectado</div><p>' + (s.user || '') + '</p>'; return; }
+  card.innerHTML =
+    '<p>WhatsApp → Aparelhos conectados → Conectar aparelho</p>' +
+    (s.qr ? '<img src="/wa-qr.png?t=' + Date.now() + '" alt="QR">' : '<p>Gerando QR…</p>') +
+    (s.code ? '<div class="code">' + s.code + '</div><p>ou “Conectar com número de telefone” e digite o código</p>' : '');
+}
+tick(); setInterval(tick, 3000);
+</script>
+</body>
+</html>
