@@ -58,7 +58,8 @@ with pool.connection() as _c, open(os.path.join(RAIZ, "backend", "esquema.sql"),
 
 COOKIE = "mc_sessao"
 SESSAO_HORAS = 12
-LIVRES = {"/login", "/login.html", "/api/login", "/api/saude", "/app.css", "/favicon.svg"}
+LIVRES = {"/login", "/login.html", "/api/login", "/api/saude", "/app.css"}
+PREFIXOS_LIVRES = ("/fontes/", "/marca/")
 
 
 def usuario_da_sessao(request: Request):
@@ -73,7 +74,7 @@ def usuario_da_sessao(request: Request):
 @app.middleware("http")
 async def exige_login(request: Request, call_next):
     path = request.url.path
-    if path in LIVRES or path.startswith("/fontes/"):
+    if path in LIVRES or path.startswith(PREFIXOS_LIVRES):
         return await call_next(request)
     u = usuario_da_sessao(request)
     if not u:
@@ -81,7 +82,10 @@ async def exige_login(request: Request, call_next):
             return JSONResponse({"detail": "sessão inválida"}, status_code=401)
         return RedirectResponse("/login", status_code=303)
     request.state.usuario = u
-    return await call_next(request)
+    resp = await call_next(request)
+    if path.endswith((".js", ".css", ".html")):
+        resp.headers["Cache-Control"] = "no-cache"          # revalida a cada carga: deploy novo aparece na hora
+    return resp
 
 
 class Login(BaseModel):

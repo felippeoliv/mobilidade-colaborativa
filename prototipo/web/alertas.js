@@ -31,8 +31,8 @@ const Alertas = {
           <select id="a-tipo" aria-label="Tipo"><option value="">Tipo</option>${Object.entries(tipos).map(([k, t]) => `<option value="${k}">${esc(t.nome)}</option>`).join("")}</select>
           <label><input type="checkbox" id="a-estourado">Prazo estourado</label>
           <label><input type="checkbox" id="a-ia">Aviso sugerido</label>
-          <span style="margin-left:auto" class="rotulo-filtro">Agrupamento</span>
-          <select id="a-agrupar" aria-label="Agrupar por"><option value="linha">Linha e sentido</option><option value="tipo">Tipo</option><option value="categoria">Categoria</option><option value="responsavel">Responsável</option><option value="">Nenhum</option></select>
+          <span class="agrup"><span class="rotulo-filtro">Agrupamento</span>
+          <select id="a-agrupar" aria-label="Agrupar por"><option value="linha">Linha e sentido</option><option value="tipo">Tipo</option><option value="categoria">Categoria</option><option value="responsavel">Responsável</option><option value="">Nenhum</option></select></span>
         </div></div>
         <div class="grade-alertas">
           <section class="cartao">
@@ -216,7 +216,7 @@ const Alertas = {
         <div class="evid">${esc(a.evidencia || "")}</div>
         <div class="fraco" style="font-size:12px;margin-top:5px">Detector <span class="mono">${esc(a.modelo_detector)}</span> · confiança ${pct(a.confianca)}${a.veiculos?.length ? ` · veículos ${a.veiculos.map((v) => `<a href="#" data-veic="${esc(a.linha)}|${esc(v)}" class="mono">${esc(v)}</a>`).join(", ")}` : ""}</div></div>
 
-      ${tr ? `<div class="secao"><h3>Posição na linha</h3><div id="d-regua">${regua(L, a.sentido, vs, [a], { alto: true, largura: det.clientWidth - 38 })}</div></div>` : ""}
+      ${(L.tracados || []).length ? `<div class="secao"><h3>Posição na linha</h3><div id="d-regua">${diagramaLinha(L, vs, [a], { largura: det.clientWidth - 38 })}</div></div>` : ""}
 
       ${a.relacionados.length ? `<div class="secao"><h3>Alertas relacionados</h3>${a.relacionados.map((r) => `<div class="alerta-linha" style="grid-template-columns:34px 1fr auto;border:1px solid var(--fio);border-radius:8px;margin-bottom:6px" data-rel="${esc(r.id_evento)}">${prio(r.prioridade)}<div><div class="tit">${esc(Dados.tipo(r.tipo).nome)}</div><div class="sub">${esc(r.descricao)}</div></div><div class="lado">${fmtHora(r.detectado_em)}</div></div>`).join("")}</div>` : ""}
 
