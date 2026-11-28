@@ -1,4 +1,4 @@
-# Monitor Colaborativo na VPS: /docker/monitor-colaborativo (código em ./app, segredos em ./.env).
+# Monitor Colaborativo na VPS: /docker/monitor-colaborativo (código em ./app, segredos e DOMINIO/DOMINIO_EXTRA em ./.env).
 # O banco é o serviço do /docker/mobilidade-db, na mesma rede "mobilidade". Traefik (rede do host) faz o HTTPS.
 services:
   app:
@@ -11,7 +11,7 @@ services:
       - traefik.enable=true
       - traefik.docker.network=mobilidade
       - traefik.http.routers.monitor-colaborativo.entrypoints=websecure
-      - traefik.http.routers.monitor-colaborativo.rule=Host(`${DOMINIO}`)
+      - traefik.http.routers.monitor-colaborativo.rule=Host(`${DOMINIO}`) || Host(`${DOMINIO_EXTRA:-localhost}`)
       - traefik.http.routers.monitor-colaborativo.tls.certresolver=letsencrypt
       - traefik.http.services.monitor-colaborativo.loadbalancer.server.port=8000
 networks:
