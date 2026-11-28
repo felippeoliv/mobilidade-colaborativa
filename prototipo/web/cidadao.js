@@ -71,7 +71,8 @@ const Cidadao = {
     const parte = (arr, campo, ruins) => { const c = arr.filter((f) => f[campo]); return c.length ? c.filter((f) => ruins.includes(f[campo])).length / c.length : null; };
     const contatos = new Map(); todos.forEach((f) => f.contato && contatos.set(f.contato, (contatos.get(f.contato) || 0) + 1));
     const origens = [...new Set(todos.map((f) => f.origem))];
-    $("#c-fonte").textContent = origens.includes("simulado") ? "Dados simulados no formato do bot · canal real pendente" : "";
+    const real = todos.filter((f) => f.origem === "whatsapp").length;
+    $("#c-fonte").textContent = `WhatsApp ${fmtNum(real)} · simulados ${fmtNum(todos.length - real)}`;
     const kpi = (r, c, v, d) => `<div class="kpi" style="--c:${c}"><div class="r"><i></i>${r}</div><div class="v num">${v}</div><div class="d">${d}</div></div>`;
     const qual = todos.filter((f) => f.qualificado).length;
     $("#c-kpis").innerHTML = [
@@ -118,16 +119,18 @@ const Cidadao = {
     const mxT = Math.max(1, ...tags.values());
     $("#c-temas").innerHTML = [...tags].sort((a, b) => b[1] - a[1]).map(([t, k]) => `<div class="barra-lin"><span class="rot">${esc(TAG_ROT[t] || t)}</span><div class="trilha-b"><i style="width:${k / mxT * 100}%;background:${t === "motorista_cordial" ? "var(--bom)" : "var(--marca)"}" data-d="${esc(TAG_ROT[t] || t)}: ${k}"></i></div><span class="val num">${k}</span></div>`).join("") || '<div class="fraco">Sem temas</div>';
 
-    // por horário (barras empilhadas por tipo, faixa de 10 min); só a janela com dados da rede
-    const janela = xs.filter((f) => f.origem !== "exemplo");
+    // por horário do dia (todas as datas juntas), barras empilhadas por tipo em faixas de 10 min
+    const hdia = (ts) => { const d = new Date(new Date(ts * 1000).toLocaleString("en-US", { timeZone: "America/Sao_Paulo" })); return Math.floor((d.getHours() * 60 + d.getMinutes()) / 10) * 10; };
+    const janela = xs;
     if (janela.length) {
-      const t0 = Math.floor(Math.min(...janela.map((f) => f.ts)) / 600) * 600, t1 = Math.max(...janela.map((f) => f.ts));
-      const faixas = []; for (let t = t0; t <= t1; t += 600) faixas.push(t);
-      const cont = faixas.map((t) => Object.fromEntries(Object.keys(TIPO_FB).map((k) => [k, janela.filter((f) => f.tipo === k && f.ts >= t && f.ts < t + 600).length])));
+      const ms = janela.map((f) => hdia(f.ts)), m0 = Math.min(...ms), m1 = Math.max(...ms);
+      const faixas = []; for (let m = m0; m <= m1; m += 10) faixas.push(m);
+      const cont = faixas.map((m) => Object.fromEntries(Object.keys(TIPO_FB).map((k) => [k, janela.filter((f, i) => f.tipo === k && ms[i] === m).length])));
+      const hm = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
       const mxH = Math.max(1, ...cont.map((c) => Object.values(c).reduce((s, x) => s + x, 0)));
-      $("#c-horario").innerHTML = `<div class="colunas">${faixas.map((t, i) => `<div class="coluna" data-d="<b>${fmtHora(t)}</b><br>${Object.entries(cont[i]).filter(([, k]) => k).map(([k, q]) => `${TIPO_FB[k].rotulo}: ${q}`).join("<br>") || "sem relatos"}">
+      $("#c-horario").innerHTML = `<div class="colunas">${faixas.map((t, i) => `<div class="coluna" data-d="<b>${hm(t)}</b><br>${Object.entries(cont[i]).filter(([, k]) => k).map(([k, q]) => `${TIPO_FB[k].rotulo}: ${q}`).join("<br>") || "sem relatos"}">
           ${Object.keys(TIPO_FB).map((k) => cont[i][k] ? `<i style="height:${cont[i][k] / mxH * 100}%;background:${TIPO_FB[k].cor}"></i>` : "").join("")}</div>`).join("")}</div>
-        <div class="fraco" style="display:flex;justify-content:space-between;font-size:11px;margin-top:4px"><span>${fmtHora(t0)}</span><span>${fmtHora(faixas.at(-1) + 600)}</span></div>
+        <div class="fraco" style="display:flex;justify-content:space-between;font-size:11px;margin-top:4px"><span>${hm(m0)}</span><span>${hm(m1 + 10)}</span></div>
         <div class="legenda-inline" style="margin-top:8px">${Object.values(TIPO_FB).map((t) => `<span><i style="background:${t.cor}"></i>${t.rotulo}</span>`).join("")}</div>`;
     } else $("#c-horario").innerHTML = '<div class="fraco">Sem relatos</div>';
 

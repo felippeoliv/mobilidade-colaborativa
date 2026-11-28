@@ -10,7 +10,7 @@ O canal real ainda não existe. Para a tela Cidadão ter o que analisar e cruzar
 O ar-condicionado é um atributo do ônibus (o mesmo veículo recebe relatos coerentes). Lotação pesa mais nas linhas
 com mais embarques no Jaé. Também grava os 4 exemplos do formato enviados pelo time (origem "exemplo").
 
-  .venv/bin/python pipeline/simular_feedbacks.py          # apaga os simulados e gera de novo (semente fixa)
+  .venv/bin/python pipeline/simular_feedbacks.py          # apaga os simulado_replay e gera de novo (semente fixa)
 """
 import os, random, sys
 from datetime import datetime, timedelta, timezone
@@ -70,7 +70,8 @@ def rodar():
     con = conectar()
     with con, con.cursor() as cur:
         garantir_esquema(con)
-        cur.execute("DELETE FROM feedbacks WHERE origem IN ('simulado', 'exemplo')")
+        # origem própria: "simulado" é do bot do time (celular simulado) e não pode ser apagado daqui
+        cur.execute("DELETE FROM feedbacks WHERE origem IN ('simulado_replay', 'exemplo')")
         for d in EXEMPLOS:
             fb.gravar(cur, d, "exemplo")
         cur.execute("SELECT linha, (SELECT count(*) FROM embarques b WHERE b.linha = l.linha) FROM linhas l ORDER BY linha")
@@ -162,7 +163,7 @@ def rodar():
                     d.update({"qualificado": True, "confianca": 0.8, "pontos": 5})
                 regs.append(d)
             for d in regs:
-                fb.gravar(cur, d, "simulado")
+                fb.gravar(cur, d, "simulado_replay")
             total += len(regs)
             print(f"  {linha}: {len(regs)} feedbacks simulados")
     con.close()
