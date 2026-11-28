@@ -74,7 +74,7 @@ const Frota = {
     const conta = (e) => vs.filter((v) => v.agora.estado === e).length;
     const viagem = vs.filter((v) => v.agora.estado === "em_viagem");
     const ab = S.alertas.filter((a) => S.linhas.has(a.linha) && Dados.alertaAberto(a) && Dados.passaSentido(a.sentido));
-    const p1 = ab.filter((a) => a.triagem.prioridade === "P1").length;
+    const p1 = ab.filter((a) => nivelDe(a.triagem.prioridade) === "alta").length;
     const total = vs.filter((v) => v.agora.estado !== "fora").length;
     const porS = (s) => viagem.filter((v) => v.agora.sentido === s).length;
     $("#f-kpis").innerHTML = [
@@ -83,7 +83,7 @@ const Frota = {
       { r: "Sem traçado", c: "var(--st-tracado)", v: conta("sem_tracado"), d: "fora da previsão" },
       { r: "Sem sinal", c: "var(--st-sinal)", v: conta("sem_sinal"), d: "GPS > 2 min" },
       { r: "Garagem", c: "var(--st-garagem)", v: conta("garagem"), d: "fora do trajeto" },
-      { r: "Alertas abertos", c: "var(--critico)", v: ab.length, d: `P1 · ${p1}`, clic: true },
+      { r: "Alertas abertos", c: "var(--critico)", v: ab.length, d: `prioridade alta · ${p1}`, clic: true },
     ].map((k) => `<div class="kpi ${k.clic ? "clicavel" : ""}" style="--c:${k.c}" ${k.clic ? 'data-ir="alertas"' : ""}><div class="r"><i></i>${k.r}</div><div class="v num">${fmtNum(k.v)}</div><div class="d">${k.d}</div>${k.meta != null ? `<span class="meta" style="width:${k.meta * 100}%"></span>` : ""}</div>`).join("");
     const ir = $("[data-ir]", $("#f-kpis")); if (ir) ir.onclick = () => Nucleo.irPara("alertas");
 
@@ -164,7 +164,7 @@ const Frota = {
         <tbody id="g-viagens">${viagens.map((x) => `<tr class="clic" data-vg="${esc(x.id_viagem)}"><td style="white-space:nowrap">${fmtHora(x.inicio)} a ${fmtHora(Math.min(x.fim, S.t))}</td><td>${SENTIDO_ROT[x.sentido] || ""} <span class="fraco">${esc(x.destino || "")}</span>${x.id_viagem === agora.viagem ? ' <span class="tag azul">em curso</span>' : ""}${x.situacao === "fragmento" ? ' <span class="tag">fragmento</span>' : x.situacao === "completa" ? ' <span class="tag verde">completa</span>' : ""}</td><td style="white-space:nowrap">${x.inicio_pct}% a ${x.fim_pct}%</td><td class="n">${fmtNum(x.km, 1)}</td><td class="n">${fmtNum(x.velocidade_kmh, 1)}</td><td class="n">${d.embarques.length ? x.embarques : '<span class="fraco">n/d</span>'}</td></tr>`).join("") || `<tr><td colspan="6" class="vazio">Nenhuma viagem</td></tr>`}</tbody></table></div>
       ${d.embarques.length ? `<div class="secao"><h3>Embarques · 5 min <span class="fraco" style="text-transform:none;letter-spacing:0;font-weight:400">Jaé</span></h3><div class="histo" id="g-histo"></div><div class="fraco" style="font-size:11.5px;display:flex;justify-content:space-between;margin-top:3px"><span>${fmtHora(mins[0])}</span><span>${fmtHora(mins.at(-1) + 60)}</span></div>
         <p class="suave" style="font-size:12.5px">${Object.entries(ve.perfil_usuario || {}).map(([k, n]) => `${esc(k)}: ${n}`).join(" · ")}</p></div>` : ""}
-      <div class="secao"><h3>Alertas</h3>${d.alertas.filter((a) => a.detectado_em <= S.t).map((a) => `<div class="alerta-linha" style="grid-template-columns:34px 1fr auto;border:1px solid var(--fio);border-radius:8px;margin-bottom:6px" data-ir="${esc(a.id_evento)}">${prio(a.prioridade)}<div><div class="tit">${esc(Dados.tipo(a.tipo).nome)}</div><div class="sub">${esc(a.descricao)}</div></div><div class="lado">${fmtHora(a.detectado_em)}</div></div>`).join("") || '<p class="fraco">Nenhum</p>'}</div>`;
+      <div class="secao"><h3>Alertas</h3>${d.alertas.filter((a) => a.detectado_em <= S.t).map((a) => `<div class="alerta-linha" style="grid-template-columns:56px 1fr auto;border:1px solid var(--fio);border-radius:8px;margin-bottom:6px" data-ir="${esc(a.id_evento)}">${prio(a.prioridade)}<div><div class="tit">${esc(Dados.tipo(a.tipo).nome)}</div><div class="sub">${esc(a.descricao)}</div></div><div class="lado">${fmtHora(a.detectado_em)}</div></div>`).join("") || '<p class="fraco">Nenhum</p>'}</div>`;
     $$("[data-ir]", $("#g-corpo")).forEach((x) => x.onclick = () => Nucleo.irPara("alertas", { sel: x.dataset.ir }));
     if (d.embarques.length) {
       const bins = Array(Math.ceil(mins.length / 5)).fill(0);

@@ -80,9 +80,6 @@ function criarMapa(el, opts = {}) {
     map.addLayer({ id: "alertas", type: "circle", source: "alertas",
       paint: { "circle-radius": ["case", ["==", ["get", "sel"], 1], 10, ["interpolate", ["linear"], ["zoom"], 10, 5.5, 14, 7.5]], "circle-color": ["get", "cor"], "circle-stroke-color": ["case", ["==", ["get", "sel"], 1], "#191919", "#ffffff"],
         "circle-stroke-width": ["case", ["==", ["get", "sel"], 1], 3, 2] } });
-    if (!liso) map.addLayer({ id: "alertas-rotulo", type: "symbol", source: "alertas",
-      minzoom: 11.5, layout: { "text-field": ["get", "p"], "text-size": 9, "text-font": ["Noto Sans Bold"], "text-allow-overlap": true },
-      paint: { "text-color": ["case", ["==", ["get", "p"], "P3"], "#0b0b0b", "#ffffff"] } });
 
     const pop = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 14 });
     const hover = (camada, html) => {
@@ -91,7 +88,7 @@ function criarMapa(el, opts = {}) {
     };
     hover("veiculos", (p) => `<b>${esc(p.id)}</b> · ${esc(p.linha)}<br>${esc(ESTADOS_VEIC[p.estado]?.rotulo)}${p.sentido && p.sentido !== "null" ? " · " + esc(SENTIDO_ROT[p.sentido] || "") + " · " + esc(p.destino) + " · " + p.pctxt : ""}${p.alerta ? "<br><span style='color:#dc3c3d'>Alerta aberto</span>" : ""}`);
     hover("bolhas", (p) => p.html);
-    hover("alertas", (p) => `<b>${esc(p.p)} · ${esc(p.nome)}</b><br>${esc(p.linha)} · ${esc(p.hora)}`);
+    hover("alertas", (p) => `<b>Prioridade ${esc(p.p.toLowerCase())} · ${esc(p.nome)}</b><br>${esc(p.linha)} · ${esc(p.hora)}`);
     map.on("click", "veiculos", (e) => m.aoClicarVeiculo?.(e.features[0].properties.linha, e.features[0].properties.id));
     map.on("click", "alertas", (e) => m.aoClicarAlerta?.(e.features[0].properties.id));
     m.pronto = true;
@@ -119,7 +116,7 @@ function criarMapa(el, opts = {}) {
   m.alertas = (as, sel) => quandoPronto(() => {
     map.getSource("alertas").setData({ type: "FeatureCollection", features: as.filter((a) => a.lat != null).map((a) => ({
       type: "Feature", geometry: { type: "Point", coordinates: [a.lon, a.lat] },
-      properties: { id: a.id_evento, p: a.triagem.prioridade, cor: PRIO_HEX[a.triagem.prioridade], nome: Dados.tipo(a.tipo).nome,
+      properties: { id: a.id_evento, p: NIVEIS[nivelDe(a.triagem.prioridade)].rotulo, cor: PRIO_HEX[a.triagem.prioridade], nome: Dados.tipo(a.tipo).nome,
         linha: a.linha, hora: fmtHora(a.detectado_em), sel: a.id_evento === sel ? 1 : 0 } })) });
   });
   m.bolhas = (xs) => quandoPronto(() => map.getSource("bolhas").setData({ type: "FeatureCollection", features: xs.sort((a, b) => b.n - a.n).map((x) => ({

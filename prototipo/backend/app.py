@@ -81,7 +81,10 @@ def usuario_da_sessao(request: Request):
 async def exige_login(request: Request, call_next):
     path = request.url.path
     if path in LIVRES or path.startswith(PREFIXOS_LIVRES):
-        return await call_next(request)
+        resp = await call_next(request)
+        if path.endswith((".js", ".css", ".html")) or path == "/login":
+            resp.headers["Cache-Control"] = "no-cache"
+        return resp
     u = usuario_da_sessao(request)
     tok = os.environ.get("FEEDBACK_TOKEN", "")
     if not u and path == "/api/feedbacks" and request.method == "POST" and tok and \

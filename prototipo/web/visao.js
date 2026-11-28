@@ -23,7 +23,7 @@ const Visao = {
           </section>
         </div>
         <div class="grade-3">
-          <section class="cartao"><div class="cartao-cab"><h2>Alertas críticos</h2><span class="sub">P1 e P2 abertos</span>
+          <section class="cartao"><div class="cartao-cab"><h2>Alertas críticos</h2><span class="sub">prioridade alta e média · abertos</span>
             <div class="dir"><button class="btn pequeno" type="button" data-ir="alertas">Fila</button></div></div><div id="v-criticos"></div></section>
           <section class="cartao"><div class="cartao-cab"><h2>Alertas por tipo</h2>
             <div class="dir legenda-inline"><span><i style="background:var(--acento)"></i>Abertos</span><span><i style="background:#c9d6e6"></i>Encerrados</span></div></div><div class="cartao-corpo" id="v-tipos"></div></section>
@@ -61,7 +61,7 @@ const Visao = {
       { r: "Sem traçado", c: "var(--st-tracado)", v: fmtNum(conta("sem_tracado")), d: "fora da previsão", ir: "frota" },
     ].map(kpi).join("");
     $("#v-kpis-alertas").innerHTML = [
-      { r: "Abertos", c: "var(--critico)", v: fmtNum(ab.length), d: ["P1", "P2", "P3", "P4"].map((p) => `${p} <b>${ab.filter((a) => a.triagem.prioridade === p).length}</b>`).join(" · "), ir: "alertas" },
+      { r: "Abertos", c: "var(--critico)", v: fmtNum(ab.length), d: Object.entries(NIVEIS).map(([k, n]) => `${n.rotulo} <b>${ab.filter((a) => nivelDe(a.triagem.prioridade) === k).length}</b>`).join(" · "), ir: "alertas" },
       { r: "Prazo estourado", c: "var(--serio)", v: fmtNum(fora.length), d: ab.length ? `${pct(fora.length / ab.length)} dos abertos` : "n/d", ir: "alertas" },
       { r: "Aviso público pendente", c: "var(--acento)", v: fmtNum(pend), d: "sugestão da IA sem decisão", ir: "alertas" },
       { r: "Concordância IA × operador", c: "var(--bom)", v: dec.length ? pct(conc / dec.length) : "n/d", d: `meta 85% · ${dec.length} decisões`, meta: dec.length ? conc / dec.length : null },
@@ -79,7 +79,7 @@ const Visao = {
       return `<tr class="clic" data-linha="${L.linha}"><td><div style="display:flex;gap:8px;align-items:center">${chipLinha(L)}<span class="nome-linha">${esc(L.nome)}</span></div></td>
         <td class="n">${lv.length}</td><td><div class="barra-empilhada">${seg}</div></td>
         <td class="n">${ida} · ${volta}</td>
-        <td>${la.length ? ["P1", "P2", "P3", "P4"].map((p) => [p, la.filter((a) => a.triagem.prioridade === p).length]).filter(([, k]) => k).map(([p, k]) => `<span class="prio-mini" style="--pc:${PRIO_COR[p]}">${p} ${k}</span>`).join(" ") : '<span class="fraco">0</span>'}</td>
+        <td>${la.length ? Object.entries(NIVEIS).map(([p, n]) => [n, la.filter((a) => nivelDe(a.triagem.prioridade) === p).length]).filter(([, k]) => k).map(([n, k]) => `<span class="prio-mini" style="--pc:${n.cor}">${n.rotulo} ${k}</span>`).join(" ") : '<span class="fraco">0</span>'}</td>
         <td class="n">${lf.length ? `<span class="tag vermelho">${lf.length}</span>` : '<span class="fraco">0</span>'}</td></tr>`;
     }).join("") || `<tr><td colspan="6" class="vazio">Nenhuma linha</td></tr>`;
 
@@ -88,9 +88,9 @@ const Visao = {
     this.mapa.alertas(ab);
 
     // críticos
-    const crit = ab.filter((a) => ["P1", "P2"].includes(a.triagem.prioridade))
+    const crit = ab.filter((a) => ["alta", "media"].includes(nivelDe(a.triagem.prioridade)))
       .sort((a, b) => a.triagem.prioridade.localeCompare(b.triagem.prioridade) || (a.detectado_em + a.triagem.sla_min * 60) - (b.detectado_em + b.triagem.sla_min * 60)).slice(0, 7);
-    $("#v-criticos").innerHTML = crit.map((a) => { const pz = Dados.prazo(a); return `<div class="alerta-linha" style="grid-template-columns:34px minmax(0,1fr) auto" data-alerta="${esc(a.id_evento)}">${prio(a.triagem.prioridade)}
+    $("#v-criticos").innerHTML = crit.map((a) => { const pz = Dados.prazo(a); return `<div class="alerta-linha" style="grid-template-columns:56px minmax(0,1fr) auto" data-alerta="${esc(a.id_evento)}">${prio(a.triagem.prioridade)}
       <div style="min-width:0"><div class="tit">${esc(Dados.tipo(a.tipo).nome)}</div><div class="sub">${chipLinha(a.linha)} ${a.sentido ? SENTIDO_ROT[a.sentido] + " · " : ""}${esc(a.ponto || (a.veiculos || []).join(", "))}</div></div>
       <div class="lado"><span class="prazo ${pz.estourado ? "estourado" : "ok"}">${esc(pz.texto)}</span><span class="tag">${ESTADO_GESTAO[Dados.estadoGestao(a)]}</span></div></div>`; }).join("")
       || `<div class="vazio">Nenhum alerta crítico</div>`;

@@ -21,8 +21,13 @@ const ESTADOS_VEIC = {
   fora: { rotulo: "Fora de operação", cor: "var(--st-fora)", hex: "#eef0f2" },
 };
 const SENTIDO_ROT = { ida: "Ida", volta: "Volta", circular: "Circular" };
-const PRIO_COR = { P1: "var(--p1)", P2: "var(--p2)", P3: "var(--p3)", P4: "var(--p4)" };
-const PRIO_HEX = { P1: "#dc3c3d", P2: "#f18a59", P3: "#fbb315", P4: "#a3a9b2" };
+// prioridade exibida em três níveis; a triagem guarda P1 a P4 (formato do catálogo)
+const NIVEIS = { alta: { rotulo: "Alta", cor: "var(--p1)", hex: "#dc3c3d" }, media: { rotulo: "Média", cor: "var(--p2)", hex: "#f18a59" },
+  baixa: { rotulo: "Baixa", cor: "var(--p3)", hex: "#fbb315" } };
+const NIVEL = { P1: "alta", P2: "media", P3: "baixa", P4: "baixa" };
+const nivelDe = (p) => NIVEL[p] || "baixa";
+const PRIO_COR = Object.fromEntries(Object.keys(NIVEL).map((p) => [p, NIVEIS[NIVEL[p]].cor]));
+const PRIO_HEX = Object.fromEntries(Object.keys(NIVEL).map((p) => [p, NIVEIS[NIVEL[p]].hex]));
 const ESTADO_GESTAO = { novo: "Novo", em_analise: "Em análise", encaminhado: "Encaminhado", resolvido: "Resolvido", descartado: "Descartado" };
 const ABERTOS = new Set(["novo", "em_analise", "encaminhado"]);
 const TELAS = { visao: "Visão geral", frota: "Frota", alertas: "Alertas", cidadao: "Cidadão" };
@@ -126,7 +131,7 @@ function selo(estado) {
   const e = ESTADOS_VEIC[estado] || ESTADOS_VEIC.fora;
   return `<span class="estado" style="--c:${e.cor}"><i></i>${e.rotulo}</span>`;
 }
-function prio(p) { return `<span class="prio ${p}" style="--pc:${PRIO_COR[p]}" title="Prioridade ${p}">${p}</span>`; }
+function prio(p) { const n = nivelDe(p); return `<span class="prio ${n}" style="--pc:${NIVEIS[n].cor}" title="Prioridade ${NIVEIS[n].rotulo.toLowerCase()}">${NIVEIS[n].rotulo}</span>`; }
 
 /** ícone de ônibus em SVG: círculo com seta na direção (dir em graus, 90 = direita) */
 function iconeOnibus(x, y, cor, vazado, dir, extra = "", alerta = false) {
@@ -182,7 +187,7 @@ function ligarRegua(el) {
       Dica.mostrar(ev, `<b>${esc(id)}</b> · ${esc(l)}<br>${SENTIDO_ROT[e.sentido] || ""} · ${pct(e.pct)}${e.vel != null ? " · " + fmtNum(e.vel) + " km/h" : ""}`);
     } else {
       const a = S.alertas.find((x) => x.id_evento === c.dataset.alerta);
-      Dica.mostrar(ev, `<b>${a.triagem.prioridade} · ${esc(Dados.tipo(a.tipo).nome)}</b><br>${esc(a.descricao)}`);
+      Dica.mostrar(ev, `<b>${NIVEIS[nivelDe(a.triagem.prioridade)].rotulo} · ${esc(Dados.tipo(a.tipo).nome)}</b><br>${esc(a.descricao)}`);
     }
   });
   el.addEventListener("mouseleave", Dica.esconder);
@@ -336,7 +341,7 @@ const Nucleo = {
     const ab = S.alertas.filter((a) => S.linhas.has(a.linha) && Dados.alertaAberto(a));
     const c = $("#cont-alertas");
     c.textContent = ab.length;
-    c.classList.toggle("alerta", ab.some((a) => a.triagem.prioridade === "P1"));
+    c.classList.toggle("alerta", ab.some((a) => nivelDe(a.triagem.prioridade) === "alta"));
     const tela = { visao: Visao, frota: Frota, alertas: Alertas, cidadao: Cidadao }[S.tela];
     if (completo || this._telaAtual !== S.tela) {
       [Visao, Frota, Alertas, Cidadao].filter((x) => x !== tela).forEach((x) => x.desmontar?.());

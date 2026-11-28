@@ -16,7 +16,7 @@ const ATALHO_TIPO = {
 const ORD_P = { P1: 1, P2: 2, P3: 3, P4: 4 };
 
 const Alertas = {
-  f: { prio: new Set(["P1", "P2", "P3", "P4"]), categoria: "", tipo: "", estado: "abertos", estourado: false, iaAviso: false, agrupar: "linha" },
+  f: { prio: new Set(["alta", "media", "baixa"]), categoria: "", tipo: "", estado: "abertos", estourado: false, iaAviso: false, agrupar: "linha" },
   marcados: new Set(),
 
   montar(el) {
@@ -25,7 +25,7 @@ const Alertas = {
       <div class="pilha">
         <div class="kpis" id="a-kpis"></div>
         <div class="cartao" style="padding:10px 14px"><div class="barra-filtros">
-          <span class="rotulo-filtro">Prioridade</span><div class="seg" id="a-prio">${["P1", "P2", "P3", "P4"].map((p) => `<button type="button" data-p="${p}">${p}</button>`).join("")}</div>
+          <span class="rotulo-filtro">Prioridade</span><div class="seg" id="a-prio">${Object.entries(NIVEIS).map(([k, n]) => `<button type="button" data-p="${k}">${n.rotulo}</button>`).join("")}</div>
           <span class="rotulo-filtro">Situação</span><div class="seg" id="a-estado"><button type="button" data-e="abertos">Abertos</button><button type="button" data-e="encerrados">Encerrados</button><button type="button" data-e="todos">Todos</button></div>
           <select id="a-cat" aria-label="Categoria"><option value="">Categoria</option>${cats.map((c) => `<option>${esc(c)}</option>`).join("")}</select>
           <select id="a-tipo" aria-label="Tipo"><option value="">Tipo</option>${Object.entries(tipos).map(([k, t]) => `<option value="${k}">${esc(t.nome)}</option>`).join("")}</select>
@@ -76,7 +76,7 @@ const Alertas = {
       const e = Dados.estadoGestao(a), t = a.triagem;
       if (F.estado === "abertos" && !ABERTOS.has(e)) return false;
       if (F.estado === "encerrados" && ABERTOS.has(e)) return false;
-      if (!F.prio.has(t.prioridade)) return false;
+      if (!F.prio.has(nivelDe(t.prioridade))) return false;
       if (F.categoria && t.categoria !== F.categoria) return false;
       if (F.tipo && a.tipo !== F.tipo) return false;
       if (F.estourado && !Dados.prazo(a).estourado) return false;
@@ -106,7 +106,7 @@ const Alertas = {
     };
     $("#a-lista").innerHTML = [...grupos].map(([k, as]) => {
       const pior = as.map((a) => a.triagem.prioridade).sort((a, b) => ORD_P[a] - ORD_P[b])[0], est = as.filter((a) => Dados.prazo(a).estourado && !Dados.prazo(a).resolvido).length;
-      return (F.agrupar ? `<div class="grupo-cab"><span class="g-nome">${nomeGrupo(k, as)}</span><span class="fraco g-cont">${as.length} · máx. ${pior}${est ? ` · <b style="color:#b42323">${est} fora do prazo</b>` : ""}</span></div>` : "") + as.map((a) => this.item(a)).join("");
+      return (F.agrupar ? `<div class="grupo-cab"><span class="g-nome">${nomeGrupo(k, as)}</span><span class="fraco g-cont">${as.length} · máx. ${NIVEIS[nivelDe(pior)].rotulo.toLowerCase()}${est ? ` · <b style="color:#b42323">${est} fora do prazo</b>` : ""}</span></div>` : "") + as.map((a) => this.item(a)).join("");
     }).join("") || `<div class="vazio">Nenhum alerta</div>`;
     $("#a-todos").checked = xs.length > 0 && xs.every((a) => this.marcados.has(a.id_evento));
     this.desenharLote();
@@ -135,7 +135,7 @@ const Alertas = {
     const pend = vis.filter((a) => a.triagem.aviso_publico === "sim" && a.triagem.recomendacao === "avisar" && !a.decisao).length;
     const dec = vis.filter((a) => a.decisao), conc = dec.filter((a) => a.decisao.decisao_humana === "aceitou").length;
     const prim = vis.filter((a) => a.primeira_acao && a.primeira_acao <= S.t).map((a) => a.primeira_acao - a.detectado_em);
-    const porP = ["P1", "P2", "P3", "P4"].map((p) => [p, ab.filter((a) => a.triagem.prioridade === p).length]);
+    const porP = Object.entries(NIVEIS).map(([k, n]) => [n.rotulo, ab.filter((a) => nivelDe(a.triagem.prioridade) === k).length]);
     $("#a-kpis").innerHTML = `
       <div class="kpi" style="--c:var(--critico)"><div class="r"><i></i>Abertos</div><div class="v num">${ab.length}</div><div class="d">${porP.map(([p, n]) => `${p} <b>${n}</b>`).join(" · ")}</div></div>
       <div class="kpi" style="--c:var(--serio)"><div class="r"><i></i>Prazo estourado</div><div class="v num">${est}</div><div class="d">sem 1ª ação no prazo</div></div>
@@ -199,7 +199,7 @@ const Alertas = {
     const resp = tipo.responsaveis || [];
 
     let faixa = "";
-    if (a.tipo === "assedio") faixa = `<div class="faixa-aviso critico"><span>⚠</span><div><b>Protocolo de segurança · P1 · ${t.sla_min} min</b>Acionamento imediato · sem aviso público · relato restrito</div></div>`;
+    if (a.tipo === "assedio") faixa = `<div class="faixa-aviso critico"><span>⚠</span><div><b>Protocolo de segurança · prioridade alta · ${t.sla_min} min</b>Acionamento imediato · sem aviso público · relato restrito</div></div>`;
     else if (t.horizonte === "estrategico" || a.tipo === "lotacao") faixa = `<div class="faixa-aviso info"><span>ℹ</span><div><b>Alerta estratégico</b>Sem urgência operacional · destino: planejamento</div></div>`;
     else if (t.categoria === "Cadastro e dados") faixa = `<div class="faixa-aviso neutro"><span>ℹ</span><div><b>Impacto</b>Fora da previsão de chegada e do km apurado · destino: operadora</div></div>`;
 
@@ -218,7 +218,7 @@ const Alertas = {
 
       ${(L.tracados || []).length ? `<div class="secao"><h3>Posição na linha</h3><div id="d-regua">${diagramaLinha(L, vs, [a], { largura: det.clientWidth - 38 })}</div></div>` : ""}
 
-      ${a.relacionados.length ? `<div class="secao"><h3>Alertas relacionados</h3>${a.relacionados.map((r) => `<div class="alerta-linha" style="grid-template-columns:34px 1fr auto;border:1px solid var(--fio);border-radius:8px;margin-bottom:6px" data-rel="${esc(r.id_evento)}">${prio(r.prioridade)}<div><div class="tit">${esc(Dados.tipo(r.tipo).nome)}</div><div class="sub">${esc(r.descricao)}</div></div><div class="lado">${fmtHora(r.detectado_em)}</div></div>`).join("")}</div>` : ""}
+      ${a.relacionados.length ? `<div class="secao"><h3>Alertas relacionados</h3>${a.relacionados.map((r) => `<div class="alerta-linha" style="grid-template-columns:56px 1fr auto;border:1px solid var(--fio);border-radius:8px;margin-bottom:6px" data-rel="${esc(r.id_evento)}">${prio(r.prioridade)}<div><div class="tit">${esc(Dados.tipo(r.tipo).nome)}</div><div class="sub">${esc(r.descricao)}</div></div><div class="lado">${fmtHora(r.detectado_em)}</div></div>`).join("")}</div>` : ""}
 
       ${a.relatos.length ? `<div class="secao"><h3>Relatos <span>${a.relatos.length}</span></h3>
         ${sens ? `<div class="faixa-aviso critico" style="margin:0 0 8px"><div><b>Dado sensível</b>Acesso restrito à segurança <button class="btn pequeno" id="d-revelar" type="button">Exibição</button></div></div>` : ""}
