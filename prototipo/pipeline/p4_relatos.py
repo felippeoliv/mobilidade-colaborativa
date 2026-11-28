@@ -150,8 +150,8 @@ def rodar(linha):
             # segurança primeiro: vira evento mesmo sem confirmação; o GPS só ajuda a localizar o veículo
             v = r["extraido"]["id_veiculo"]
             e = {"detectado_em": r["t"] + 20, "tipo": "assedio", "servico": linha, "id_veiculo": v, "stop_id": r["extraido"]["stop_id"],
-                 "descricao": f"Relato de importunação dentro do {v or 'ônibus da linha ' + linha}"
-                              + (f", sentido {r['extraido']['sentido']}" if r["extraido"]["sentido"] else "") + ".",
+                 "descricao": f"Importunação · {v or 'linha ' + linha}"
+                              + (f" · sentido {r['extraido']['sentido']}" if r["extraido"]["sentido"] else ""),
                  "evidencia": f"relato {r['id_relato']} ({r['canal']}) às {hora_rio(r['t'])}; GPS: {r['nota']}",
                  "confianca": 0.7 if r["conferencia"] == "confirmado" else 0.5, "modelo_detector": f"relato-cidadao+{EXTRATOR}",
                  "sentido": r["extraido"]["sentido"], "lat": r["lat"], "lon": r["lon"], "veiculos": [v] if v else [],
@@ -160,8 +160,8 @@ def rodar(linha):
         elif tr in ("ar_condicionado", "conducao") and r["conferencia"] == "confirmado":
             v = r["extraido"]["id_veiculo"]
             e = {"detectado_em": r["t"] + 30, "tipo": tr, "servico": linha, "id_veiculo": v, "stop_id": "",
-                 "descricao": {"ar_condicionado": f"Passageiro relata ar-condicionado desligado no {v}.",
-                               "conducao": f"Passageiro relata direção perigosa no {v}."}[tr],
+                 "descricao": {"ar_condicionado": f"Ar-condicionado desligado · {v}",
+                               "conducao": f"Direção perigosa · {v}"}[tr],
                  "evidencia": f"relato {r['id_relato']} ({r['canal']}) às {hora_rio(r['t'])}; GPS: {r['nota']}",
                  "confianca": 0.55, "modelo_detector": f"relato-cidadao+{EXTRATOR}", "sentido": "",
                  "lat": r["lat"], "lon": r["lon"], "veiculos": [v], "metricas": {}, "relatos": [r["id_relato"]]}
@@ -172,7 +172,7 @@ def rodar(linha):
         if len(rs) >= 2 and rs[-1]["t"] - rs[0]["t"] <= 3600:
             ult = rs[-1]
             e = {"detectado_em": ult["t"] + 30, "tipo": "lotacao", "servico": linha, "id_veiculo": "", "stop_id": ult["extraido"]["stop_id"],
-                 "descricao": f"{len(rs)} relatos de ônibus lotado sentido {sentido} entre {hora_rio(rs[0]['t'])} e {hora_rio(ult['t'])}.",
+                 "descricao": f"Lotação · sentido {sentido} · {len(rs)} relatos · {hora_rio(rs[0]['t'])} a {hora_rio(ult['t'])}",
                  "evidencia": "relatos " + ", ".join(f"{r['id_relato']} em {r['extraido']['ponto'] or '?'} às {hora_rio(r['t'])}" for r in rs),
                  "confianca": round(min(0.85, 0.35 + 0.2 * len(rs)), 2), "modelo_detector": f"relato-cidadao+{EXTRATOR}",
                  "sentido": sentido, "lat": ult["lat"], "lon": ult["lon"], "veiculos": [], "metricas": {"relatos": len(rs)},

@@ -49,7 +49,7 @@ def comboio(ctx):
         med = statistics.median(i["intervalo_s"] for i in xs)
         out.append({
             "detectado_em": proximo_minuto(gat["t_atual"]), "tipo": "comboio", "id_veiculo": b, "stop_id": gat["stop_id"],
-            "descricao": f"{a} e {b} andando juntos sentido {gat['destino']}: {len(xs)} pontos com intervalo mediano de {med:.0f} s.",
+            "descricao": f"{a} e {b} · sentido {gat['destino']} · {len(xs)} pontos · intervalo mediano {med:.0f} s",
             "evidencia": f"chegadas: {a} e {b} em {len(xs)} pontos a menos de {min(COMBOIO_S, 0.25 * ref[dir_]):.0f} s; o {COMBOIO_N}º foi {nome} às "
                          f"{hora_rio(gat['t_anterior'])} e {hora_rio(gat['t_atual'])}",
             "confianca": round(min(0.9, 0.4 + 0.02 * len(xs)), 2), "modelo_detector": "regra-intervalo-mock",
@@ -77,8 +77,8 @@ def buraco(ctx):
         out.append({
             # em tempo real o buraco aparece quando o limiar passa sem nenhum ônibus no ponto
             "detectado_em": proximo_minuto(i["t_anterior"] + lim), "tipo": "buraco", "id_veiculo": b, "stop_id": i["stop_id"],
-            "descricao": f"Intervalo de até {maior / 60:.0f} min sentido {i['destino']}, em {len(xs)} pontos. "
-                         f"A mediana da janela é {ref[dir_] / 60:.0f} min.",
+            "descricao": f"Intervalo máx. {maior / 60:.0f} min · sentido {i['destino']} · {len(xs)} pontos · "
+                         f"referência {ref[dir_] / 60:.0f} min",
             "evidencia": f"chegadas: {a} passou em {nome} às {hora_rio(i['t_anterior'])}; "
                          f"o próximo, {b}, só às {hora_rio(i['t_atual'])}",
             "confianca": round(min(0.9, 0.45 + 0.1 * maior / ref[dir_] / BURACO_K), 2), "modelo_detector": "regra-intervalo-mock",
@@ -113,8 +113,8 @@ def desvio(ctx):
             gat, pior = run[DESVIO_MIN - 1], max(run, key=lambda p: int(p["dist_tracado_m"]))
             out.append({
                 "detectado_em": gat["minuto"] + 60, "tipo": "desvio", "id_veiculo": v, "stop_id": "",
-                "descricao": f"{v} a mais de {DESVIO_M} m do traçado {run[0]['shape_id']} por {len(run)} min seguidos "
-                             f"(até {int(pior['dist_tracado_m'])} m).",
+                "descricao": f"{v} · fora do traçado {run[0]['shape_id']} · {len(run)} min · "
+                             f"máx. {int(pior['dist_tracado_m'])} m",
                 "evidencia": f"posicoes: {len(run)} minutos de {v} entre {hora_rio(run[0]['minuto'])} e {hora_rio(run[-1]['minuto'])}",
                 "confianca": round(min(0.8, 0.35 + 0.05 * len(run)), 2), "modelo_detector": "distancia-ao-tracado-mock",
                 "sentido": ctx["destino"].get(run[0]["shape_id"], ""), "lat": pior["lat"], "lon": pior["lon"], "veiculos": [v],
@@ -132,7 +132,7 @@ def sem_tracado(ctx):
             gat = run[SEM_TRACADO_MIN - 1]
             out.append({
                 "detectado_em": gat["minuto"] + 60, "tipo": "sem_tracado", "id_veiculo": v, "stop_id": "",
-                "descricao": f"{v} rodou {km:.1f} km em {len(run)} min sem informar traçado. Pode ser viagem não registrada ou deslocamento.",
+                "descricao": f"{v} · {km:.1f} km em {len(run)} min sem traçado",
                 "evidencia": f"posicoes: {len(run)} minutos de {v} com shape_id vazio entre {hora_rio(run[0]['minuto'])} e {hora_rio(run[-1]['minuto'])}",
                 "confianca": 0.5, "modelo_detector": "regra-sem-tracado-mock",
                 "sentido": "", "lat": run[-1]["lat"], "lon": run[-1]["lon"], "veiculos": [v],
@@ -149,7 +149,7 @@ def gps_mudo(ctx):
             if gap >= MUDO_MIN and a["shape_id"] and b["shape_id"] and andou > 1000 and a["em_garagem"] == "0":
                 out.append({
                     "detectado_em": a["minuto"] + MUDO_MIN * 60, "tipo": "gps_mudo", "id_veiculo": v, "stop_id": "",
-                    "descricao": f"{v} parou de transmitir por {gap:.0f} min no meio da viagem.",
+                    "descricao": f"{v} · GPS mudo por {gap:.0f} min em viagem",
                     "evidencia": f"posicoes: último registro às {hora_rio(a['minuto'])}, volta às {hora_rio(b['minuto'])}, "
                                  f"{dist_m(a['lat'], a['lon'], b['lat'], b['lon']) / 1000:.1f} km adiante",
                     "confianca": 0.6, "modelo_detector": "regra-gps-mudo-mock",

@@ -26,54 +26,53 @@ def triar(e, eventos, relatos):
     m, n_rel = e["metricas"], len(e["relatos"])
     rel = relacionados(e, eventos)
     base = e["confianca"]
-    reforco = f" {n_rel} relato(s) de cidadão confirmam." if n_rel else ""
+    reforco = f" · {n_rel} relato(s) confirmado(s)" if n_rel else ""
     if e["tipo"] == "buraco":
         espera = max(1, round((m["proximo_chega_em"] - e["detectado_em"]) / 60))
         razao = m["maior_intervalo_s"] / m["referencia_s"]
         conf = min(0.95, base + 0.1 * n_rel + (0.05 if rel else 0))
         avisar = razao >= 3 or n_rel > 0
         comboios = [r for r in rel if next(o for o in eventos if o["id_evento"] == r)["tipo"] == "comboio"]
-        causa = f" Provável efeito do comboio {', '.join(comboios)} à frente." if comboios else ""
+        causa = f" · causa provável: comboio {', '.join(comboios)}" if comboios else ""
         rel = comboios
         return conf, "avisar" if avisar else "nao_avisar", (
-            f"Linha {e['servico']} sentido {e['sentido']} com intervalo acima do normal. Próximo ônibus em cerca de {espera} min."
+            f"Linha {e['servico']} · sentido {e['sentido']} · intervalo acima do normal · próximo ônibus em {espera} min"
             if avisar else ""), (
-            f"Intervalo {razao:.1f}x a referência em {m['pontos']} pontos.{reforco}{causa}"), \
-            "Despachar carro reserva ou segurar o veículo do comboio à frente para recompor o intervalo."
+            f"Intervalo {razao:.1f}x a referência · {m['pontos']} pontos{reforco}{causa}"), \
+            "Carro reserva ou retenção do comboio à frente"
     if e["tipo"] == "comboio":
         conf = min(0.95, base + 0.05 * n_rel)
         buraco_atras = any(next(o for o in eventos if o["id_evento"] == r)["tipo"] == "buraco" for r in rel)
         return conf, "nao_avisar", "", (
-            f"Comboio em {m['pontos']} pontos não muda a espera de quem já está no ponto.{reforco}"
-            + (" Há buraco ligado a ele, que é onde vale o aviso." if buraco_atras else "")), \
-            f"Segurar {e['veiculos'][1]} por 3 a 5 min no próximo ponto de regulação."
+            f"Comboio · {m['pontos']} pontos · sem efeito na espera{reforco}"
+            + (" · aviso no buraco ligado" if buraco_atras else "")), \
+            f"Retenção de {e['veiculos'][1]} · 3 a 5 min"
     if e["tipo"] == "desvio":
         if n_rel:
             return min(0.9, base + 0.15), "avisar", \
-                f"Linha {e['servico']} com desvio de itinerário" + (f" sentido {e['sentido']}" if e.get("sentido") else "") + ". Alguns pontos podem não ser atendidos.", \
-                f"Veículo fora do traçado por {m['minutos']} min e passageiro relata que o ônibus não passou no ponto.", \
-                "Confirmar com a operadora o motivo do desvio (obra, interdição ou decisão do motorista)."
-        return max(0.2, base - 0.2), "nao_avisar", "", "Um veículo só e sem relato. Pode ser erro de GPS.", "Acompanhar."
+                f"Linha {e['servico']} · desvio de itinerário" + (f" · sentido {e['sentido']}" if e.get("sentido") else "") + " · pontos sem atendimento", \
+                f"Fora do traçado · {m['minutos']} min · relato de ponto não atendido", \
+                "Confirmação do motivo com a operadora"
+        return max(0.2, base - 0.2), "nao_avisar", "", "Veículo único · sem relato · possível erro de GPS", "Monitoramento"
     if e["tipo"] == "sem_tracado":
-        return 0.6, "nao_avisar", "", "Problema de cadastro da viagem, não de serviço ao passageiro.", \
-            f"Pedir à operadora que {e['id_veiculo']} informe a viagem. Sem traçado ele fica fora da previsão de chegada e do km apurado."
+        return 0.6, "nao_avisar", "", "Cadastro da viagem · sem impacto direto ao passageiro", \
+            f"Registro da viagem de {e['id_veiculo']} pela operadora"
     if e["tipo"] == "lotacao":
         return min(0.85, base), "nao_avisar", "", (
-            f"{m['relatos']} relatos independentes no mesmo sentido. O Jaé (embarques por viagem) confirmaria a demanda, "
-            "com cerca de 3 h de atraso."), "Avaliar reforço de frota no sentido e horário, cruzando com o Jaé."
+            f"{m['relatos']} relatos independentes · mesmo sentido · confirmação via Jaé (com atraso)"), "Reforço de frota no sentido e horário · cruzamento com Jaé"
     if e["tipo"] == "assedio":
-        loc = "com veículo identificado e posição no GPS" if e["veiculos"] and e["lat"] is not None else "sem veículo identificado"
+        loc = "veículo identificado e posição no GPS" if e["veiculos"] and e["lat"] is not None else "veículo não identificado"
         return (0.85 if e["veiculos"] else 0.6, "nao_avisar", "",
-                f"Relato de importunação {loc}. Protocolo de segurança: acionar agora, nunca publicar.",
-                f"Acionar Guarda Municipal ou PM com {e['id_veiculo'] or 'a linha'} e a posição em tempo real; avisar a operadora.")
+                f"Importunação · {loc} · protocolo de segurança · sem publicação",
+                f"Acionamento da Guarda Municipal ou PM · {e['id_veiculo'] or 'linha'} · notificação à operadora")
     if e["tipo"] == "ar_condicionado":
         return (0.6, "nao_avisar", "",
-                "Relato de um passageiro com veículo confirmado no GPS. A temperatura medida pelo validador do Jaé confirmaria.",
-                f"Notificar a operadora para verificar o ar-condicionado do {e['id_veiculo']}.")
+                "Relato único · veículo confirmado no GPS · temperatura do validador Jaé como prova",
+                f"Verificação do ar-condicionado de {e['id_veiculo']} pela operadora")
     if e["tipo"] == "conducao":
-        return 0.5, "nao_avisar", "", "Relato de segurança, não é aviso ao público.", \
-            f"Encaminhar à fiscalização com veículo {e['id_veiculo']} e horário {hora_rio(e['detectado_em'])}."
-    return 0.3, "nao_avisar", "", "Tipo sem regra de triagem.", ""
+        return 0.5, "nao_avisar", "", "Segurança · sem aviso público", \
+            f"Fiscalização · {e['id_veiculo']} · {hora_rio(e['detectado_em'])}"
+    return 0.3, "nao_avisar", "", "Tipo sem regra de triagem", ""
 
 
 def rodar(linha):

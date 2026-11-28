@@ -78,7 +78,7 @@ async def exige_login(request: Request, call_next):
     u = usuario_da_sessao(request)
     if not u:
         if path.startswith("/api/"):
-            return JSONResponse({"detail": "faça login"}, status_code=401)
+            return JSONResponse({"detail": "sessão inválida"}, status_code=401)
         return RedirectResponse("/login", status_code=303)
     request.state.usuario = u
     return await call_next(request)
@@ -93,7 +93,7 @@ class Login(BaseModel):
 def entrar(d: Login):
     r = q("SELECT login, nome, senha_hash FROM usuarios WHERE login = %s AND ativo", (d.login.strip().lower(),))
     if not r or not conferir(d.senha, r[0]["senha_hash"]):
-        raise HTTPException(401, "login ou senha incorretos")
+        raise HTTPException(401, "credenciais inválidas")
     tok = novo_token()
     with pool.connection() as c:
         c.execute("DELETE FROM sessoes WHERE expira_em < now()")
@@ -122,11 +122,11 @@ def eu(request: Request):
 
 ESTADOS_GESTAO = ["novo", "em_analise", "encaminhado", "resolvido", "descartado"]
 TRANSPARENCIA = [
-    {"rotulo": "Replay", "texto": "sábado 21/11/2026, 10h às 11h30 (hora do Rio)"},
-    {"rotulo": "GPS e chegadas", "texto": "dados reais da SMTR"},
-    {"rotulo": "Embarques", "texto": "Jaé real só na 629 (entradas, não lotação; em produção chega com atraso)"},
-    {"rotulo": "Relatos do cidadão", "texto": "simulados, só na 629"},
-    {"rotulo": "Detectores e triagem", "texto": "regras de referência (mock)"},
+    {"rotulo": "Replay", "texto": "21/11/2026 · 10h a 11h30"},
+    {"rotulo": "GPS", "texto": "SMTR · real"},
+    {"rotulo": "Embarques", "texto": "Jaé · real · só 629"},
+    {"rotulo": "Relatos", "texto": "simulados · só 629"},
+    {"rotulo": "Detecção e triagem", "texto": "regras · mock"},
 ]
 
 
@@ -292,14 +292,14 @@ class Lote(BaseModel):
 def alertas_lote(d: Lote, request: Request):
     operador = request.state.usuario["nome"]
     if not d.ids:
-        raise HTTPException(400, "nenhum alerta selecionado")
+        raise HTTPException(400, "nenhum alerta")
     if d.estado not in ESTADOS_GESTAO:
         raise HTTPException(400, f"estado deve ser um de {ESTADOS_GESTAO}")
     with pool.connection() as c:
         tipos = {r["id_evento"]: r for r in c.execute(
             "SELECT e.id_evento, e.tipo, t.acoes FROM eventos e JOIN alerta_tipos t USING (tipo) WHERE e.id_evento = ANY(%s)", (d.ids,)).fetchall()}
         if len(tipos) != len(set(d.ids)):
-            raise HTTPException(400, "há ids de alerta desconhecidos")
+            raise HTTPException(400, "alerta desconhecido")
         if d.responsavel and not c.execute("SELECT 1 FROM responsaveis WHERE id = %s", (d.responsavel,)).fetchone():
             raise HTTPException(400, "responsável desconhecido")
         for i in d.ids:
@@ -335,7 +335,7 @@ def decisoes(d: Decisao, request: Request):
         if d.decisao_humana not in ("aceitou", "ajustou", "rejeitou"):
             raise HTTPException(400, "decisao_humana deve ser aceitou, ajustou ou rejeitou")
         if d.texto_final and r["aviso_publico"] == "proibido":
-            raise HTTPException(400, "este tipo de alerta não pode virar aviso público")
+            raise HTTPException(400, "aviso público vedado para o tipo")
         quando = datetime.fromtimestamp(d.decidido_em, timezone.utc) if d.decidido_em else datetime.now(timezone.utc)
         c.execute("""INSERT INTO decisoes (id_evento, decisao_humana, operador, decidido_em, texto_final) VALUES (%s,%s,%s,%s,%s)
                      ON CONFLICT (id_evento) DO UPDATE SET decisao_humana = EXCLUDED.decisao_humana, operador = EXCLUDED.operador,

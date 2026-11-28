@@ -15,7 +15,7 @@ function criarMapa(el, opts = {}) {
   m.map = map;
   const falhou = setTimeout(() => { if (!m.pronto) { liso = true; map.setStyle(ESTILO_LISO); aviso(); } }, 6000);
   map.on("error", (e) => { if (!m.pronto && !liso && /style|tiles|fetch/i.test(String(e?.error?.message))) { liso = true; clearTimeout(falhou); map.setStyle(ESTILO_LISO); aviso(); } });
-  function aviso() { const d = document.createElement("div"); d.className = "mapa-fora"; d.textContent = "Sem fundo de mapa: traçados e ônibus continuam valendo"; el.appendChild(d); }
+  function aviso() { const d = document.createElement("div"); d.className = "mapa-fora"; d.textContent = "Mapa base indisponível"; el.appendChild(d); }
 
   map.on("load", () => configurar());
   map.on("style.load", () => { if (liso) configurar(); });
@@ -62,8 +62,8 @@ function criarMapa(el, opts = {}) {
       map.on("mousemove", camada, (e) => { map.getCanvas().style.cursor = "pointer"; pop.setLngLat(e.lngLat).setHTML(html(e.features[0].properties)).addTo(map); });
       map.on("mouseleave", camada, () => { map.getCanvas().style.cursor = ""; pop.remove(); });
     };
-    hover("veiculos", (p) => `<b>${esc(p.id)}</b> · linha ${esc(p.linha)}<br>${esc(ESTADOS_VEIC[p.estado]?.rotulo)}${p.sentido && p.sentido !== "null" ? " · " + esc(SENTIDO_ROT[p.sentido] || "") + " · " + p.pctxt : ""}${p.alerta ? "<br><span style='color:#dc3c3d'>em alerta aberto</span>" : ""}`);
-    hover("alertas", (p) => `<b>${esc(p.p)} · ${esc(p.nome)}</b><br>Linha ${esc(p.linha)} · ${esc(p.hora)}`);
+    hover("veiculos", (p) => `<b>${esc(p.id)}</b> · ${esc(p.linha)}<br>${esc(ESTADOS_VEIC[p.estado]?.rotulo)}${p.sentido && p.sentido !== "null" ? " · " + esc(SENTIDO_ROT[p.sentido] || "") + " · " + p.pctxt : ""}${p.alerta ? "<br><span style='color:#dc3c3d'>Alerta aberto</span>" : ""}`);
+    hover("alertas", (p) => `<b>${esc(p.p)} · ${esc(p.nome)}</b><br>${esc(p.linha)} · ${esc(p.hora)}`);
     map.on("click", "veiculos", (e) => m.aoClicarVeiculo?.(e.features[0].properties.linha, e.features[0].properties.id));
     map.on("click", "alertas", (e) => m.aoClicarAlerta?.(e.features[0].properties.id));
     m.pronto = true;

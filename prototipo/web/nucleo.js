@@ -14,7 +14,7 @@ const ESTADOS_VEIC = {
   em_viagem: { rotulo: "Em viagem", cor: "var(--st-viagem)", hex: "#257de0" },
   sem_tracado: { rotulo: "Sem traçado", cor: "var(--st-tracado)", hex: "#fbb315" },
   sem_sinal: { rotulo: "Sem sinal", cor: "var(--st-sinal)", hex: "#9aa1ab" },
-  garagem: { rotulo: "Na garagem", cor: "var(--st-garagem)", hex: "#c9cdd3" },
+  garagem: { rotulo: "Garagem", cor: "var(--st-garagem)", hex: "#c9cdd3" },
   fora: { rotulo: "Fora de operação", cor: "var(--st-fora)", hex: "#eef0f2" },
 };
 const SENTIDO_ROT = { ida: "Ida", volta: "Volta", circular: "Circular" };
@@ -99,7 +99,7 @@ const Dados = {
     const ref = a.primeira_acao && a.primeira_acao <= S.t ? a.primeira_acao : null;
     if (ref) return { estourado: ref - a.detectado_em > sla, texto: ref - a.detectado_em > sla ? "1ª ação fora do prazo" : "1ª ação no prazo", resolvido: true };
     const resta = a.detectado_em + sla - S.t;
-    return { estourado: resta < 0, texto: resta < 0 ? `estourou há ${fmtMin(-resta)}` : `${fmtMin(resta)} para agir`, resolvido: false };
+    return { estourado: resta < 0, texto: resta < 0 ? `prazo estourado · ${fmtMin(-resta)}` : `prazo · ${fmtMin(resta)}`, resolvido: false };
   },
 };
 
@@ -124,10 +124,10 @@ function regua(L, sentido, veics, alertas = [], opts = {}) {
   const pts = (S.rede?.pontos || []).filter((p) => p.shape_id === tr.shape_id && p.pct != null);
   const origem = pts.length ? pts[0].nome : "";
   const vs = veics.filter((v) => v.agora.estado === "em_viagem" && v.agora.sentido === sentido);
-  const seta = sentido === "circular" ? "circular" : `${SENTIDO_ROT[sentido]} · para ${tr.destino || ""}`;
+  const seta = sentido === "circular" ? "Circular" : `${SENTIDO_ROT[sentido]} · ${tr.destino || ""}`;
   return `<svg class="regua" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(L.linha)} ${esc(seta)}: ${vs.length} ônibus">
     <text x="${x0}" y="9" style="font-weight:600;fill:var(--tinta)">${esc(seta)}</text>
-    <text x="${x1}" y="9" text-anchor="end">${vs.length} em viagem</text>
+    <text x="${x1}" y="9" text-anchor="end">${vs.length} ônibus</text>
     <line class="trilho" x1="${x0}" x2="${x1}" y1="${y}" y2="${y}"/>
     ${pts.filter((_, i) => i % 3 === 0).map((p) => `<circle class="ponto" cx="${X(p.pct)}" cy="${y}" r="2.2"><title>${esc(p.nome)}</title></circle>`).join("")}
     ${alertas.filter((a) => a.sentido === sentido && a._pct != null).map((a) => `<path d="M${X(a._pct)} ${y - 13} l5 6 l-5 6 l-5 -6 z" fill="${PRIO_COR[a.triagem.prioridade]}" stroke="#fff" stroke-width="1.2" data-alerta="${esc(a.id_evento)}" style="cursor:pointer"/>`).join("")}
@@ -143,7 +143,7 @@ function ligarRegua(el) {
     if (!c) return Dica.esconder();
     if (c.dataset.veic) {
       const [l, id] = c.dataset.veic.split("|"), v = S.mov.veiculos.find((x) => x.linha === l && x.id === id), e = Dados.estadoEm(v, Dados.idx());
-      Dica.mostrar(ev, `<b>${esc(id)}</b> · linha ${esc(l)}<br>${SENTIDO_ROT[e.sentido] || ""} · ${pct(e.pct)} do trajeto<br>${e.vel != null ? fmtNum(e.vel) + " km/h" : ""}`);
+      Dica.mostrar(ev, `<b>${esc(id)}</b> · ${esc(l)}<br>${SENTIDO_ROT[e.sentido] || ""} · ${pct(e.pct)}${e.vel != null ? " · " + fmtNum(e.vel) + " km/h" : ""}`);
     } else {
       const a = S.alertas.find((x) => x.id_evento === c.dataset.alerta);
       Dica.mostrar(ev, `<b>${a.triagem.prioridade} · ${esc(Dados.tipo(a.tipo).nome)}</b><br>${esc(a.descricao)}`);
@@ -185,7 +185,7 @@ const Nucleo = {
       [S.rede, S.mov, S.frota, S.alertas] = await Promise.all([API.get("/api/rede"), API.get("/api/frota/movimento"),
         API.get("/api/frota/veiculos"), API.get("/api/alertas")]);
     } catch (e) {
-      $("#conteudo").innerHTML = `<div class="vazio">Não foi possível carregar os dados (${esc(e.message)}).</div>`;
+      $("#conteudo").innerHTML = `<div class="vazio">Falha no carregamento · ${esc(e.message)}</div>`;
       return;
     }
     for (const a of S.alertas) a._pct = pctDoAlerta(a);
@@ -209,7 +209,7 @@ const Nucleo = {
     $("#nome-usuario").textContent = S.usuario.nome;
     $("#avatar").textContent = S.usuario.nome.split(" ").map((p) => p[0]).slice(0, 2).join("").toUpperCase();
     $("#sair").onclick = async () => { await API.post("/api/sair"); location.href = "/login"; };
-    $("#fontes").innerHTML = `<h4>De onde vêm os dados</h4>` + S.meta.transparencia.map((x) => `<div><b>${esc(x.rotulo)}:</b> ${esc(x.texto)}</div>`).join("");
+    $("#fontes").innerHTML = `<h4>Fontes</h4>` + S.meta.transparencia.map((x) => `<div><b>${esc(x.rotulo)}:</b> ${esc(x.texto)}</div>`).join("");
     $$(".nav a").forEach((a) => a.onclick = (ev) => { ev.preventDefault(); this.irPara(a.dataset.tela); });
   },
   montarFiltros() {
