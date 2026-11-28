@@ -14,6 +14,7 @@ const pct = (x) => `${Math.round((x ?? 0) * 100)}%`;
 
 const ESTADOS_VEIC = {
   em_viagem: { rotulo: "Em viagem", cor: "var(--st-viagem)", hex: "#257de0" },
+  fora_tracado: { rotulo: "Fora do traçado", cor: "var(--serio)", hex: "#f18a59" },
   sem_tracado: { rotulo: "Sem traçado", cor: "var(--st-tracado)", hex: "#fbb315" },
   sem_sinal: { rotulo: "Sem sinal", cor: "var(--st-sinal)", hex: "#9aa1ab" },
   garagem: { rotulo: "Garagem", cor: "var(--st-garagem)", hex: "#c9cdd3" },
@@ -27,7 +28,7 @@ const ABERTOS = new Set(["novo", "em_analise", "encaminhado"]);
 const TELAS = { visao: "Visão geral", frota: "Frota", alertas: "Alertas" };
 
 const S = {
-  tela: "visao", linhas: new Set(), sentido: "todos", t: 0,
+  tela: "visao", linhas: new Set(), semSelecao: true, sentido: "todos", t: 0,
   meta: null, rede: null, mov: null, frota: null, alertas: [], usuario: null, sel: null,
 };
 
@@ -83,14 +84,19 @@ const Dados = {
     return null;
   },
   estadoEm(v, i) {
-    return { estado: S.mov.codigos[v.estado[i]] || "fora", sentido: v.sentido[i], pct: v.pct[i], lat: v.lat[i], lon: v.lon[i], vel: v.vel[i], viagem: v.viagem[i], rumo: Dados.rumo(v, i) };
+    let estado = S.mov.codigos[v.estado[i]] || "fora";
+    if (estado === "em_viagem" && (v.dist?.[i] ?? 0) > (S.mov.fora_tracado_m || 300)) estado = "fora_tracado";   // diz que está em viagem, mas longe do traçado
+    return { estado, sentido: v.sentido[i], pct: v.pct[i], lat: v.lat[i], lon: v.lon[i], vel: v.vel[i], viagem: v.viagem[i], rumo: Dados.rumo(v, i) };
   },
   passaSentido(sentido) { return S.sentido === "todos" || !sentido || sentido === S.sentido || sentido === "circular"; },
   veiculosAgora() {
     const i = Dados.idx(), abertosV = Dados.veiculosEmAlertaAberto();
     return S.mov.veiculos.filter((v) => S.linhas.has(v.linha)).map((v) => ({ ...v, agora: Dados.estadoEm(v, i), emAlerta: abertosV.has(v.linha + "|" + v.id) }))
-      .filter((v) => v.agora.estado !== "em_viagem" || Dados.passaSentido(v.agora.sentido));
+      .filter((v) => !Dados.emRota(v) || Dados.passaSentido(v.agora.sentido));
   },
+  emRota(v) { return v.agora.estado === "em_viagem" || v.agora.estado === "fora_tracado"; },
+  embarquesViagem(id) { return id ? S.mov.viagens?.[id] : null; },
+  temJae(l) { return (Dados.linha(l)?.embarques || 0) > 0; },
   alertaVisivel(a) { return a.detectado_em <= S.t; },
   estadoGestao(a) { return a.gestao?.estado || "novo"; },
   alertaAberto(a) { return Dados.alertaVisivel(a) && ABERTOS.has(Dados.estadoGestao(a)); },
@@ -125,9 +131,9 @@ function prio(p) { return `<span class="prio ${p}" style="--pc:${PRIO_COR[p]}" t
 /** ícone de ônibus em SVG: círculo com seta na direção (dir em graus, 90 = direita) */
 function iconeOnibus(x, y, cor, vazado, dir, extra = "", alerta = false) {
   const fundo = vazado ? "#fff" : cor, tinta = vazado ? cor : "#fff";
-  const seta = dir == null ? "" : `<path d="M0 -12.5 L4.6 -6.2 L-4.6 -6.2 Z" fill="${cor}" transform="rotate(${dir})"/>`;
+  const seta = dir == null ? "" : `<path d="M0 -13 L4.8 -6.4 L-4.8 -6.4 Z" fill="#0b2540" stroke="#fff" stroke-width=".8" transform="rotate(${dir})"/>`;
   return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" ${extra}>${alerta ? '<circle r="11" fill="rgba(220,60,61,.14)" stroke="#dc3c3d" stroke-width="1.6"/>' : ""}${seta}
-    <circle r="7.4" fill="${fundo}" stroke="${vazado ? cor : "#fff"}" stroke-width="${vazado ? 2 : 1.4}"/>
+    <circle r="7.4" fill="${fundo}" stroke="#0b2540" stroke-width="1.6"/>
     <rect x="-3.4" y="-3.9" width="6.8" height="6.6" rx="1.4" fill="none" stroke="${tinta}" stroke-width="1.3"/>
     <path d="M-3.4 -0.6 H3.4 M-1.9 3.6 V4.4 M1.9 3.6 V4.4" stroke="${tinta}" stroke-width="1.3" stroke-linecap="round"/></g>`;
 }
@@ -147,14 +153,14 @@ function diagramaLinha(L, veics, alertas = [], opts = {}) {
   const pts = S.rede?.pontos || [];
   const corpo = trilhas.map((t, k) => {
     const y = 34 + k * 34;
-    const vs = veics.filter((v) => v.linha === L.linha && v.agora.estado === "em_viagem" && v.agora.sentido === t.s);
+    const vs = veics.filter((v) => v.linha === L.linha && Dados.emRota(v) && v.agora.sentido === t.s);
     const ticks = pts.filter((p) => p.shape_id === t.tr.shape_id && p.pct != null).filter((_, i) => i % 3 === 0)
       .map((p) => `<circle cx="${X(t.xp(p.pct)).toFixed(1)}" cy="${y}" r="1.8" fill="#c9ced6"><title>${esc(p.nome)}</title></circle>`).join("");
     const als = alertas.filter((a) => a.sentido === t.s && a._pct != null).map((a) => {
       const x = X(t.xp(a._pct));
       return `<path d="M${x} ${y - 18} l5 6 l-5 6 l-5 -6 z" fill="${PRIO_HEX[a.triagem.prioridade]}" stroke="#fff" stroke-width="1.2" data-alerta="${esc(a.id_evento)}" style="cursor:pointer"/>`;
     }).join("");
-    const bus = vs.sort((a, b) => (a.emAlerta - b.emAlerta)).map((v) => iconeOnibus(X(t.xp(v.agora.pct)), y, L.cor, t.s === "volta", t.dir,
+    const bus = vs.sort((a, b) => (a.emAlerta - b.emAlerta)).map((v) => iconeOnibus(X(t.xp(v.agora.pct)), y, v.agora.estado === "fora_tracado" ? "#e8590c" : L.cor, t.s === "volta", t.dir,
       `class="veic" data-veic="${esc(v.linha)}|${esc(v.id)}"`, v.emAlerta)).join("");
     return `<text x="0" y="${y + 4}" class="trilha-rot">${SENTIDO_ROT[t.s]}</text><text x="0" y="${y + 15}" class="trilha-n">${vs.length} ônib.</text>
       <line x1="${x0}" x2="${x1}" y1="${y}" y2="${y}" class="trilho"/>
@@ -233,12 +239,13 @@ const SeletorLinhas = {
     const q = this.busca.value.trim().toLowerCase();
     return S.meta.linhas.filter((l) => !q || l.linha.toLowerCase().includes(q) || l.nome.toLowerCase().includes(q));
   },
-  abrir() { this.rasc = new Set(S.linhas); this.busca.value = ""; this.desenhar(); this.pop.hidden = false; this.btn.setAttribute("aria-expanded", "true"); this.busca.focus(); },
+  abrir() { this.rasc = new Set(S.semSelecao ? [] : S.linhas); this.busca.value = ""; this.desenhar(); this.pop.hidden = false; this.btn.setAttribute("aria-expanded", "true"); this.busca.focus(); },
   fechar(aplicar) {
     this.pop.hidden = true; this.btn.setAttribute("aria-expanded", "false");
-    if (!aplicar || !this.rasc.size) return;
-    const mudou = this.rasc.size !== S.linhas.size || [...this.rasc].some((l) => !S.linhas.has(l));
-    if (mudou) { S.linhas = new Set(this.rasc); this.rotulo(); Nucleo.trocarLinhas(); }
+    if (!aplicar) return;
+    const vazio = !this.rasc.size, alvo = vazio ? new Set(S.meta.linhas.map((l) => l.linha)) : this.rasc;
+    const mudou = vazio !== S.semSelecao || alvo.size !== S.linhas.size || [...alvo].some((l) => !S.linhas.has(l));
+    if (mudou) { S.linhas = new Set(alvo); S.semSelecao = vazio; this.rotulo(); Nucleo.trocarLinhas(); }
   },
   contar() { $("[data-n]", this.el).textContent = `${this.rasc.size} de ${S.meta.linhas.length}`; },
   desenhar() {
@@ -250,7 +257,7 @@ const SeletorLinhas = {
   rotulo() {
     const n = S.linhas.size, tot = S.meta.linhas.length;
     const nomes = [...S.linhas].sort();
-    this.btn.innerHTML = `<span class="rotulo-filtro">Linhas</span><span class="multi-val">${n === tot ? "Todas" : nomes.slice(0, 4).map((l) => `<i style="background:${Dados.linha(l).cor}"></i>${esc(l)}`).join(" ") + (n > 4 ? ` +${n - 4}` : "")}</span><span class="fraco">${n} de ${tot}</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg>`;
+    this.btn.innerHTML = `<span class="rotulo-filtro">Linhas</span><span class="multi-val">${S.semSelecao ? '<span class="fraco" style="font-weight:500">Nenhuma selecionada</span>' : n === tot ? "Todas" : nomes.slice(0, 4).map((l) => `<i style="background:${Dados.linha(l).cor}"></i>${esc(l)}`).join(" ") + (n > 4 ? ` +${n - 4}` : "")}</span><span class="fraco">${S.semSelecao ? "" : `${n} de ${tot}`}</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg>`;
   },
 };
 
@@ -262,8 +269,9 @@ const Nucleo = {
       [S.usuario, S.meta] = await Promise.all([API.get("/api/eu"), API.get("/api/meta")]);
     } catch (e) { $("#conteudo").innerHTML = `<div class="vazio">Falha no carregamento · ${esc(e.message)}</div>`; return; }
     S.tela = TELAS[u.get("tela")] ? u.get("tela") : "visao";
-    const guardadas = (u.get("linhas") || localStorage.getItem("mc-linhas") || "").split(",").filter((x) => Dados.linha(x));
-    S.linhas = new Set(guardadas.length ? guardadas : S.meta.linhas.slice(0, 12).map((l) => l.linha));
+    const escolhidas = (u.get("linhas") || "").split(",").filter((x) => Dados.linha(x));
+    S.semSelecao = !escolhidas.length;                       // sem seleção: Visão geral e Alertas mostram a rede; Frota pede a linha
+    S.linhas = new Set(escolhidas.length ? escolhidas : S.meta.linhas.map((l) => l.linha));
     S.sentido = ["ida", "volta"].includes(u.get("sentido")) ? u.get("sentido") : "todos";
     S.sel = u.get("sel");
     this.montarLateral();
@@ -288,7 +296,6 @@ const Nucleo = {
     $("#posicao").innerHTML = `<span class="ponto-vivo"></span>Posição ${fmtHora(S.t)} · ${fmtData(S.t)}`;
   },
   async trocarLinhas() {
-    localStorage.setItem("mc-linhas", [...S.linhas].join(","));
     this._telaAtual = null;
     Frota.desmontar?.(); Alertas.desmontar?.(); Visao.desmontar?.();
     await this.carregar();
@@ -307,7 +314,7 @@ const Nucleo = {
     this.render(true);
     $("#conteudo").scrollTop = 0;
   },
-  async verLinha(l) { S.linhas = new Set([l]); SeletorLinhas.rotulo(); await this.trocarLinhas(); },
+  async verLinha(l) { S.linhas = new Set([l]); S.semSelecao = false; SeletorLinhas.rotulo(); await this.trocarLinhas(); },
   async recarregarAlertas() {
     S.alertas = await API.get("/api/alertas?linhas=" + encodeURIComponent([...S.linhas].join(",")));
     for (const a of S.alertas) a._pct = pctDoAlerta(a);
@@ -315,7 +322,7 @@ const Nucleo = {
   url() {
     const p = new URLSearchParams();
     p.set("tela", S.tela);
-    p.set("linhas", [...S.linhas].join(","));
+    if (!S.semSelecao) p.set("linhas", [...S.linhas].join(","));
     if (S.sentido !== "todos") p.set("sentido", S.sentido);
     if (S.tela === "alertas" && S.sel) p.set("sel", S.sel);
     history.replaceState(null, "", "?" + p.toString());

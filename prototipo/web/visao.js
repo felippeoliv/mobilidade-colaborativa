@@ -13,7 +13,7 @@ const Visao = {
         <div class="grade-visao">
           <section class="cartao">
             <div class="cartao-cab"><h2>Situação por linha</h2><span class="sub" id="v-linhas-sub"></span>
-              <div class="dir legenda-inline">${["em_viagem", "sem_tracado", "sem_sinal", "garagem"].map((e) => `<span><i style="background:${ESTADOS_VEIC[e].cor}"></i>${ESTADOS_VEIC[e].rotulo}</span>`).join("")}</div></div>
+              <div class="dir legenda-inline">${["em_viagem", "fora_tracado", "sem_tracado", "sem_sinal", "garagem"].map((e) => `<span><i style="background:${ESTADOS_VEIC[e].cor}"></i>${ESTADOS_VEIC[e].rotulo}</span>`).join("")}</div></div>
             <div class="tabela-wrap"><table class="dados"><thead><tr><th>Linha</th><th class="n">Ônibus</th><th style="width:34%">Estado da frota</th>
               <th class="n">Ida · volta</th><th>Alertas abertos</th><th class="n">Fora do prazo</th></tr></thead><tbody id="v-linhas"></tbody></table></div>
           </section>
@@ -54,9 +54,10 @@ const Visao = {
     const kpi = (k) => `<div class="kpi ${k.ir ? "clicavel" : ""}" style="--c:${k.c}" ${k.ir ? `data-ir="${k.ir}"` : ""}><div class="r"><i></i>${k.r}</div><div class="v num">${k.v}</div><div class="d">${k.d}</div>${k.meta != null ? `<span class="meta" style="width:${Math.min(1, k.meta) * 100}%"></span>` : ""}</div>`;
     const km = S.frota.reduce((s, f) => s + (f.km || 0), 0);
     $("#v-kpis-frota").innerHTML = [
-      { r: "Em operação", c: "var(--marca)", v: fmtNum(op.length), d: `${S.linhas.size} ${S.linhas.size === 1 ? "linha" : "linhas"} · ${fmtNum(km)} km rodados`, ir: "frota" },
+      { r: "Em operação", c: "var(--marca)", v: fmtNum(op.length), d: `${S.semSelecao ? "rede" : S.linhas.size + (S.linhas.size === 1 ? " linha" : " linhas")} · ${fmtNum(km)} km rodados`, ir: "frota" },
       { r: "Em viagem", c: "var(--st-viagem)", v: op.length ? pct(viagem / op.length) : "n/d", d: `${viagem} ônibus`, meta: op.length ? viagem / op.length : 0, ir: "frota" },
       { r: "Sem sinal", c: "var(--st-sinal)", v: fmtNum(conta("sem_sinal")), d: "GPS > 2 min", ir: "frota" },
+      { r: "Fora do traçado", c: "var(--serio)", v: fmtNum(conta("fora_tracado")), d: "em viagem · longe da rota", ir: "frota" },
       { r: "Sem traçado", c: "var(--st-tracado)", v: fmtNum(conta("sem_tracado")), d: "fora da previsão", ir: "frota" },
     ].map(kpi).join("");
     $("#v-kpis-alertas").innerHTML = [
@@ -72,9 +73,9 @@ const Visao = {
     $("#v-linhas").innerHTML = linhas.map((L) => {
       const lv = op.filter((v) => v.linha === L.linha), n = lv.length || 1;
       const la = ab.filter((a) => a.linha === L.linha), lf = fora.filter((a) => a.linha === L.linha);
-      const seg = ["em_viagem", "sem_tracado", "sem_sinal", "garagem"].map((e) => [e, conta(e, lv)]).filter(([, k]) => k)
+      const seg = ["em_viagem", "fora_tracado", "sem_tracado", "sem_sinal", "garagem"].map((e) => [e, conta(e, lv)]).filter(([, k]) => k)
         .map(([e, k]) => `<i style="width:${k / n * 100}%;background:${ESTADOS_VEIC[e].cor}" data-d="<b>${L.linha}</b> · ${ESTADOS_VEIC[e].rotulo}: ${k} de ${lv.length}"></i>`).join("");
-      const ida = lv.filter((v) => v.agora.estado === "em_viagem" && v.agora.sentido !== "volta").length, volta = lv.filter((v) => v.agora.estado === "em_viagem" && v.agora.sentido === "volta").length;
+      const ida = lv.filter((v) => Dados.emRota(v) && v.agora.sentido !== "volta").length, volta = lv.filter((v) => Dados.emRota(v) && v.agora.sentido === "volta").length;
       return `<tr class="clic" data-linha="${L.linha}"><td><div style="display:flex;gap:8px;align-items:center">${chipLinha(L)}<span class="nome-linha">${esc(L.nome)}</span></div></td>
         <td class="n">${lv.length}</td><td><div class="barra-empilhada">${seg}</div></td>
         <td class="n">${ida} · ${volta}</td>

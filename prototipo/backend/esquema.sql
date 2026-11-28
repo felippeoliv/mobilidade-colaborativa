@@ -100,9 +100,11 @@ CREATE TABLE IF NOT EXISTS estado_minuto (
   lon         double precision,
   velocidade  real,
   id_viagem   text,
+  dist_m      real,                          -- distância ao traçado da viagem (m); em viagem e longe = fora do traçado
   PRIMARY KEY (linha, minuto, id_veiculo),
   FOREIGN KEY (linha, id_veiculo) REFERENCES veiculos ON DELETE CASCADE
 );
+ALTER TABLE estado_minuto ADD COLUMN IF NOT EXISTS dist_m real;
 CREATE INDEX IF NOT EXISTS estado_minuto_veic ON estado_minuto (linha, id_veiculo, minuto);
 
 CREATE TABLE IF NOT EXISTS viagens (

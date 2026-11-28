@@ -113,24 +113,24 @@ def rodar(linha):
                 p = ult                                         # buraco de 1 a 2 min no GPS: mantém o último estado
             if p is None:
                 if m < primeiro:
-                    estados.append((linha, veic, m, "fora", None, None, None, None, None, None, None))
+                    estados.append((linha, veic, m, "fora", None, None, None, None, None, None, None, None))
                 else:                                           # já operou e sumiu
                     lat, lon = (float(ult["lat"]), float(ult["lon"])) if ult else (None, None)
-                    estados.append((linha, veic, m, "sem_sinal", None, None, None, lat, lon, None, None))
+                    estados.append((linha, veic, m, "sem_sinal", None, None, None, lat, lon, None, None, None))
                 continue
             ult = p
             lat, lon, vel = float(p["lat"]), float(p["lon"]), float(p["velocidade"] or 0)
             if p["em_garagem"] == "1":
-                estados.append((linha, veic, m, "garagem", None, None, None, lat, lon, vel, None))
+                estados.append((linha, veic, m, "garagem", None, None, None, lat, lon, vel, None, None))
                 continue
             vg = next((v for v in viag_v[veic] if int(v["inicio"]) <= m <= int(v["fim"])), None)
             sid = (vg["shape_id"] if vg else None) or p["shape_id"] or None
             if not sid or sid not in tracados:
-                estados.append((linha, veic, m, "sem_tracado", None, None, None, lat, lon, vel, P(vg["id_viagem"]) if vg else None))
+                estados.append((linha, veic, m, "sem_tracado", None, None, None, lat, lon, vel, P(vg["id_viagem"]) if vg else None, None))
                 continue
-            _, prog = tracados[sid].projeta(lat, lon)
+            dist, prog = tracados[sid].projeta(lat, lon)
             pct = round(prog / (tracados[sid].acum[-1] or 1), 4)
-            estados.append((linha, veic, m, "em_viagem", sid, sentido_shape[sid], pct, lat, lon, vel, P(vg["id_viagem"]) if vg else None))
+            estados.append((linha, veic, m, "em_viagem", sid, sentido_shape[sid], pct, lat, lon, vel, P(vg["id_viagem"]) if vg else None, round(dist)))
 
     con = conectar()
     with con, con.cursor() as cur:
@@ -171,7 +171,7 @@ def rodar(linha):
                          mi["garagem"], mi["sem_sinal"], v["viagens_completas"], v["km"], v["embarques"], v["sinal_pct"],
                          v["tracado_pct"], json.dumps(v.get("perfil_usuario") or {}, ensure_ascii=False), v.get("validadores") or []))
         conhecidos = {v["id_veiculo"] for v in vs}
-        with cur.copy("COPY estado_minuto (linha, id_veiculo, minuto, estado, shape_id, sentido, pct, lat, lon, velocidade, id_viagem) FROM STDIN") as cp:
+        with cur.copy("COPY estado_minuto (linha, id_veiculo, minuto, estado, shape_id, sentido, pct, lat, lon, velocidade, id_viagem, dist_m) FROM STDIN") as cp:
             from datetime import datetime, timezone
             for e in estados:
                 if e[1] in conhecidos:

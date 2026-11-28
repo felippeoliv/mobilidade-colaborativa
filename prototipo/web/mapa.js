@@ -11,15 +11,15 @@ function desenharIcone(cor, modo, seta) {
   const R = 2, S = 40 * R, c = document.createElement("canvas");
   c.width = c.height = S;
   const g = c.getContext("2d"), m = S / 2;
-  const fundo = { cheio: cor, vazado: "#ffffff", tracado: "#fbb315", sinal: "#b9bec6", garagem: "#dfe2e6" }[modo];
-  const borda = modo === "cheio" ? "#ffffff" : modo === "vazado" ? cor : cor;
-  const tinta = modo === "cheio" ? "#ffffff" : modo === "vazado" ? cor : "#2b3138";
+  const fundo = { cheio: cor, vazado: "#ffffff", fora: "#e8590c", tracado: "#fbb315", sinal: "#b9bec6", garagem: "#dfe2e6" }[modo];
+  const borda = "#0b2540";                                    // borda escura: o ícone se destaca do traçado da mesma cor
+  const tinta = modo === "cheio" || modo === "fora" ? "#ffffff" : modo === "vazado" ? cor : "#2b3138";
   if (seta) {
     g.beginPath(); g.moveTo(m, m - 18 * R); g.lineTo(m + 6.5 * R, m - 9 * R); g.lineTo(m - 6.5 * R, m - 9 * R); g.closePath();
-    g.fillStyle = modo === "vazado" ? cor : modo === "cheio" ? cor : "#2b3138"; g.strokeStyle = "#ffffff"; g.lineWidth = 1.5 * R; g.stroke(); g.fill();
+    g.fillStyle = "#0b2540"; g.strokeStyle = "#ffffff"; g.lineWidth = 1.5 * R; g.stroke(); g.fill();
   }
   g.beginPath(); g.arc(m, m, 10.5 * R, 0, Math.PI * 2);
-  g.fillStyle = fundo; g.fill(); g.lineWidth = (modo === "vazado" ? 3 : 2) * R; g.strokeStyle = borda; g.stroke();
+  g.fillStyle = fundo; g.fill(); g.lineWidth = 2.2 * R; g.strokeStyle = borda; g.stroke();
   // pictograma do ônibus (frente)
   g.strokeStyle = tinta; g.fillStyle = tinta; g.lineWidth = 1.7 * R; g.lineCap = "round"; g.lineJoin = "round";
   const x = m - 5 * R, y = m - 5.6 * R, w = 10 * R, h = 9.6 * R;
@@ -58,8 +58,8 @@ function criarMapa(el, opts = {}) {
     map.addLayer({ id: "tracado-borda", type: "line", source: "tracados", layout: { "line-cap": "round", "line-join": "round" },
       paint: { "line-color": "#ffffff", "line-width": ["interpolate", ["linear"], ["zoom"], 10, 4, 15, 9], "line-offset": off, "line-opacity": ["coalesce", ["get", "op"], 1] } });
     map.addLayer({ id: "tracado", type: "line", source: "tracados", layout: { "line-cap": "round", "line-join": "round" },
-      paint: { "line-color": ["get", "cor"], "line-width": ["interpolate", ["linear"], ["zoom"], 10, 2, 15, 5], "line-offset": off,
-        "line-opacity": ["*", ["coalesce", ["get", "op"], 1], ["case", ["==", ["get", "sentido"], "volta"], 0.55, 0.95]] } });
+      paint: { "line-color": ["get", "cor"], "line-width": ["interpolate", ["linear"], ["zoom"], 10, 1.6, 15, 4], "line-offset": off,
+        "line-opacity": ["*", ["coalesce", ["get", "op"], 1], ["case", ["==", ["get", "sentido"], "volta"], 0.3, 0.45]] } });
     map.addLayer({ id: "trilho", type: "line", source: "trilho", layout: { "line-cap": "round", "line-join": "round" },
       paint: { "line-color": ["coalesce", ["get", "cor"], "#191919"], "line-width": ["coalesce", ["get", "w"], 3], "line-opacity": ["coalesce", ["get", "op"], 0.9] } });
     map.addLayer({ id: "veic-alerta", type: "circle", source: "veiculos", filter: ["==", ["get", "alerta"], 1],
@@ -99,11 +99,11 @@ function criarMapa(el, opts = {}) {
     map.getSource("tracados").setData({ type: "FeatureCollection", features: fs });
   });
   m.veiculos = (vs) => quandoPronto(() => {
-    const ORDEM = { garagem: 0, sem_sinal: 1, sem_tracado: 2, em_viagem: 3 };
+    const ORDEM = { garagem: 0, sem_sinal: 1, sem_tracado: 2, em_viagem: 3, fora_tracado: 4 };
     map.getSource("veiculos").setData({ type: "FeatureCollection", features: vs.filter((v) => v.agora.lat != null && v.agora.estado !== "fora").map((v) => {
       const L = Dados.linha(v.linha), e = v.agora.estado, viagem = e === "em_viagem";
-      const modo = viagem ? (v.agora.sentido === "volta" ? "vazado" : "cheio") : { sem_tracado: "tracado", sem_sinal: "sinal", garagem: "garagem" }[e];
-      const seta = (viagem || e === "sem_tracado") && v.agora.rumo != null;
+      const modo = viagem ? (v.agora.sentido === "volta" ? "vazado" : "cheio") : { fora_tracado: "fora", sem_tracado: "tracado", sem_sinal: "sinal", garagem: "garagem" }[e];
+      const seta = (viagem || e === "fora_tracado" || e === "sem_tracado") && v.agora.rumo != null;
       const tr = (L.tracados || []).find((t) => t.sentido === v.agora.sentido);
       return { type: "Feature", geometry: { type: "Point", coordinates: [v.agora.lon, v.agora.lat] },
         properties: { id: v.id, linha: v.linha, estado: e, sentido: v.agora.sentido, destino: tr?.destino || "", pctxt: pct(v.agora.pct),
@@ -135,9 +135,10 @@ function legendaOnibus() {
   const cor = "#257de0";
   const item = (svg, txt) => `<span><svg width="22" height="22" viewBox="-11 -13 22 24">${svg}</svg>${txt}</span>`;
   return item(iconeOnibus(0, 0, cor, false, 0), "Ida") + item(iconeOnibus(0, 0, cor, true, 0), "Volta")
-    + item(`<circle r="7.4" fill="#fbb315" stroke="${cor}" stroke-width="1.6"/>`, "Sem traçado")
-    + item(`<circle r="7.4" fill="#b9bec6" stroke="${cor}" stroke-width="1.6" opacity=".8"/>`, "Sem sinal")
-    + item(`<circle r="7.4" fill="#dfe2e6" stroke="${cor}" stroke-width="1.6"/>`, "Garagem")
+    + item(iconeOnibus(0, 0, "#e8590c", false, 0), "Fora do traçado")
+    + item(`<circle r="7.4" fill="#fbb315" stroke="#0b2540" stroke-width="1.6"/>`, "Sem traçado")
+    + item(`<circle r="7.4" fill="#b9bec6" stroke="#0b2540" stroke-width="1.6" opacity=".8"/>`, "Sem sinal")
+    + item(`<circle r="7.4" fill="#dfe2e6" stroke="#0b2540" stroke-width="1.6"/>`, "Garagem")
     + item(`<circle r="9.5" fill="rgba(220,60,61,.16)" stroke="#dc3c3d" stroke-width="1.6"/>`, "Alerta aberto")
     + `<span class="fraco" style="grid-column:1/-1">Seta: direção do ônibus</span>`;
 }

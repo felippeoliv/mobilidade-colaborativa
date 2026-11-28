@@ -5,6 +5,7 @@ const Frota = {
   filtroEstado: "todos", busca: "", soAlerta: false, ordem: { col: "linha", dir: 1 }, foco: null,
 
   montar(el) {
+    if (S.semSelecao) return this.montarEscolha(el);
     el.innerHTML = `
       <div class="pilha">
         <div class="kpis" id="f-kpis"></div>
@@ -22,13 +23,15 @@ const Frota = {
         <section class="cartao">
           <div class="cartao-cab"><h2>Veículos</h2><span class="sub" id="f-tab-sub"></span>
             <div class="dir">
-              <div class="seg" id="f-estado">${["todos", "em_viagem", "sem_tracado", "sem_sinal", "garagem"].map((e) =>
+              <div class="seg" id="f-estado">${["todos", "em_viagem", "fora_tracado", "sem_tracado", "sem_sinal", "garagem"].map((e) =>
                 `<button type="button" data-e="${e}" aria-pressed="${this.filtroEstado === e}">${e === "todos" ? "Todos" : ESTADOS_VEIC[e].rotulo}</button>`).join("")}</div>
               <label class="suave" style="display:flex;gap:6px;align-items:center;font-size:12.5px"><input type="checkbox" id="f-so-alerta" ${this.soAlerta ? "checked" : ""}>Alerta aberto</label>
               <input type="search" id="f-busca" placeholder="Veículo" value="${esc(this.busca)}" style="width:140px">
             </div></div>
           <div class="tabela-wrap"><table class="dados"><thead><tr>
-            <th data-ord="id">Veículo</th><th data-ord="linha">Linha</th><th data-ord="estado">Estado</th><th>Sentido · destino</th><th>Posição na linha</th>
+            <th data-ord="id">Veículo</th><th data-ord="linha">Linha</th><th data-ord="estado">Estado</th><th>Sentido · direção</th>
+            <th data-ord="pct" title="Quanto do trajeto deste sentido já foi percorrido, do terminal de origem ao de destino">Percorrido no sentido</th>
+            <th data-ord="emb" class="n" title="Embarques do Jaé na viagem em curso">Embarques · viagem</th>
             <th data-ord="viagens" class="n">Viagens</th><th data-ord="km" class="n">Km</th><th data-ord="sinal" class="n">Sinal</th><th data-ord="alertas" class="n">Alertas</th></tr></thead>
             <tbody id="f-tbody"></tbody></table></div>
         </section>
@@ -53,6 +56,18 @@ const Frota = {
   },
   desmontar() { this.mapa?.destruir(); this.mapa = null; this.foco = null; },
 
+  /** sem linha selecionada: escolha da linha a analisar */
+  montarEscolha(el) {
+    const vs = Dados.veiculosAgora(), ab = S.alertas.filter((a) => Dados.alertaAberto(a));
+    el.innerHTML = `<div class="escolha"><h2>Seleção de linha</h2><p class="suave">Frota por linha · uma ou mais linhas</p>
+      <div class="escolha-grade">${S.meta.linhas.map((L) => {
+        const n = vs.filter((v) => v.linha === L.linha && v.agora.estado !== "fora").length, a = ab.filter((x) => x.linha === L.linha).length;
+        return `<button type="button" class="escolha-linha" data-l="${esc(L.linha)}">${chipLinha(L)}<span class="nome">${esc(L.nome)}</span>
+          <span class="fraco">${n} ônibus · ${a ? `<b style="color:#b42323">${a} alertas</b>` : "0 alertas"}</span></button>`; }).join("")}</div>
+      <p class="fraco" style="margin-top:14px">Várias linhas · filtro Linhas no topo</p></div>`;
+    el.querySelector(".escolha-grade").onclick = (ev) => { const b = ev.target.closest("[data-l]"); if (b) Nucleo.verLinha(b.dataset.l); };
+  },
+
   atualizar() {
     if (!this.mapa) return;
     const vs = Dados.veiculosAgora();
@@ -64,6 +79,7 @@ const Frota = {
     const porS = (s) => viagem.filter((v) => v.agora.sentido === s).length;
     $("#f-kpis").innerHTML = [
       { r: "Em viagem", c: "var(--st-viagem)", v: viagem.length, d: S.sentido === "todos" ? `ida ${porS("ida")} · volta ${porS("volta")}${porS("circular") ? ` · circular ${porS("circular")}` : ""}` : `${total} em operação`, meta: total ? viagem.length / total : 0 },
+      { r: "Fora do traçado", c: "var(--serio)", v: conta("fora_tracado"), d: `em viagem · > ${S.mov.fora_tracado_m || 300} m da rota` },
       { r: "Sem traçado", c: "var(--st-tracado)", v: conta("sem_tracado"), d: "fora da previsão" },
       { r: "Sem sinal", c: "var(--st-sinal)", v: conta("sem_sinal"), d: "GPS > 2 min" },
       { r: "Garagem", c: "var(--st-garagem)", v: conta("garagem"), d: "fora do trajeto" },
@@ -80,13 +96,13 @@ const Frota = {
     $("#f-linhas").innerHTML = Dados.linhasAtivas().map((L) => {
       const lv = vs.filter((v) => v.linha === L.linha), op = lv.filter((v) => v.agora.estado !== "fora");
       const la = ab.filter((a) => a.linha === L.linha);
-      const ms = ["sem_tracado", "sem_sinal", "garagem"].map((e) => [e, lv.filter((v) => v.agora.estado === e).length]).filter(([, n]) => n);
+      const ms = ["fora_tracado", "sem_tracado", "sem_sinal", "garagem"].map((e) => [e, lv.filter((v) => v.agora.estado === e).length]).filter(([, n]) => n);
       return `<div class="linha-bloco ${this.foco === L.linha ? "foco" : ""}" data-linha="${L.linha}">
         <div class="linha-tit">${chipLinha(L)}<span class="nome">${esc(L.nome)}</span>
           <span class="cnt">${op.length} ônibus${la.length ? ` · <b style="color:#b42323">${la.length} alerta${la.length > 1 ? "s" : ""}</b>` : ""}</span>
           ${varias ? `<button class="btn pequeno" type="button" data-ver="${L.linha}">Detalhe</button>` : ""}</div>
         ${diagramaLinha(L, lv, la, { largura: w })}
-        ${ms.length ? `<div class="mini-status">${ms.map(([e, n]) => `<span style="--c:${ESTADOS_VEIC[e].cor}"><i></i>${n} ${ESTADOS_VEIC[e].rotulo.toLowerCase()}</span>`).join("")}<span class="fraco">fora do diagrama</span></div>` : ""}
+        ${ms.length ? `<div class="mini-status">${ms.map(([e, n]) => `<span style="--c:${ESTADOS_VEIC[e].cor}"><i></i>${n} ${ESTADOS_VEIC[e].rotulo.toLowerCase()}</span>`).join("")}</div>` : ""}
       </div>`;
     }).join("") || `<div class="vazio">Nenhuma linha</div>`;
 
@@ -96,20 +112,26 @@ const Frota = {
   tabela(vs) {
     const info = new Map(S.frota.map((f) => [f.linha + "|" + f.id_veiculo, f]));
     let rows = vs.filter((v) => v.agora.estado !== "fora" && (this.filtroEstado === "todos" || v.agora.estado === this.filtroEstado) && (!this.soAlerta || v.emAlerta) && (!this.busca || v.id.includes(this.busca)))
-      .map((v) => { const f = info.get(v.linha + "|" + v.id) || {}; return { v, f, alertas: (f.alertas || []).filter((a) => a.t <= S.t).length }; });
-    const ORD = { id: (r) => r.v.id, linha: (r) => r.v.linha + r.v.id, estado: (r) => r.v.agora.estado, viagens: (r) => r.f.viagens || 0, km: (r) => r.f.km || 0, sinal: (r) => r.f.sinal_pct || 0, alertas: (r) => r.alertas };
+      .map((v) => { const f = info.get(v.linha + "|" + v.id) || {}; return { v, f, alertas: (f.alertas || []).filter((a) => a.t <= S.t).length, vg: Dados.emRota(v) ? Dados.embarquesViagem(v.agora.viagem) : null }; });
+    const ORD = { id: (r) => r.v.id, linha: (r) => r.v.linha + r.v.id, estado: (r) => r.v.agora.estado, viagens: (r) => r.f.viagens || 0, km: (r) => r.f.km || 0, sinal: (r) => r.f.sinal_pct || 0, alertas: (r) => r.alertas,
+      pct: (r) => (Dados.emRota(r.v) ? r.v.agora.pct : -1), emb: (r) => r.vg?.embarques ?? -1 };
     const k = ORD[this.ordem.col] || ORD.linha;
     rows.sort((a, b) => (k(a) > k(b) ? 1 : k(a) < k(b) ? -1 : 0) * this.ordem.dir);
     $("#f-tab-sub").textContent = `${rows.length} veículos`;
-    $("#f-tbody").innerHTML = rows.map(({ v, f, alertas }) => {
+    $("#f-tbody").innerHTML = rows.map(({ v, f, alertas, vg }) => {
       const e = v.agora, L = Dados.linha(v.linha), tr = (L.tracados || []).find((t) => t.sentido === e.sentido);
-      const pos = e.estado === "em_viagem" ? `<div class="barra-pos" title="${pct(e.pct)} do trajeto"><i style="width:${pct(e.pct)};background:${L.cor}"></i></div><span class="num fraco">${pct(e.pct)}</span>` : '<span class="fraco">·</span>';
+      const outro = (L.tracados || []).find((t) => t.sentido !== e.sentido && t.sentido !== "circular");
+      const rota = Dados.emRota(v), origem = e.sentido === "circular" ? "" : (outro?.destino || "");
+      const km = tr ? (tr.comprimento_m || 0) / 1000 : 0;
+      const sentido = rota ? `<div class="direcao"><b>${SENTIDO_ROT[e.sentido]}</b><span>${origem ? esc(origem) + " " : ""}<svg width="14" height="10" viewBox="0 0 14 10"><path d="M1 5h11M8 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> ${esc(tr?.destino || "")}</span></div>` : '<span class="fraco">·</span>';
+      const pos = rota ? `<div class="barra-pos"><i style="width:${pct(e.pct)};background:${L.cor}"></i></div><span class="num"><b>${pct(e.pct)}</b> <span class="fraco">${fmtNum(km * (e.pct || 0), 1)} de ${fmtNum(km, 1)} km</span></span>` : '<span class="fraco">·</span>';
+      const emb = !Dados.temJae(v.linha) ? '<span class="fraco">n/d</span>' : vg ? `<b>${vg.embarques}</b> <span class="fraco">desde ${fmtHora(vg.inicio)}</span>` : '<span class="fraco">·</span>';
       return `<tr class="clic" data-veic="${v.linha}|${v.id}"><td class="mono"><b>${esc(v.id)}</b></td><td>${chipLinha(v.linha)}</td>
-        <td>${selo(e.estado)}</td><td>${e.estado === "em_viagem" ? `${SENTIDO_ROT[e.sentido]} <span class="fraco">· ${esc(tr?.destino || "")}</span>` : '<span class="fraco">·</span>'}</td>
-        <td><div class="pos-celula">${pos}</div></td>
+        <td>${selo(e.estado)}</td><td>${sentido}</td>
+        <td><div class="pos-celula">${pos}</div></td><td class="n" style="white-space:nowrap">${emb}</td>
         <td class="n">${f.viagens ?? ""}</td><td class="n">${fmtNum(f.km, 1)}</td><td class="n">${f.sinal_pct ?? ""}%</td>
         <td class="n">${alertas ? `<span class="tag vermelho">${alertas}</span>` : '<span class="fraco">0</span>'}</td></tr>`;
-    }).join("") || `<tr><td colspan="9" class="vazio">Nenhum veículo</td></tr>`;
+    }).join("") || `<tr><td colspan="10" class="vazio">Nenhum veículo</td></tr>`;
   },
 
   /* ---------- gaveta do veículo ---------- */
@@ -138,8 +160,8 @@ const Frota = {
       </div>
       <div class="secao"><h3>Trajeto</h3><div class="det-mapa" id="g-mapa"></div></div>
       <div class="secao"><h3>Viagens</h3>
-        <table class="dados"><thead><tr><th>Horário</th><th>Sentido</th><th>Trajeto</th><th class="n">Km</th><th class="n">km/h</th><th class="n">Embarques</th></tr></thead>
-        <tbody id="g-viagens">${viagens.map((x) => `<tr class="clic" data-vg="${esc(x.id_viagem)}"><td style="white-space:nowrap">${fmtHora(x.inicio)} a ${fmtHora(Math.min(x.fim, S.t))}</td><td>${SENTIDO_ROT[x.sentido] || ""} <span class="fraco">${esc(x.destino || "")}</span>${x.situacao === "fragmento" ? ' <span class="tag">fragmento</span>' : x.situacao === "completa" ? ' <span class="tag verde">completa</span>' : ""}</td><td style="white-space:nowrap">${x.inicio_pct}% a ${x.fim_pct}%</td><td class="n">${fmtNum(x.km, 1)}</td><td class="n">${fmtNum(x.velocidade_kmh, 1)}</td><td class="n">${d.embarques.length ? x.embarques : '<span class="fraco">n/d</span>'}</td></tr>`).join("") || `<tr><td colspan="6" class="vazio">Nenhuma viagem</td></tr>`}</tbody></table></div>
+        <table class="dados"><thead><tr><th>Horário</th><th>Sentido</th><th>Trajeto</th><th class="n">Km</th><th class="n">km/h</th><th class="n">Embarques (Jaé)</th></tr></thead>
+        <tbody id="g-viagens">${viagens.map((x) => `<tr class="clic" data-vg="${esc(x.id_viagem)}"><td style="white-space:nowrap">${fmtHora(x.inicio)} a ${fmtHora(Math.min(x.fim, S.t))}</td><td>${SENTIDO_ROT[x.sentido] || ""} <span class="fraco">${esc(x.destino || "")}</span>${x.id_viagem === agora.viagem ? ' <span class="tag azul">em curso</span>' : ""}${x.situacao === "fragmento" ? ' <span class="tag">fragmento</span>' : x.situacao === "completa" ? ' <span class="tag verde">completa</span>' : ""}</td><td style="white-space:nowrap">${x.inicio_pct}% a ${x.fim_pct}%</td><td class="n">${fmtNum(x.km, 1)}</td><td class="n">${fmtNum(x.velocidade_kmh, 1)}</td><td class="n">${d.embarques.length ? x.embarques : '<span class="fraco">n/d</span>'}</td></tr>`).join("") || `<tr><td colspan="6" class="vazio">Nenhuma viagem</td></tr>`}</tbody></table></div>
       ${d.embarques.length ? `<div class="secao"><h3>Embarques · 5 min <span class="fraco" style="text-transform:none;letter-spacing:0;font-weight:400">Jaé</span></h3><div class="histo" id="g-histo"></div><div class="fraco" style="font-size:11.5px;display:flex;justify-content:space-between;margin-top:3px"><span>${fmtHora(mins[0])}</span><span>${fmtHora(mins.at(-1) + 60)}</span></div>
         <p class="suave" style="font-size:12.5px">${Object.entries(ve.perfil_usuario || {}).map(([k, n]) => `${esc(k)}: ${n}`).join(" · ")}</p></div>` : ""}
       <div class="secao"><h3>Alertas</h3>${d.alertas.filter((a) => a.detectado_em <= S.t).map((a) => `<div class="alerta-linha" style="grid-template-columns:34px 1fr auto;border:1px solid var(--fio);border-radius:8px;margin-bottom:6px" data-ir="${esc(a.id_evento)}">${prio(a.prioridade)}<div><div class="tit">${esc(Dados.tipo(a.tipo).nome)}</div><div class="sub">${esc(a.descricao)}</div></div><div class="lado">${fmtHora(a.detectado_em)}</div></div>`).join("") || '<p class="fraco">Nenhum</p>'}</div>`;

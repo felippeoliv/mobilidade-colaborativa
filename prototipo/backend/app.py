@@ -128,7 +128,7 @@ ESTADOS_GESTAO = ["novo", "em_analise", "encaminhado", "resolvido", "descartado"
 TRANSPARENCIA = [
     {"rotulo": "Replay", "texto": "21/11/2026 · 10h a 11h30"},
     {"rotulo": "GPS", "texto": "SMTR · real"},
-    {"rotulo": "Embarques", "texto": "Jaé · real · só 629"},
+    {"rotulo": "Embarques", "texto": "Jaé · real"},
     {"rotulo": "Relatos", "texto": "simulados · só 629"},
     {"rotulo": "Detecção e triagem", "texto": "regras · mock"},
 ]
@@ -188,7 +188,7 @@ def movimento(linhas: str = ""):
     rp = q("SELECT inicio, fim FROM replay")[0]
     minutos = list(range(epoch(rp["inicio"]), epoch(rp["fim"]), 60))
     idx = {m: i for i, m in enumerate(minutos)}
-    rows = q("""SELECT linha, id_veiculo, extract(epoch FROM minuto)::bigint AS m, estado, sentido, pct, lat, lon, velocidade, id_viagem, shape_id
+    rows = q("""SELECT linha, id_veiculo, extract(epoch FROM minuto)::bigint AS m, estado, sentido, pct, lat, lon, velocidade, id_viagem, shape_id, dist_m
                 FROM estado_minuto WHERE linha = ANY(%s) ORDER BY linha, id_veiculo, minuto""", (ls,))
     COD = {"em_viagem": "v", "sem_tracado": "t", "garagem": "g", "sem_sinal": "s", "fora": "f"}
     veics = {}
@@ -198,7 +198,7 @@ def movimento(linhas: str = ""):
         v = veics.get(k)
         if v is None:
             v = veics[k] = {"linha": r["linha"], "id": r["id_veiculo"], "estado": ["f"] * n, "sentido": [None] * n, "pct": [None] * n,
-                            "lat": [None] * n, "lon": [None] * n, "vel": [None] * n, "viagem": [None] * n}
+                            "lat": [None] * n, "lon": [None] * n, "vel": [None] * n, "viagem": [None] * n, "dist": [None] * n}
         i = idx.get(r["m"])
         if i is None:
             continue
@@ -209,9 +209,14 @@ def movimento(linhas: str = ""):
         v["lon"][i] = round(r["lon"], 5) if r["lon"] is not None else None
         v["vel"][i] = r["velocidade"]
         v["viagem"][i] = r["id_viagem"]
+        v["dist"][i] = r["dist_m"]
     for v in veics.values():
         v["estado"] = "".join(v["estado"])
-    return {"minutos": minutos, "codigos": {v: k for k, v in COD.items()}, "veiculos": list(veics.values())}
+    viagens = {r["id_viagem"]: {"embarques": r["embarques"], "inicio": r["inicio"], "minutos": r["minutos"], "situacao": r["situacao"]}
+               for r in q("""SELECT id_viagem, embarques, extract(epoch FROM inicio)::bigint AS inicio, minutos, situacao
+                             FROM viagens WHERE linha = ANY(%s)""", (ls,))}
+    return {"minutos": minutos, "codigos": {v: k for k, v in COD.items()}, "veiculos": list(veics.values()), "viagens": viagens,
+            "fora_tracado_m": 300}
 
 
 @app.get("/api/frota/veiculos")
