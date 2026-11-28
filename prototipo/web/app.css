@@ -358,3 +358,14 @@ table.dados td.n { text-align: right; }
 .escolha-linha:hover { border-color: var(--marca); box-shadow: var(--sombra-alta); }
 .escolha-linha .nome { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .escolha-linha .fraco { grid-column: 2; font-size: 12.5px; }
+
+/* ---------------- cidadão ---------------- */
+.colunas { display: flex; align-items: flex-end; gap: 3px; height: 150px; border-bottom: 1px solid #c2c2c2; }
+.coluna { flex: 1; display: flex; flex-direction: column-reverse; gap: 2px; height: 100%; justify-content: flex-start; cursor: default; }
+.coluna i { display: block; border-radius: 3px; min-height: 2px; }
+.coluna:hover i { filter: brightness(.92); }
+.livres { max-height: 460px; overflow-y: auto; }
+.livre { padding: 11px 16px; border-bottom: 1px solid var(--fio); }
+.livre-top { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12.5px; }
+.livre-txt { margin: 6px 0; font-size: 14px; }
+.livre .tags { display: flex; gap: 6px; flex-wrap: wrap; }

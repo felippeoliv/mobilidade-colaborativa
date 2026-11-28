@@ -38,6 +38,8 @@ function criarMapa(el, opts = {}) {
   map.touchZoomRotate.disableRotation();
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
   m.map = map;
+  const obs = new ResizeObserver(() => map.resize());       // container muda de tamanho depois do layout: o mapa acompanha
+  obs.observe(el);
   const falhou = setTimeout(() => { if (!m.pronto) { liso = true; map.setStyle(ESTILO_LISO); aviso(); } }, 6000);
   map.on("error", (e) => { if (!m.pronto && !liso && /style|tiles|fetch/i.test(String(e?.error?.message))) { liso = true; clearTimeout(falhou); map.setStyle(ESTILO_LISO); aviso(); } });
   function aviso() { const d = document.createElement("div"); d.className = "mapa-fora"; d.textContent = "Mapa base indisponível"; el.appendChild(d); }
@@ -53,7 +55,7 @@ function criarMapa(el, opts = {}) {
   function configurar() {
     if (map.getSource("tracados")) return;
     clearTimeout(falhou);
-    for (const id of ["tracados", "trilho", "veiculos", "alertas"]) map.addSource(id, { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+    for (const id of ["tracados", "trilho", "veiculos", "alertas", "bolhas"]) map.addSource(id, { type: "geojson", data: { type: "FeatureCollection", features: [] } });
     const off = ["case", ["==", ["get", "sentido"], "volta"], -2.5, 2.5];
     map.addLayer({ id: "tracado-borda", type: "line", source: "tracados", layout: { "line-cap": "round", "line-join": "round" },
       paint: { "line-color": "#ffffff", "line-width": ["interpolate", ["linear"], ["zoom"], 10, 4, 15, 9], "line-offset": off, "line-opacity": ["coalesce", ["get", "op"], 1] } });
@@ -62,6 +64,9 @@ function criarMapa(el, opts = {}) {
         "line-opacity": ["*", ["coalesce", ["get", "op"], 1], ["case", ["==", ["get", "sentido"], "volta"], 0.3, 0.45]] } });
     map.addLayer({ id: "trilho", type: "line", source: "trilho", layout: { "line-cap": "round", "line-join": "round" },
       paint: { "line-color": ["coalesce", ["get", "cor"], "#191919"], "line-width": ["coalesce", ["get", "w"], 3], "line-opacity": ["coalesce", ["get", "op"], 0.9] } });
+    map.addLayer({ id: "bolhas", type: "circle", source: "bolhas",
+      paint: { "circle-radius": ["interpolate", ["linear"], ["get", "n"], 1, 5, 5, 10, 20, 22], "circle-color": ["get", "cor"], "circle-opacity": 0.55,
+        "circle-stroke-color": "#ffffff", "circle-stroke-width": 1.4 } });
     map.addLayer({ id: "veic-alerta", type: "circle", source: "veiculos", filter: ["==", ["get", "alerta"], 1],
       paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 10, 9, 15, 16], "circle-color": "rgba(220,60,61,0.10)", "circle-stroke-color": "#dc3c3d", "circle-stroke-width": 1.4 } });
     map.addLayer({ id: "veiculos", type: "symbol", source: "veiculos",
@@ -85,6 +90,7 @@ function criarMapa(el, opts = {}) {
       map.on("mouseleave", camada, () => { map.getCanvas().style.cursor = ""; pop.remove(); });
     };
     hover("veiculos", (p) => `<b>${esc(p.id)}</b> · ${esc(p.linha)}<br>${esc(ESTADOS_VEIC[p.estado]?.rotulo)}${p.sentido && p.sentido !== "null" ? " · " + esc(SENTIDO_ROT[p.sentido] || "") + " · " + esc(p.destino) + " · " + p.pctxt : ""}${p.alerta ? "<br><span style='color:#dc3c3d'>Alerta aberto</span>" : ""}`);
+    hover("bolhas", (p) => p.html);
     hover("alertas", (p) => `<b>${esc(p.p)} · ${esc(p.nome)}</b><br>${esc(p.linha)} · ${esc(p.hora)}`);
     map.on("click", "veiculos", (e) => m.aoClicarVeiculo?.(e.features[0].properties.linha, e.features[0].properties.id));
     map.on("click", "alertas", (e) => m.aoClicarAlerta?.(e.features[0].properties.id));
@@ -116,6 +122,8 @@ function criarMapa(el, opts = {}) {
       properties: { id: a.id_evento, p: a.triagem.prioridade, cor: PRIO_HEX[a.triagem.prioridade], nome: Dados.tipo(a.tipo).nome,
         linha: a.linha, hora: fmtHora(a.detectado_em), sel: a.id_evento === sel ? 1 : 0 } })) });
   });
+  m.bolhas = (xs) => quandoPronto(() => map.getSource("bolhas").setData({ type: "FeatureCollection", features: xs.sort((a, b) => b.n - a.n).map((x) => ({
+    type: "Feature", geometry: { type: "Point", coordinates: [x.lon, x.lat] }, properties: { n: x.n, cor: x.cor, html: x.html } })) }));
   m.trilho = (features) => quandoPronto(() => map.getSource("trilho").setData({ type: "FeatureCollection", features }));
   m.enquadrar = (coords, pad = 40) => quandoPronto(() => {
     if (!coords.length) return;
@@ -126,7 +134,7 @@ function criarMapa(el, opts = {}) {
     const cs = S.rede.tracados.features.filter((f) => linhas.has(f.properties.linha)).flatMap((f) => f.geometry.coordinates);
     m.enquadrar(cs.filter((_, i) => i % 8 === 0));
   };
-  m.destruir = () => map.remove();
+  m.destruir = () => { obs.disconnect(); map.remove(); };
   return m;
 }
 

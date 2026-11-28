@@ -25,7 +25,7 @@ const PRIO_COR = { P1: "var(--p1)", P2: "var(--p2)", P3: "var(--p3)", P4: "var(-
 const PRIO_HEX = { P1: "#dc3c3d", P2: "#f18a59", P3: "#fbb315", P4: "#a3a9b2" };
 const ESTADO_GESTAO = { novo: "Novo", em_analise: "Em análise", encaminhado: "Encaminhado", resolvido: "Resolvido", descartado: "Descartado" };
 const ABERTOS = new Set(["novo", "em_analise", "encaminhado"]);
-const TELAS = { visao: "Visão geral", frota: "Frota", alertas: "Alertas" };
+const TELAS = { visao: "Visão geral", frota: "Frota", alertas: "Alertas", cidadao: "Cidadão" };
 
 const S = {
   tela: "visao", linhas: new Set(), semSelecao: true, sentido: "todos", t: 0,
@@ -289,15 +289,15 @@ const Nucleo = {
   async carregar() {
     $("#conteudo").innerHTML = `<div class="vazio">…</div>`;
     const q = "?linhas=" + encodeURIComponent([...S.linhas].join(","));
-    [S.rede, S.mov, S.frota, S.alertas] = await Promise.all([API.get("/api/rede" + q), API.get("/api/frota/movimento" + q),
-      API.get("/api/frota/veiculos" + q), API.get("/api/alertas" + q)]);
+    [S.rede, S.mov, S.frota, S.alertas, S.feedbacks] = await Promise.all([API.get("/api/rede" + q), API.get("/api/frota/movimento" + q),
+      API.get("/api/frota/veiculos" + q), API.get("/api/alertas" + q), API.get("/api/feedbacks" + (S.semSelecao ? "" : q))]);
     S.t = S.mov.minutos.at(-1);
     for (const a of S.alertas) a._pct = pctDoAlerta(a);
     $("#posicao").innerHTML = `<span class="ponto-vivo"></span>Posição ${fmtHora(S.t)} · ${fmtData(S.t)}`;
   },
   async trocarLinhas() {
     this._telaAtual = null;
-    Frota.desmontar?.(); Alertas.desmontar?.(); Visao.desmontar?.();
+    Frota.desmontar?.(); Alertas.desmontar?.(); Visao.desmontar?.(); Cidadao.desmontar?.();
     await this.carregar();
     this.render(true);
   },
@@ -337,9 +337,9 @@ const Nucleo = {
     const c = $("#cont-alertas");
     c.textContent = ab.length;
     c.classList.toggle("alerta", ab.some((a) => a.triagem.prioridade === "P1"));
-    const tela = { visao: Visao, frota: Frota, alertas: Alertas }[S.tela];
+    const tela = { visao: Visao, frota: Frota, alertas: Alertas, cidadao: Cidadao }[S.tela];
     if (completo || this._telaAtual !== S.tela) {
-      [Visao, Frota, Alertas].filter((x) => x !== tela).forEach((x) => x.desmontar?.());
+      [Visao, Frota, Alertas, Cidadao].filter((x) => x !== tela).forEach((x) => x.desmontar?.());
       tela.montar($("#conteudo")); this._telaAtual = S.tela;
     }
     tela.atualizar();

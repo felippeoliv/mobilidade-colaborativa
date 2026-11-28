@@ -16,6 +16,10 @@ Escrita (o operador):
   POST /api/decisoes                  {id_evento, decisao_humana, decidido_em, texto_final}; decisao_humana null desfaz
   POST /api/limpar                    apaga decisões e gestão (recomeçar a demo)
 
+Feedback do cidadão:
+  GET  /api/feedbacks                 relatos do WhatsApp (checkin, atraso, nao_parou, abandono)
+  POST /api/feedbacks                 entrada do bot: objeto ou lista; Authorization: Bearer <FEEDBACK_TOKEN>
+
 Acesso: tudo exige sessão (cookie mc_sessao), menos /login e /api/login. O operador das decisões e da gestão
 é o usuário logado. Usuários: backend/usuarios.py.
 
@@ -34,6 +38,8 @@ from psycopg_pool import ConnectionPool
 from pydantic import BaseModel
 
 from backend.seguranca import conferir, hash_token, novo_token
+from backend import feedbacks as fb
+import hmac
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(RAIZ, "web")
@@ -77,6 +83,10 @@ async def exige_login(request: Request, call_next):
     if path in LIVRES or path.startswith(PREFIXOS_LIVRES):
         return await call_next(request)
     u = usuario_da_sessao(request)
+    tok = os.environ.get("FEEDBACK_TOKEN", "")
+    if not u and path == "/api/feedbacks" and request.method == "POST" and tok and \
+            hmac.compare_digest(request.headers.get("authorization", ""), "Bearer " + tok):
+        u = {"login": "bot", "nome": "Bot WhatsApp"}                    # entrada do bot, sem sessão
     if not u:
         if path.startswith("/api/"):
             return JSONResponse({"detail": "sessão inválida"}, status_code=401)
@@ -285,6 +295,31 @@ def alerta(id_evento: str):
                                        FROM embarques b LEFT JOIN viagens g ON g.id_viagem = b.id_viagem
                                        WHERE b.linha = %s GROUP BY 1, 2 ORDER BY 1, 2""", (a["linha"],))
     return a
+
+
+# ---------------------------------------------------------------- feedback do cidadão
+@app.get("/api/feedbacks")
+def feedbacks(linhas: str = ""):
+    ls = [x.strip() for x in linhas.split(",") if x.strip()]
+    return q("""SELECT id, origem, extract(epoch FROM ts)::bigint AS ts, ponto_id, ponto_nome, linha, onibus, destino, tipo, lotacao,
+                       seguranca, ar_condicionado, relato_livre, tags, localizacao_confirmada, confianca, qualificado, pontos,
+                       fonte, atraso_min, contato, ST_Y(geom) AS lat, ST_X(geom) AS lon, interpretacao
+                FROM feedbacks WHERE (%s::text[] = '{}' OR linha = ANY(%s)) ORDER BY ts""", (ls, ls))
+
+
+@app.post("/api/feedbacks")
+async def receber_feedbacks(request: Request):
+    """Entrada do bot de WhatsApp: um registro ou uma lista, no formato combinado. Header Authorization: Bearer <FEEDBACK_TOKEN>."""
+    corpo = await request.json()
+    regs = corpo if isinstance(corpo, list) else [corpo]
+    for i, d in enumerate(regs):
+        erro = fb.validar(d)
+        if erro:
+            raise HTTPException(400, f"registro {i}: {erro}")
+    with pool.connection() as c, c.transaction(), c.cursor() as cur:
+        for d in regs:
+            fb.gravar(cur, d, "whatsapp")
+    return {"ok": True, "gravados": len(regs)}
 
 
 # ---------------------------------------------------------------- escrita

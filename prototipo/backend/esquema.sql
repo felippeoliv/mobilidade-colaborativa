@@ -236,3 +236,37 @@ CREATE TABLE IF NOT EXISTS sessoes (
   criada_em   timestamptz NOT NULL DEFAULT now(),
   expira_em   timestamptz NOT NULL
 );
+
+-- ---------- feedback do cidadão (WhatsApp) ----------
+-- Um registro por mensagem já estruturada pelo bot: checkin (a bordo, com perguntas), atraso (gerado pelo GPS),
+-- nao_parou e abandono (no ponto). payload guarda o JSON recebido; interpretacao fica para a camada de LLM.
+CREATE TABLE IF NOT EXISTS feedbacks (
+  id                      bigserial PRIMARY KEY,
+  origem                  text NOT NULL DEFAULT 'whatsapp',    -- whatsapp | simulado | exemplo
+  id_origem               bigint,
+  ts                      timestamptz NOT NULL,
+  ponto_id                text,
+  ponto_nome              text,
+  linha                   text,
+  onibus                  text,
+  destino                 text,
+  tipo                    text NOT NULL CHECK (tipo IN ('checkin','atraso','nao_parou','abandono')),
+  lotacao                 text,                                -- vazio | tranquilo | cheio | lotado
+  seguranca               text,                                -- alto | medio | baixo (sensação de segurança)
+  ar_condicionado         text,                                -- funcionando | fraco | quebrado | sem
+  relato_livre            text,
+  tags                    text[] NOT NULL DEFAULT '{}',
+  localizacao_confirmada  boolean,
+  confianca               real,
+  qualificado             boolean,
+  pontos                  int,
+  fonte                   text,
+  atraso_min              real,
+  contato                 text,                                -- id pseudônimo de quem enviou (opcional no payload)
+  geom                    geometry(Point, 4326),
+  payload                 jsonb NOT NULL,
+  interpretacao           jsonb,
+  recebido_em             timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (origem, id_origem)
+);
+CREATE INDEX IF NOT EXISTS feedbacks_linha ON feedbacks (linha, ts);
