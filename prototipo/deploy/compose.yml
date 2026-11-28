@@ -14,6 +14,21 @@ services:
       - traefik.http.routers.monitor-colaborativo.rule=Host(`${DOMINIO}`) || Host(`${DOMINIO_EXTRA:-localhost}`)
       - traefik.http.routers.monitor-colaborativo.tls.certresolver=letsencrypt
       - traefik.http.services.monitor-colaborativo.loadbalancer.server.port=8000
+  # GPS ao vivo: baixa cada minuto das linhas, guarda no lake (./lake/vivo) e recarrega o schema "vivo" (pipeline/ao_vivo.py).
+  # ./org tem o GTFS completo e o script de chegadas da organização (publicar.sh envia).
+  coletor:
+    build: ./app
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      MC_DADOS_ORG: /org
+      MC_LAKE_VIVO: /lake/vivo
+    command: ["python", "pipeline/ao_vivo.py"]
+    volumes:
+      - ./lake:/lake
+      - ./org:/org:ro
+    mem_limit: 512m
+    networks: [mobilidade]
 networks:
   mobilidade:
     external: true

@@ -14,7 +14,7 @@ DADOS_PROJ = os.path.join(os.path.dirname(RAIZ), "dados")                    # e
 
 # Dados da organização (clone à parte, só leitura). Pode trocar por variável de ambiente.
 ORG = os.environ.get("MC_DADOS_ORG", os.path.expanduser("~/Projects/Personal/builders-day-rio/mobilidade"))
-GTFS = os.path.join(ORG, "referencias", "gtfs_schedule.zip")
+GTFS = os.environ.get("MC_GTFS") or os.path.join(ORG, "referencias", "gtfs_schedule.zip")   # ao vivo: recorte das linhas
 
 UTC = timezone.utc
 RIO = timezone(timedelta(hours=-3))

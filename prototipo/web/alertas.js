@@ -37,7 +37,7 @@ const Alertas = {
         <div class="grade-alertas">
           <section class="cartao">
             <div class="cartao-cab"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="a-todos" aria-label="Selecionar todos"><h2>Fila de alertas</h2></label><span class="sub" id="a-sub"></span>
-              <div class="dir"><a class="btn pequeno" href="/api/export/decisoes.csv">decisoes.csv</a><a class="btn pequeno" href="/api/export/eventos.csv">eventos.csv</a></div></div>
+              <div class="dir"><a class="btn pequeno" href="/api/export/decisoes.csv?fonte=${S.fonte}">decisoes.csv</a><a class="btn pequeno" href="/api/export/eventos.csv?fonte=${S.fonte}">eventos.csv</a></div></div>
             <div class="lista-alertas" id="a-lista"></div>
             <div id="a-lote"></div>
           </section>
@@ -262,7 +262,7 @@ const Alertas = {
     if (t.aviso_publico === "proibido") return `<div class="faixa-aviso critico" style="margin:0"><div><b>Aviso público vedado</b>Proteção da vítima · protocolo de segurança</div></div>`;
     if (d) return `<div class="registro ${d.decisao_humana === "rejeitou" ? "rejeitou" : ""}"><b>${{ aceitou: "Sugestão aceita", ajustou: "Aviso ajustado e publicado", rejeitou: "Sugestão rejeitada" }[d.decisao_humana]}</b> · ${esc(d.operador)} · ${fmtHora(d.decidido_em)}
         ${d.texto_final ? `<div style="margin-top:6px">“${esc(d.texto_final)}”</div>` : `<div class="suave" style="margin-top:4px">Sem aviso</div>`}
-        <div class="botoes"><button class="btn pequeno" id="d-desfazer" type="button">Reversão</button><a class="btn pequeno fantasma" href="/api/export/decisoes.csv">decisoes.csv</a></div></div>`;
+        <div class="botoes"><button class="btn pequeno" id="d-desfazer" type="button">Reversão</button><a class="btn pequeno fantasma" href="/api/export/decisoes.csv?fonte=${S.fonte}">decisoes.csv</a></div></div>`;
     if (t.aviso_publico === "nao") return `<div class="caixa"><p class="suave" style="margin:0 0 8px">Tipo sem aviso público · IA: sem aviso</p>
         <div class="botoes"><button class="btn primario" data-dec="aceitou" type="button">Concordância</button><button class="btn" data-dec="rejeitou" type="button">Discordância</button></div></div>`;
     const sug = t.recomendacao === "avisar";

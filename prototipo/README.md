@@ -2,6 +2,11 @@
 
 Console de operação para a SMTR com duas telas, **Frota** e **Alertas**, para qualquer linha da rede. Replay real do GPS da SMTR (sábado 21/11/2026, 10h às 11h30) nas cinco linhas com dados de exemplo (483, 557, 629, 863 e 867), relatos de cidadão simulados na 629 e embarques reais do Jaé na 629.
 
+Duas fontes, com seletor no topo da tela:
+
+- **Ao vivo** (padrão): GPS da SMTR minuto a minuto (`its.mobilidade.rio`) nas cinco linhas, janela das últimas 3 h recalculada a cada minuto, traçados e pontos do GTFS. O Jaé não tem fonte em tempo real (horas de atraso no BigQuery) e entra por carga no lake; embarque só aparece quando a hora dele cai na janela do GPS. Relatos: só os do bot de WhatsApp.
+- **Replay 21/11**: a demo da trilha, como acima.
+
 ```
 pipeline/  lê os dados, detecta eventos, faz a triagem e carrega no Postgres
 backend/   API FastAPI (lê e escreve no Postgres, login, exportação no formato da trilha)
@@ -48,6 +53,18 @@ Um lake por linha em `lake/linhas/<linha>/{bruto,prata,ouro}`; a etapa 7 troca a
 
 Regras dos detectores e pontos de troca (detector novo, extração por LLM, triagem por LLM, fontes ao vivo): ver docstrings de cada etapa.
 
+### Ao vivo
+
+Cada fonte é um schema do Postgres com as mesmas tabelas (`backend/esquema_dados.sql`): `public` é o replay, `vivo` é o ao vivo. Usuários, sessões, catálogo e feedbacks ficam só no `public` (`backend/esquema.sql`).
+
+```bash
+.venv/bin/python pipeline/ao_vivo.py                         # coletor contínuo (na VPS é o serviço "coletor")
+.venv/bin/python pipeline/ao_vivo.py --uma-volta             # uma volta e sai
+.venv/bin/python pipeline/carga_jae.py --projeto <gcp> --vps root@<vps>   # Jaé de hoje no lake do coletor (precisa do bq)
+```
+
+O coletor grava o GPS bruto em `lake/vivo/<linha>/bruto/gps/<dia>.jsonl` (formato da organização; dia fora da janela vira `.jsonl.gz`), calcula as chegadas com o método do gabarito (`scripts/chegadas_observadas.py` da organização), roda as etapas 2 a 7 e troca a linha no schema `vivo`. Na primeira volta completa a janela com o histórico da API. No ao vivo os ids de alerta são estáveis (tipo, minuto, veículo ou ponto, sentido), para a decisão do operador seguir no mesmo alerta entre uma carga e outra. Variáveis: `MC_LINHAS`, `MC_JANELA_MIN` (180), `MC_LAKE_VIVO`.
+
 ## API
 
 Tudo exige login (cookie de sessão), menos `/login` e `/api/login`. O operador gravado nas decisões é o usuário logado.
@@ -55,9 +72,10 @@ Tudo exige login (cookie de sessão), menos `/login` e `/api/login`. O operador 
 - `GET /api/meta`, `/api/rede`, `/api/frota/movimento`, `/api/frota/veiculos`, `/api/frota/veiculo/{linha}/{id}`, `/api/alertas`, `/api/alertas/{id}`
 - `POST /api/decisoes`, `/api/alertas/lote`, `/api/limpar`
 - Entregas da trilha: `GET /api/export/eventos.csv`, `/api/export/decisoes.csv`, `/api/export/gestao.csv`
+- Fonte: header `X-Fonte` ou `?fonte=` com `vivo` ou `replay`; sem nada, `replay`.
 
 Regra de segurança: alerta de assédio nunca vira aviso público (a API recusa texto) e o relato fica protegido na tela.
 
 ## Deploy
 
-Imagem do `Dockerfile` na VPS, em `/docker/monitor-colaborativo`, na rede `mobilidade` com rótulos do Traefik (HTTPS automático). Ver `deploy/`.
+Imagem do `Dockerfile` na VPS, em `/docker/monitor-colaborativo`, na rede `mobilidade` com rótulos do Traefik (HTTPS automático). Ver `deploy/`. A mesma imagem roda o `app` (API e front) e o `coletor` (ao vivo, com `./lake` e `./org` montados). `deploy/publicar.sh` envia tudo numa conexão ssh só.

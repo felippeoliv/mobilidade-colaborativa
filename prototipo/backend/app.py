@@ -24,8 +24,12 @@ Acesso: tudo exige sessão (cookie mc_sessao), menos /login e /api/login. O oper
 é o usuário logado. Usuários: backend/usuarios.py.
 
 Exportação no formato da trilha: GET /api/export/eventos.csv, /api/export/decisoes.csv, /api/export/gestao.csv
+
+Fonte dos dados (backend/fontes.py): header X-Fonte ou ?fonte= com vivo (GPS ao vivo, schema vivo) ou replay
+(21/11, schema public). Sem nada, replay. Usuários, sessões, catálogo e feedbacks são os mesmos nas duas.
 """
-import csv, io, json, os
+import contextvars, csv, io, json, os
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -38,6 +42,7 @@ from psycopg_pool import ConnectionPool
 from pydantic import BaseModel
 
 from backend.seguranca import conferir, hash_token, novo_token
+from backend.fontes import FONTES, PADRAO, aplicar_esquema, search_path
 from backend import feedbacks as fb
 import hmac
 
@@ -59,8 +64,18 @@ pool = ConnectionPool(_env(), min_size=1, max_size=6, kwargs={"row_factory": dic
 app = FastAPI(title="Monitor Colaborativo", docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(GZipMiddleware, minimum_size=2000)
 
-with pool.connection() as _c, open(os.path.join(RAIZ, "backend", "esquema.sql"), encoding="utf-8") as _f:
-    _c.execute(_f.read())                         # idempotente; o catálogo e os dados vêm do pipeline
+with pool.connection() as _c:
+    aplicar_esquema(_c)                           # idempotente; o catálogo e os dados vêm do pipeline
+
+FONTE = contextvars.ContextVar("fonte", default=PADRAO)
+
+
+@contextmanager
+def conexao():
+    """Conexão do pool já no schema da fonte da requisição."""
+    with pool.connection() as c:
+        c.execute("SELECT set_config('search_path', %s, false)", (search_path(FONTE.get()),))
+        yield c
 
 COOKIE = "mc_sessao"
 SESSAO_HORAS = 12
@@ -80,6 +95,8 @@ def usuario_da_sessao(request: Request):
 @app.middleware("http")
 async def exige_login(request: Request, call_next):
     path = request.url.path
+    f = request.headers.get("x-fonte") or request.query_params.get("fonte")
+    FONTE.set(f if f in FONTES else PADRAO)
     if path in LIVRES or path.startswith(PREFIXOS_LIVRES):
         resp = await call_next(request)
         if path.endswith((".js", ".css", ".html")) or path == "/login":
@@ -112,7 +129,7 @@ def entrar(d: Login):
     if not r or not conferir(d.senha, r[0]["senha_hash"]):
         raise HTTPException(401, "credenciais inválidas")
     tok = novo_token()
-    with pool.connection() as c:
+    with conexao() as c:
         c.execute("DELETE FROM sessoes WHERE expira_em < now()")
         c.execute("INSERT INTO sessoes (token_hash, login, expira_em) VALUES (%s, %s, now() + make_interval(hours => %s))",
                   (hash_token(tok), r[0]["login"], SESSAO_HORAS))
@@ -126,7 +143,7 @@ def entrar(d: Login):
 def sair(request: Request):
     tok = request.cookies.get(COOKIE)
     if tok:
-        with pool.connection() as c:
+        with conexao() as c:
             c.execute("DELETE FROM sessoes WHERE token_hash = %s", (hash_token(tok),))
     resp = JSONResponse({"ok": True})
     resp.delete_cookie(COOKIE)
@@ -138,17 +155,25 @@ def eu(request: Request):
     return request.state.usuario
 
 ESTADOS_GESTAO = ["novo", "em_analise", "encaminhado", "resolvido", "descartado"]
-TRANSPARENCIA = [
-    {"rotulo": "Replay", "texto": "21/11/2026 · 10h a 11h30"},
-    {"rotulo": "GPS", "texto": "SMTR · real"},
-    {"rotulo": "Embarques", "texto": "Jaé · real"},
-    {"rotulo": "Relatos", "texto": "simulados · só 629"},
-    {"rotulo": "Detecção e triagem", "texto": "regras · mock"},
-]
+TRANSPARENCIA = {
+    "replay": [
+        {"rotulo": "Replay", "texto": "21/11/2026 · 10h a 11h30"},
+        {"rotulo": "GPS", "texto": "SMTR · real"},
+        {"rotulo": "Embarques", "texto": "Jaé · real"},
+        {"rotulo": "Relatos", "texto": "simulados · só 629"},
+        {"rotulo": "Detecção e triagem", "texto": "regras · mock"},
+    ],
+    "vivo": [
+        {"rotulo": "GPS", "texto": "SMTR · ao vivo · a cada minuto"},
+        {"rotulo": "Embarques", "texto": "Jaé · carga no lake · horas de atraso"},
+        {"rotulo": "Relatos", "texto": "bot de WhatsApp"},
+        {"rotulo": "Detecção e triagem", "texto": "regras · mock"},
+    ],
+}
 
 
 def q(sql, params=None):
-    with pool.connection() as c:
+    with conexao() as c:
         return c.execute(sql, params or ()).fetchall()
 
 
@@ -177,9 +202,14 @@ def meta():
     for t in tipos.values():
         for x in t["responsaveis"]:
             x["nome"] = resp.get(x["id"])
+    fontes = {}
+    for k, x in FONTES.items():
+        r = q(f"SELECT inicio, fim, fonte FROM {x['schema']}.replay")
+        fontes[k] = {"rotulo": x["rotulo"], "inicio": epoch(r[0]["inicio"]), "fim": epoch(r[0]["fim"]), "texto": r[0]["fonte"]} if r else None
     return {"replay": {"inicio": epoch(rp[0]["inicio"]), "fim": epoch(rp[0]["fim"]), "fonte": rp[0]["fonte"]} if rp else None,
+            "fonte": FONTE.get(), "fontes": fontes,
             "linhas": linhas, "catalogo": {"tipos": tipos, "responsaveis": resp, "estados": ESTADOS_GESTAO},
-            "transparencia": TRANSPARENCIA}
+            "transparencia": TRANSPARENCIA[FONTE.get()]}
 
 
 @app.get("/api/rede")
@@ -198,7 +228,10 @@ def rede(linhas: str = ""):
 def movimento(linhas: str = ""):
     """Um registro por veículo com arrays alinhados aos minutos da janela. O front anima o replay sem ir ao banco a cada passo."""
     ls = linhas_param(linhas)
-    rp = q("SELECT inicio, fim FROM replay")[0]
+    rp = q("SELECT inicio, fim FROM replay")
+    if not rp:
+        return {"minutos": [], "codigos": {}, "veiculos": [], "viagens": {}, "fora_tracado_m": 300}
+    rp = rp[0]
     minutos = list(range(epoch(rp["inicio"]), epoch(rp["fim"]), 60))
     idx = {m: i for i, m in enumerate(minutos)}
     rows = q("""SELECT linha, id_veiculo, extract(epoch FROM minuto)::bigint AS m, estado, sentido, pct, lat, lon, velocidade, id_viagem, shape_id, dist_m
@@ -319,7 +352,7 @@ async def receber_feedbacks(request: Request):
         erro = fb.validar(d)
         if erro:
             raise HTTPException(400, f"registro {i}: {erro}")
-    with pool.connection() as c, c.transaction(), c.cursor() as cur:
+    with conexao() as c, c.transaction(), c.cursor() as cur:
         for d in regs:
             fb.gravar(cur, d, "whatsapp")
     return {"ok": True, "gravados": len(regs)}
@@ -342,7 +375,7 @@ def alertas_lote(d: Lote, request: Request):
         raise HTTPException(400, "nenhum alerta")
     if d.estado not in ESTADOS_GESTAO:
         raise HTTPException(400, f"estado deve ser um de {ESTADOS_GESTAO}")
-    with pool.connection() as c:
+    with conexao() as c:
         tipos = {r["id_evento"]: r for r in c.execute(
             "SELECT e.id_evento, e.tipo, t.acoes FROM eventos e JOIN alerta_tipos t USING (tipo) WHERE e.id_evento = ANY(%s)", (d.ids,)).fetchall()}
         if len(tipos) != len(set(d.ids)):
@@ -371,7 +404,7 @@ class Decisao(BaseModel):
 @app.post("/api/decisoes")
 def decisoes(d: Decisao, request: Request):
     operador = request.state.usuario["nome"]
-    with pool.connection() as c:
+    with conexao() as c:
         r = c.execute("""SELECT t.aviso_publico FROM eventos e JOIN alerta_tipos t USING (tipo) JOIN triagem USING (id_evento)
                          WHERE e.id_evento = %s""", (d.id_evento,)).fetchone()
         if not r:
@@ -393,7 +426,7 @@ def decisoes(d: Decisao, request: Request):
 
 @app.post("/api/limpar")
 def limpar():
-    with pool.connection() as c:
+    with conexao() as c:
         c.execute("DELETE FROM decisoes")
         c.execute("DELETE FROM gestao_alertas")
     return {"ok": True}

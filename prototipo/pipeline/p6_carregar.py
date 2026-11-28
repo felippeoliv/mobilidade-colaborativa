@@ -6,11 +6,24 @@ que são escritas pelo operador, não são tocadas.
 
 Ids ganham o prefixo da linha (629-ev-0004, 629-r01, 629-vg-0012) para não colidir entre linhas.
 Precisa de DATABASE_URL (arquivo prototipo/.env) e do psycopg (prototipo/.venv).
+
+Variáveis (o coletor ao vivo, pipeline/ao_vivo.py, usa todas; sem elas é a carga do replay no public):
+  MC_SCHEMA        schema de destino (public = replay, vivo = ao vivo)
+  MC_JANELA        "ini,fim" em epoch: janela fixa da tela; sem ela, do primeiro ao último minuto com posição
+  MC_FONTE_TEXTO   descrição da fonte gravada em replay.fonte
+  MC_SEM_ESQUEMA   1 = não reaplica o esquema nem o catálogo (o coletor aplica uma vez ao subir)
 """
-import json, os, re
+import json, os, re, sys
 from collections import defaultdict
 from catalogo_alertas import CATALOGO, RESPONSAVEIS
 from comum import BRUTO, OURO, PRATA, RAIZ, Tracado, gtfs_linhas, le_csv, le_json
+
+sys.path.insert(0, RAIZ)
+from backend.fontes import aplicar_esquema, search_path  # noqa: E402
+
+SCHEMA = os.environ.get("MC_SCHEMA", "public")
+JANELA = os.environ.get("MC_JANELA", "")
+FONTE_TEXTO = os.environ.get("MC_FONTE_TEXTO", "GPS real da SMTR, replay de sábado 21/11/2026 das 10h às 11h30 (hora do Rio)")
 
 # uma cor por linha na tela; a do GTFS é do consórcio e se repete (629 e 483 têm a mesma)
 # ordem fixa da paleta categórica validada (skill dataviz); a linha sempre aparece com o número ao lado da cor
@@ -29,12 +42,14 @@ def _env():
 
 def conectar():
     import psycopg
-    return psycopg.connect(_env())
+    con = psycopg.connect(_env())
+    con.execute(f"SET search_path TO {search_path(SCHEMA)}")
+    return con
 
 
 def garantir_esquema(con):
-    with open(os.path.join(RAIZ, "backend", "esquema.sql"), encoding="utf-8") as f:
-        con.execute(f.read())
+    aplicar_esquema(con)
+    con.execute(f"SET search_path TO {search_path(SCHEMA)}")
     for k, v in RESPONSAVEIS.items():
         con.execute("INSERT INTO responsaveis VALUES (%s,%s) ON CONFLICT (id) DO UPDATE SET nome = EXCLUDED.nome", (k, v))
     for tipo, c in CATALOGO.items():
@@ -95,7 +110,11 @@ def rodar(linha):
 
     # ---------- estado de cada veículo em cada minuto ----------
     minutos_pos = sorted({int(p["minuto"]) for p in posicoes})
-    ini, fim = minutos_pos[0], minutos_pos[-1]
+    if JANELA:                                              # ao vivo: a janela é a do coletor, mesmo com minutos sem posição
+        a, b = (int(x) for x in JANELA.split(","))
+        ini, fim = a, b - 60
+    else:
+        ini, fim = minutos_pos[0], minutos_pos[-1]
     janela = list(range(ini, fim + 60, 60))
     pos_v = defaultdict(dict)
     for p in posicoes:
@@ -134,10 +153,16 @@ def rodar(linha):
 
     con = conectar()
     with con, con.cursor() as cur:
-        garantir_esquema(con)
-        cur.execute("""INSERT INTO replay VALUES (1, to_timestamp(%s), to_timestamp(%s), %s)
-                       ON CONFLICT (id) DO UPDATE SET inicio = LEAST(replay.inicio, EXCLUDED.inicio), fim = GREATEST(replay.fim, EXCLUDED.fim)""",
-                    (ini, fim + 60, "GPS real da SMTR, replay de sábado 21/11/2026 das 10h às 11h30 (hora do Rio)"))
+        if os.environ.get("MC_SEM_ESQUEMA") != "1":
+            garantir_esquema(con)
+        if JANELA:                                          # ao vivo: a janela anda, troca inteira
+            cur.execute("""INSERT INTO replay VALUES (1, to_timestamp(%s), to_timestamp(%s), %s)
+                           ON CONFLICT (id) DO UPDATE SET inicio = EXCLUDED.inicio, fim = EXCLUDED.fim, fonte = EXCLUDED.fonte""",
+                        (ini, fim + 60, FONTE_TEXTO))
+        else:
+            cur.execute("""INSERT INTO replay VALUES (1, to_timestamp(%s), to_timestamp(%s), %s)
+                           ON CONFLICT (id) DO UPDATE SET inicio = LEAST(replay.inicio, EXCLUDED.inicio), fim = GREATEST(replay.fim, EXCLUDED.fim)""",
+                        (ini, fim + 60, FONTE_TEXTO))
         cur.execute("SELECT linha FROM linhas ORDER BY linha")
         existentes = [r[0] for r in cur.fetchall()]
         ordem = sorted(set(existentes) | {linha})
@@ -149,64 +174,64 @@ def rodar(linha):
                      max((v["consorcio"] for v in vs if v.get("consorcio")), key=[v.get("consorcio") for v in vs].count, default=None),
                      sorted({v["operadora"] for v in vs if v.get("operadora")})))
 
-        for sid, tr in tracados.items():
-            g = gtfs["tracados"][sid]
-            wkt = "SRID=4326;LINESTRING(" + ",".join(f"{lon} {lat}" for lat, lon in tr.pts) + ")"
-            cur.execute("INSERT INTO tracados VALUES (%s,%s,%s,%s,%s,%s,%s)",
-                        (sid, linha, int(g["direction_id"]) if g.get("direction_id") not in (None, "") else None,
-                         sentido_shape[sid], g.get("destino"), round(tr.acum[-1]), wkt))
-        for sid, pt in gtfs["pontos"].items():
-            cur.execute("""INSERT INTO pontos VALUES (%s,%s,%s) ON CONFLICT (stop_id) DO UPDATE SET nome = EXCLUDED.nome""",
-                        (sid, pt["nome"], _pt(pt["lat"], pt["lon"])))
-        seqs = {(c["shape_id"], int(c["stop_sequence"])): c["stop_id"] for c in chegadas if c["shape_id"] in tracados}
+        # executemany: um lote por tabela (linha a linha, cada INSERT paga a ida e volta até o banco)
+        cur.executemany("INSERT INTO tracados VALUES (%s,%s,%s,%s,%s,%s,%s)", [
+            (sid, linha, int(g["direction_id"]) if g.get("direction_id") not in (None, "") else None,
+             sentido_shape[sid], g.get("destino"), round(tr.acum[-1]),
+             "SRID=4326;LINESTRING(" + ",".join(f"{lon} {lat}" for lat, lon in tr.pts) + ")")
+            for sid, tr in tracados.items() for g in [gtfs["tracados"][sid]]])
+        cur.executemany("""INSERT INTO pontos VALUES (%s,%s,%s) ON CONFLICT (stop_id) DO UPDATE SET nome = EXCLUDED.nome""",
+                        [(sid, pt["nome"], _pt(pt["lat"], pt["lon"])) for sid, pt in sorted(gtfs["pontos"].items())])
+        if gtfs.get("sequencias"):                          # ao vivo: sequência completa do GTFS, não só os pontos já passados
+            seqs = {(sid, int(n)): stop for sid, xs in gtfs["sequencias"].items() if sid in tracados for n, stop in xs}
+        else:
+            seqs = {(c["shape_id"], int(c["stop_sequence"])): c["stop_id"] for c in chegadas if c["shape_id"] in tracados}
+        lp = []
         for (sid, seq), stop in sorted(seqs.items()):
             pt = gtfs["pontos"].get(stop)
             pct = round(tracados[sid].projeta(pt["lat"], pt["lon"])[1] / (tracados[sid].acum[-1] or 1), 4) if pt else None
-            cur.execute("INSERT INTO linha_pontos VALUES (%s,%s,%s,%s,%s)", (linha, sid, seq, stop, pct))
+            lp.append((linha, sid, seq, stop, pct))
+        cur.executemany("INSERT INTO linha_pontos VALUES (%s,%s,%s,%s,%s)", lp)
 
-        for v in vs:
-            mi = v["minutos"]
-            cur.execute("INSERT INTO veiculos VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
-                        (linha, v["id_veiculo"], v.get("consorcio"), v.get("operadora"), mi["em_viagem"], mi["sem_tracado"],
-                         mi["garagem"], mi["sem_sinal"], v["viagens_completas"], v["km"], v["embarques"], v["sinal_pct"],
-                         v["tracado_pct"], json.dumps(v.get("perfil_usuario") or {}, ensure_ascii=False), v.get("validadores") or []))
+        cur.executemany("INSERT INTO veiculos VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)", [
+            (linha, v["id_veiculo"], v.get("consorcio"), v.get("operadora"), mi["em_viagem"], mi["sem_tracado"],
+             mi["garagem"], mi["sem_sinal"], v["viagens_completas"], v["km"], v["embarques"], v["sinal_pct"],
+             v["tracado_pct"], json.dumps(v.get("perfil_usuario") or {}, ensure_ascii=False), v.get("validadores") or [])
+            for v in vs for mi in [v["minutos"]]])
         conhecidos = {v["id_veiculo"] for v in vs}
+        from datetime import datetime, timezone
         with cur.copy("COPY estado_minuto (linha, id_veiculo, minuto, estado, shape_id, sentido, pct, lat, lon, velocidade, id_viagem, dist_m) FROM STDIN") as cp:
-            from datetime import datetime, timezone
             for e in estados:
                 if e[1] in conhecidos:
                     cp.write_row((e[0], e[1], datetime.fromtimestamp(e[2], timezone.utc), *e[3:]))
-        for v in viagens:
-            if v["id_veiculo"] not in conhecidos:
-                continue
-            cur.execute("""INSERT INTO viagens VALUES (%s,%s,%s,%s,%s,%s,to_timestamp(%s),to_timestamp(%s),%s,%s,%s,%s,%s,%s,%s,%s)""",
-                        (P(v["id_viagem"]), linha, v["id_veiculo"], v["shape_id"], sentido_shape.get(v["shape_id"]), v["sentido"],
-                         _ts(v["inicio"]), _ts(v["fim"]), int(v["minutos"]), int(v["inicio_pct"]), int(v["fim_pct"]), v["situacao"],
-                         int(v["pontos_atendidos"]), float(v["km"]), float(v["velocidade_kmh"]), int(v["embarques"] or 0)))
+        cur.executemany("""INSERT INTO viagens VALUES (%s,%s,%s,%s,%s,%s,to_timestamp(%s),to_timestamp(%s),%s,%s,%s,%s,%s,%s,%s,%s)""", [
+            (P(v["id_viagem"]), linha, v["id_veiculo"], v["shape_id"], sentido_shape.get(v["shape_id"]), v["sentido"],
+             _ts(v["inicio"]), _ts(v["fim"]), int(v["minutos"]), int(v["inicio_pct"]), int(v["fim_pct"]), v["situacao"],
+             int(v["pontos_atendidos"]), float(v["km"]), float(v["velocidade_kmh"]), int(v["embarques"] or 0))
+            for v in viagens if v["id_veiculo"] in conhecidos])
         with cur.copy("COPY embarques (linha, t, id_veiculo, id_viagem, tipo_usuario, geom) FROM STDIN") as cp:
-            from datetime import datetime, timezone
             for b in embarques:
                 cp.write_row((linha, datetime.fromtimestamp(int(b["t"]), timezone.utc), b["id_veiculo"],
                               P(b["id_viagem"]), b["tipo_usuario"], _pt(b.get("lat"), b.get("lon"))))
 
-        for e in eventos:
-            cur.execute("""INSERT INTO eventos VALUES (%s,%s,%s,to_timestamp(%s),%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
-                        (P(e["id_evento"]), linha, e["tipo"], e["detectado_em"], e.get("id_veiculo") or None, e.get("stop_id") or None,
-                         e["descricao"], e.get("evidencia"), e.get("confianca"), e.get("modelo_detector"), e.get("sentido") or None,
-                         destino_sentido.get(e.get("sentido")) or ("circular" if len(tracados) == 1 else None),
-                         _pt(e.get("lat"), e.get("lon")), [x for x in e.get("veiculos", []) if x],
-                         json.dumps(e.get("metricas") or {}, ensure_ascii=False), bool(e.get("dado_sensivel"))))
-            t = triagem[e["id_evento"]]
-            cur.execute("""INSERT INTO triagem VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
-                        (P(t["id_evento"]), t["avaliado_em"], t["modelo_triagem"], t["confianca_triagem"], t["recomendacao"],
-                         t["texto_sugerido"] or None, re.sub(r"\bev-(\d{4})", linha + r"-ev-\1", t["justificativa"] or ""), t["acao_operacional"], [P(x) for x in t["relacionados"]],
-                         t["prioridade"], t["categoria"], t["sla_min"], t["horizonte"], t["aviso_publico"],
-                         t["responsavel_sugerido"], t["acoes_sugeridas"]))
-        for r in relatos:
-            cur.execute("""INSERT INTO relatos VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
-                        (P(r["id_relato"]), linha, r["recebido_em"], r["canal"], r["contato"], r["texto"],
-                         json.dumps(r["extraido"], ensure_ascii=False), _pt(r.get("lat"), r.get("lon")), r["conferencia"],
-                         r["nota"], P(r["id_evento"]), r["resposta"], bool(r.get("dado_sensivel"))))
+        cur.executemany("""INSERT INTO eventos VALUES (%s,%s,%s,to_timestamp(%s),%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""", [
+            (P(e["id_evento"]), linha, e["tipo"], e["detectado_em"], e.get("id_veiculo") or None, e.get("stop_id") or None,
+             e["descricao"], e.get("evidencia"), e.get("confianca"), e.get("modelo_detector"), e.get("sentido") or None,
+             destino_sentido.get(e.get("sentido")) or ("circular" if len(tracados) == 1 else None),
+             _pt(e.get("lat"), e.get("lon")), [x for x in e.get("veiculos", []) if x],
+             json.dumps(e.get("metricas") or {}, ensure_ascii=False), bool(e.get("dado_sensivel")))
+            for e in eventos])
+        cur.executemany("""INSERT INTO triagem VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""", [
+            (P(t["id_evento"]), t["avaliado_em"], t["modelo_triagem"], t["confianca_triagem"], t["recomendacao"],
+             t["texto_sugerido"] or None, re.sub(r"(?<![\w-])ev-([0-9a-f]{4,})", linha + r"-ev-\1", t["justificativa"] or ""),
+             t["acao_operacional"], [P(x) for x in t["relacionados"]], t["prioridade"], t["categoria"], t["sla_min"], t["horizonte"],
+             t["aviso_publico"], t["responsavel_sugerido"], t["acoes_sugeridas"])
+            for e in eventos for t in [triagem[e["id_evento"]]]])
+        cur.executemany("""INSERT INTO relatos VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""", [
+            (P(r["id_relato"]), linha, r["recebido_em"], r["canal"], r["contato"], r["texto"],
+             json.dumps(r["extraido"], ensure_ascii=False), _pt(r.get("lat"), r.get("lon")), r["conferencia"],
+             r["nota"], P(r["id_evento"]), r["resposta"], bool(r.get("dado_sensivel")))
+            for r in relatos])
     con.close()
     print(f"  banco: linha {linha} ({nome}) com {len(tracados)} traçados, {len(vs)} veículos, {len(estados)} estados por minuto, "
           f"{len(viagens)} viagens, {len(embarques)} embarques, {len(eventos)} alertas e {len(relatos)} relatos")

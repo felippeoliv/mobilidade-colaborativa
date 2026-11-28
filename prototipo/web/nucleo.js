@@ -33,19 +33,19 @@ const ABERTOS = new Set(["novo", "em_analise", "encaminhado"]);
 const TELAS = { visao: "Visão geral", frota: "Frota", alertas: "Alertas", cidadao: "Cidadão" };
 
 const S = {
-  tela: "visao", linhas: new Set(), semSelecao: true, sentido: "todos", t: 0,
+  tela: "visao", linhas: new Set(), semSelecao: true, sentido: "todos", t: 0, fonte: "vivo",
   meta: null, rede: null, mov: null, frota: null, alertas: [], usuario: null, sel: null,
 };
 
 const API = {
   async get(u) {
-    const r = await fetch(u, { headers: { Accept: "application/json" } });
+    const r = await fetch(u, { headers: { Accept: "application/json", "X-Fonte": S.fonte } });
     if (r.status === 401) { location.href = "/login" + location.search; throw new Error("sessão expirada"); }
     if (!r.ok) throw new Error(`${u}: ${r.status}`);
     return r.json();
   },
   async post(u, corpo) {
-    const r = await fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo || {}) });
+    const r = await fetch(u, { method: "POST", headers: { "Content-Type": "application/json", "X-Fonte": S.fonte }, body: JSON.stringify(corpo || {}) });
     if (r.status === 401) { location.href = "/login"; throw new Error("sessão expirada"); }
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.detail || `erro ${r.status}`);
@@ -270,9 +270,16 @@ const SeletorLinhas = {
 const Nucleo = {
   async iniciar() {
     const u = new URLSearchParams(location.search);
+    // fonte: ?fonte= > última escolha > ao vivo; sem dados na escolhida, cai na outra
+    S.fonte = ["vivo", "replay"].includes(u.get("fonte")) ? u.get("fonte") : (localStorage.getItem("mc_fonte") || "vivo");
     try {
       [S.usuario, S.meta] = await Promise.all([API.get("/api/eu"), API.get("/api/meta")]);
+      if (!S.meta.fontes?.[S.fonte]) {
+        const outra = Object.keys(S.meta.fontes || {}).find((k) => S.meta.fontes[k]);
+        if (outra && outra !== S.fonte) { S.fonte = outra; S.meta = await API.get("/api/meta"); }
+      }
     } catch (e) { $("#conteudo").innerHTML = `<div class="vazio">Falha no carregamento · ${esc(e.message)}</div>`; return; }
+    this.montarFonte();
     S.tela = TELAS[u.get("tela")] ? u.get("tela") : "visao";
     const escolhidas = (u.get("linhas") || "").split(",").filter((x) => Dados.linha(x));
     S.semSelecao = !escolhidas.length;                       // sem seleção: Visão geral e Alertas mostram a rede; Frota pede a linha
@@ -290,6 +297,7 @@ const Nucleo = {
     await this.carregar();
     this.render(true);
     setInterval(async () => { try { await this.recarregarAlertas(); this.render(false); } catch { /* segue com o que tem */ } }, 30000);
+    if (S.fonte === "vivo") setInterval(() => this.atualizarVivo(), 60000);   // o coletor troca a janela a cada minuto
   },
   async carregar() {
     $("#conteudo").innerHTML = `<div class="vazio">…</div>`;
@@ -298,7 +306,38 @@ const Nucleo = {
       API.get("/api/frota/veiculos" + q), API.get("/api/alertas" + q), API.get("/api/feedbacks" + (S.semSelecao ? "" : q))]);
     S.t = S.mov.minutos.at(-1);
     for (const a of S.alertas) a._pct = pctDoAlerta(a);
-    $("#posicao").innerHTML = `<span class="ponto-vivo"></span>Posição ${fmtHora(S.t)} · ${fmtData(S.t)}`;
+    this.rotuloPosicao();
+  },
+  rotuloPosicao() {
+    $("#posicao").innerHTML = S.fonte === "vivo"
+      ? `<span class="ponto-vivo"></span>Ao vivo · ${fmtHora(S.t)}`
+      : `<span class="ponto-vivo replay"></span>Replay · ${fmtHora(S.t)} · ${fmtData(S.t)}`;
+  },
+  async atualizarVivo() {
+    if (this._atualizando) return;
+    this._atualizando = true;
+    try {
+      const q = "?linhas=" + encodeURIComponent([...S.linhas].join(","));
+      const [mov, frota, alertas, fbs] = await Promise.all([API.get("/api/frota/movimento" + q), API.get("/api/frota/veiculos" + q),
+        API.get("/api/alertas" + q), API.get("/api/feedbacks" + (S.semSelecao ? "" : q))]);
+      if (!mov.minutos.length || mov.minutos.at(-1) === S.t) return;
+      [S.mov, S.frota, S.alertas, S.feedbacks] = [mov, frota, alertas, fbs];
+      S.t = mov.minutos.at(-1);
+      for (const a of S.alertas) a._pct = pctDoAlerta(a);
+      this.rotuloPosicao();
+      this.render(false);
+    } catch { /* segue com o que tem; tenta no próximo minuto */ } finally { this._atualizando = false; }
+  },
+  montarFonte() {
+    const el = $("#filtro-fonte");
+    el.innerHTML = Object.entries(S.meta.fontes || {}).map(([k, f]) =>
+      `<button type="button" data-v="${k}" aria-pressed="${k === S.fonte}" ${f ? "" : "disabled"}>${k === "vivo" ? '<span class="ponto-vivo"></span>' : ""}${esc(f?.rotulo || (k === "vivo" ? "Ao vivo" : "Replay 21/11"))}</button>`).join("");
+    el.onclick = (ev) => {
+      const b = ev.target.closest("[data-v]"); if (!b || b.disabled || b.dataset.v === S.fonte) return;
+      localStorage.setItem("mc_fonte", b.dataset.v);
+      const p = new URLSearchParams(location.search); p.set("fonte", b.dataset.v); p.delete("sel");
+      location.search = p.toString();                        // recarrega: meta, linhas e telas da outra fonte
+    };
   },
   async trocarLinhas() {
     this._telaAtual = null;
@@ -327,6 +366,7 @@ const Nucleo = {
   url() {
     const p = new URLSearchParams();
     p.set("tela", S.tela);
+    p.set("fonte", S.fonte);
     if (!S.semSelecao) p.set("linhas", [...S.linhas].join(","));
     if (S.sentido !== "todos") p.set("sentido", S.sentido);
     if (S.tela === "alertas" && S.sel) p.set("sel", S.sel);

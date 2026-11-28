@@ -109,6 +109,18 @@ RESPOSTA = {
 }
 
 
+# ao vivo a janela é recalculada a cada minuto: o id sai do próprio evento (tipo, minuto, veículo ou ponto, sentido),
+# para a decisão e a gestão do operador continuarem ligadas ao mesmo alerta entre uma carga e outra
+IDS_ESTAVEIS = os.environ.get("MC_IDS_ESTAVEIS") == "1"
+
+
+def _id_estavel(e):
+    import hashlib
+    chave = "|".join(str(x) for x in (e["tipo"], int(e["detectado_em"]) // 60, e.get("id_veiculo") or "", e.get("stop_id") or "",
+                                      e.get("sentido") or ""))
+    return "ev-" + hashlib.sha1(chave.encode()).hexdigest()[:8]
+
+
 def rodar(linha):
     gtfs = le_json(os.path.join(BRUTO, "gtfs.json"))
     pontos = gtfs["pontos"]
@@ -182,8 +194,13 @@ def rodar(linha):
                 r["evento"] = e
 
     eventos.sort(key=lambda e: e["detectado_em"])
+    usados = set()
     for n, e in enumerate(eventos, 1):
-        e["id_evento"] = f"ev-{n:04d}"
+        i = _id_estavel(e) if IDS_ESTAVEIS else f"ev-{n:04d}"
+        while i in usados:                                  # mesmo tipo, minuto e alvo: raro, mas o id não pode repetir
+            i += "x"
+        usados.add(i)
+        e["id_evento"] = i
     for r in relatos:
         r["id_evento"] = r.pop("evento", {}).get("id_evento", "")
         chave = "assedio" if r["extraido"]["tipo_relato"] == "assedio" else r["conferencia"]
