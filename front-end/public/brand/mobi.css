@@ -1,0 +1,183 @@
+/* ==========================================================================
+   VALEU — identidade visual
+   Rio de Janeiro, anos 90: sol de fim de tarde, busão amarelo, letreiro de LED,
+   calçadão de Copacabana, foto de filme com data laranja no canto.
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=Archivo+Black&family=Inter+Tight:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=Doto:wght@700;900&display=swap');
+
+:root {
+  /* — paleta — */
+  --busao:      #F4B400;  /* amarelo do ônibus, cor principal */
+  --led:        #FF8A1E;  /* âmbar do letreiro / data da foto */
+  --tijolo:     #C2461F;  /* terracota, telha, fim de tarde */
+  --mata:       #1F5E45;  /* verde do morro */
+  --noite:      #12202F;  /* azul de 18h40 */
+  --papel:      #F5ECDA;  /* papel de jornal amarelado */
+  --areia:      #E9D9B8;  /* areia molhada */
+  --tinta:      #1B1511;  /* preto quente */
+  --zap:        #1E8A4C;  /* CTA do WhatsApp, verde mais quente que o oficial */
+
+  /* — papéis — */
+  --bg:         var(--papel);
+  --fg:         var(--tinta);
+  --muted:      color-mix(in srgb, var(--tinta) 62%, var(--papel));
+  --rule:       color-mix(in srgb, var(--tinta) 18%, transparent);
+  --accent:     var(--tijolo);
+
+  /* — tipo — */
+  --f-display:  'Fraunces', 'Times New Roman', serif;
+  --f-logo:     'Archivo Black', 'Arial Black', 'Helvetica Neue', sans-serif;
+  --f-ui:       'Inter Tight', system-ui, -apple-system, sans-serif;
+  --f-mono:     'DM Mono', ui-monospace, Menlo, monospace;
+  --f-led:      'Doto', 'DM Mono', ui-monospace, monospace;
+
+  --r:          4px;   /* cantos quase retos: placa, bilhete, recorte de revista */
+  --r-pill:     999px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: var(--noite); --fg: var(--papel);
+    --muted: color-mix(in srgb, var(--papel) 65%, var(--noite));
+    --rule: color-mix(in srgb, var(--papel) 18%, transparent);
+    --accent: var(--led);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: var(--noite); --fg: var(--papel);
+  --muted: color-mix(in srgb, var(--papel) 65%, var(--noite));
+  --rule: color-mix(in srgb, var(--papel) 18%, transparent);
+  --accent: var(--led);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font-family: var(--f-ui); font-size: 17px; line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* grão de filme por cima de tudo */
+.grain::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50; opacity: .14; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- tipografia ---------- */
+.display {
+  font-family: var(--f-display); font-weight: 800; letter-spacing: -.025em; line-height: .95;
+  font-variation-settings: 'opsz' 144, 'SOFT' 60, 'WONK' 0;
+}
+.display em, .serif-it {
+  font-family: var(--f-display); font-style: italic; font-weight: 400;
+  font-variation-settings: 'opsz' 144, 'SOFT' 100, 'WONK' 1;
+}
+.kicker {
+  font-family: var(--f-mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
+}
+.lede { font-family: var(--f-display); font-weight: 350; font-size: 19px; line-height: 1.4; font-variation-settings: 'opsz' 24; }
+
+/* ---------- logotipo ---------- */
+.logo {
+  display: inline-flex; align-items: baseline; gap: 0;
+  font-family: var(--f-logo); font-style: normal; font-weight: 400; line-height: 1; letter-spacing: -.03em;
+  color: inherit; text-decoration: none;
+}
+.logo .dot { display: inline-block; width: .19em; height: .19em; border-radius: 50%; background: var(--led); margin-left: .05em;
+  box-shadow: 0 0 .25em var(--led); }
+
+/* ---------- letreiro de LED ---------- */
+.led {
+  display: inline-flex; align-items: center; gap: .6em;
+  background: #0d0a07; color: var(--led); border-radius: var(--r);
+  font-family: var(--f-led); font-weight: 900; letter-spacing: .06em; text-transform: uppercase;
+  padding: .45em .8em; line-height: 1;
+  text-shadow: 0 0 6px color-mix(in srgb, var(--led) 70%, transparent), 0 0 18px color-mix(in srgb, var(--led) 35%, transparent);
+  box-shadow: inset 0 0 0 1px #2a2119, 0 1px 0 rgba(255,255,255,.06);
+}
+.led .num { color: #FFC25A; }
+
+/* ---------- carimbo de data (câmera de filme) ---------- */
+.datestamp {
+  font-family: var(--f-mono); font-weight: 500; font-size: 14px; letter-spacing: .08em; color: var(--led);
+  text-shadow: 0 0 4px rgba(255,138,30,.8), 0 0 1px #ffb15a;
+}
+
+/* ---------- fotografia ---------- */
+.photo { position: relative; overflow: hidden; background: var(--tinta); isolation: isolate; }
+.photo img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover;
+  filter: saturate(1.35) contrast(1.08) brightness(1.02) sepia(.08); }
+/* luz quente de fim de tarde por cima */
+.photo::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: soft-light;
+  background: linear-gradient(170deg, rgba(255,170,60,.55), rgba(194,70,31,.25) 55%, rgba(18,32,47,.35)); }
+/* vinheta */
+.photo::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(27,21,17,.55)); }
+.photo > .datestamp { position: absolute; right: 16px; bottom: 14px; z-index: 2; }
+
+/* ---------- padrão calçadão ---------- */
+.calcadao {
+  background-color: var(--papel);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='48' viewBox='0 0 96 48'%3E%3Cpath d='M-24 12 Q0 -12 24 12 T72 12 T120 12' fill='none' stroke='%231B1511' stroke-width='12'/%3E%3Cpath d='M-24 36 Q0 12 24 36 T72 36 T120 36' fill='none' stroke='%231B1511' stroke-width='12'/%3E%3C/svg%3E");
+  background-size: 96px 48px;
+}
+.calcadao.amarelo { background-color: var(--busao); }
+
+/* ---------- botões ---------- */
+.btn {
+  appearance: none; border: 0; cursor: pointer; width: 100%;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  font-family: var(--f-ui); font-weight: 700; font-size: 18px; letter-spacing: -.01em;
+  padding: 18px 20px; border-radius: var(--r); text-decoration: none;
+  transition: transform .12s ease, box-shadow .12s ease, opacity .2s;
+}
+.btn:active { transform: translateY(2px); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn-zap { background: var(--zap); color: #fff; box-shadow: 0 4px 0 #13603a; }
+.btn-zap:active { box-shadow: 0 2px 0 #13603a; }
+.btn-busao { background: var(--busao); color: var(--tinta); box-shadow: 0 4px 0 #b88500; }
+.btn-busao:active { box-shadow: 0 2px 0 #b88500; }
+.btn-ghost { background: transparent; color: var(--muted); font-weight: 500; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; padding: 14px; }
+.btn:focus-visible { outline: 3px solid var(--led); outline-offset: 3px; }
+
+/* ---------- pequenos ---------- */
+.tag { display: inline-block; font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+  padding: 5px 9px; border: 1.5px solid currentColor; border-radius: var(--r); }
+.ticket {
+  position: relative; background: var(--busao); color: var(--tinta); border-radius: var(--r); padding: 14px 16px;
+  font-family: var(--f-ui); font-size: 15px; line-height: 1.35;
+  -webkit-mask: radial-gradient(circle 7px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat,
+                radial-gradient(circle 7px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
+          mask: radial-gradient(circle 7px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat,
+                radial-gradient(circle 7px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
+}
+.ticket b { font-family: var(--f-display); font-style: italic; font-weight: 800; font-size: 1.15em; }
+.status { min-height: 24px; font-size: 15px; text-align: center; color: var(--muted); margin-top: 14px; }
+
+/* ---------- Rio 8 bits ---------- */
+.pixel { position: relative; overflow: hidden; background: #070B18; }
+.pixel canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
+
+/* ---------- fonte de letreiro como display ---------- */
+.dot-type {
+  font-family: var(--f-led); font-weight: 900; text-transform: uppercase; letter-spacing: .02em; line-height: .92;
+}
+.dot-type.glow { color: var(--led);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--led) 65%, transparent), 0 0 24px color-mix(in srgb, var(--led) 30%, transparent); }
+
+/* ---------- letreiro corrido (destino do busão) ---------- */
+.marquee {
+  position: relative; overflow: hidden; background: #0d0a07; color: var(--led);
+  border-block: 2px solid #2a2119; padding: 10px 0;
+  font-family: var(--f-led); font-weight: 900; text-transform: uppercase; font-size: 26px; letter-spacing: .06em; line-height: 1;
+  text-shadow: 0 0 6px color-mix(in srgb, var(--led) 70%, transparent), 0 0 18px color-mix(in srgb, var(--led) 35%, transparent);
+}
+.marquee::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(90deg, transparent 0 3px, rgba(0,0,0,.35) 3px 4px), repeating-linear-gradient(0deg, transparent 0 3px, rgba(0,0,0,.35) 3px 4px); }
+.marquee .track { display: inline-flex; white-space: nowrap; animation: marquee 22s linear infinite; }
+.marquee .track span { padding-right: 2.5em; }
+.marquee .track b { color: #FFC25A; font-weight: 900; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .marquee .track { animation: none; } }

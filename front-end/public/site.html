@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12202F">
+<title>Valeu</title>
+<link rel="stylesheet" href="/brand/mobi.css">
+<style>
+  body { min-height: 100svh; display: flex; flex-direction: column; }
+  .hero { height: 46svh; min-height: 280px; }
+  .hero .top { position: absolute; z-index: 2; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center;
+               padding: max(18px, env(safe-area-inset-top)) 18px 0; }
+  .hero .logo { color: var(--papel); font-size: 34px; text-shadow: 0 2px 18px rgba(0,0,0,.45); }
+  .hero .led { font-size: 13px; }
+
+  .sheet { position: relative; z-index: 3; flex: 1; background: var(--papel);
+           padding: 26px 20px max(24px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
+  .stop { display: flex; align-items: center; gap: 8px; margin: 2px 0 14px; color: var(--muted); font-size: 15px; }
+  .stop svg { flex: none; }
+  h1 { margin: 0 0 16px; }
+  h1 .dot-type { display: block; font-size: clamp(44px, 13vw, 62px); color: var(--tinta); }
+  h1 em { display: block; font-size: clamp(40px, 11vw, 54px); color: var(--tijolo); margin-top: 4px; }
+  .lede { margin: 0 0 20px; color: color-mix(in srgb, var(--tinta) 82%, var(--papel)); }
+  .ticket { margin: 0 0 22px; display: flex; gap: 12px; align-items: center; }
+  .ticket .r { font-family: var(--f-led); font-weight: 900; font-size: 34px; line-height: 1; }
+  .actions { margin-top: auto; }
+  .fine { font-size: 13px; color: var(--muted); text-align: center; margin: 14px 0 0; line-height: 1.4; }
+</style>
+</head>
+<body class="grain">
+  <header class="hero pixel">
+    <canvas data-pao data-px="4" role="img" aria-label="Pão de Açúcar à noite em pixel art, com bondinho e um ônibus passando na orla"></canvas>
+    <div class="top">
+      <span class="logo">Valeu<span class="dot"></span></span>
+      <span class="led" id="led">Ponto <span class="num">·····</span></span>
+    </div>
+  </header>
+  <div class="marquee" aria-hidden="true"><div class="track" id="track"></div></div>
+
+  <main class="sheet">
+    <p class="stop">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+      <span id="stop">Carregando ponto…</span>
+    </p>
+    <h1 class="display"><span class="dot-type">Seu ônibus,</span><em>sua voz.</em></h1>
+    <p class="lede">Conta pra gente como tá a linha agora. A prefeitura usa os relatos pra botar mais ônibus onde falta.</p>
+
+    <div class="ticket">
+      <span class="r">R$50</span>
+      <span>Cada relato vale pontos. Junta e ganha <b>passagem</b>.</span>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-zap" id="go">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.6-.3Z"/></svg>
+        Abrir no WhatsApp
+      </button>
+      <button class="btn btn-ghost" id="skip">Continuar sem localização</button>
+      <div class="status" id="status" role="status"></div>
+      <p class="fine">A gente pede sua localização <b>uma vez</b>, só pra confirmar que você tá no ponto. Depois é só apertar enviar.</p>
+    </div>
+  </main>
+
+<script>
+const stopId = location.pathname.split('/').pop();
+const $ = (s) => document.querySelector(s);
+const msg = '<span>Melhore o seu ônibus</span><span><b>557</b> Copacabana</span><span>Conta como tá a linha</span><span><b>R$50</b> na passagem</span>';
+$('#track').innerHTML = msg + msg;
+$('#led').innerHTML = `Ponto <span class="num">${stopId.replace(/[^\w-]/g,'').slice(0,8)}</span>`;
+let cfg = {};
+(async () => {
+  try {
+    cfg = await (await fetch('/api/config')).json();
+    const r = await fetch('/api/stop/' + encodeURIComponent(stopId));
+    if (!r.ok) throw new Error();
+    const stop = await r.json();
+    $('#stop').textContent = stop.name;
+  } catch { $('#stop').textContent = 'Ponto não encontrado'; $('#go').disabled = true; $('#skip').disabled = true; }
+})();
+
+async function open(body) {
+  $('#status').textContent = 'Abrindo o WhatsApp…';
+  const r = await fetch('/site/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const { token } = await r.json();
+  const text = encodeURIComponent(`Oi Valeu! 🚌 #${token}`);
+  location.href = `https://wa.me/${cfg.waNumber}?text=${text}`;
+}
+$('#go').onclick = () => {
+  $('#status').textContent = 'Pedindo localização…';
+  if (!navigator.geolocation) return open({ stopId, source: 'ponto' });
+  navigator.geolocation.getCurrentPosition(
+    (pos) => open({ stopId, lat: pos.coords.latitude, lng: pos.coords.longitude, source: 'gps_navegador' }),
+    () => open({ stopId, source: 'ponto' }),
+    { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
+  );
+};
+$('#skip').onclick = () => open({ stopId, source: 'ponto' });
+</script>
+<script src="/brand/pao8bit.js"></script>
+</body>
+</html>

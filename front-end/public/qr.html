@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Valeu · cartaz do ponto</title>
+<link rel="stylesheet" href="/brand/mobi.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  body { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 32px 16px; background: #2a221b; }
+  /* cartaz A4: só o nome, o letreiro e o QR */
+  .frame { width: min(560px, 100%); container-type: inline-size; }
+  .poster { width: 100%; aspect-ratio: 210 / 297; background: var(--busao); color: var(--tinta);
+            display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+            padding: 9cqi 7cqi; box-shadow: 0 30px 60px rgba(0,0,0,.45); }
+  .poster .logo { font-size: 21cqi; }
+  .poster .logo .dot { background: var(--tinta); box-shadow: none; }
+
+  .board { width: 100%; background: #0d0a07; border-radius: 6px; padding: 5cqi 3cqi; position: relative; overflow: hidden;
+           box-shadow: inset 0 0 0 2px #2a2119, 0 6px 0 rgba(0,0,0,.25); text-align: center; }
+  .board::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(90deg, transparent 0 3px, rgba(0,0,0,.35) 3px 4px), repeating-linear-gradient(0deg, transparent 0 3px, rgba(0,0,0,.35) 3px 4px); }
+  .board .line { display: block; font-family: var(--f-led); font-weight: 900; text-transform: uppercase; line-height: 1.05; letter-spacing: .03em; color: var(--led);
+    text-shadow: 0 0 8px color-mix(in srgb, var(--led) 70%, transparent), 0 0 22px color-mix(in srgb, var(--led) 35%, transparent); }
+  .board .l1 { font-size: 5.6cqi; white-space: nowrap; }
+  .board .l2 { font-size: 8.4cqi; white-space: nowrap; color: #FFC25A; margin-top: 2cqi; }
+
+  .qrcard { background: var(--papel); padding: 16px; border-radius: 6px; }
+  #qr { width: 46cqi; aspect-ratio: 1; } #qr img, #qr canvas { width: 100% !important; height: 100% !important; }
+  @media print { body { background: none; padding: 0; } .poster { box-shadow: none; width: 100%; } }
+</style>
+</head>
+<body>
+  <div class="frame"><article class="poster">
+    <span class="logo">Valeu<span class="dot"></span></span>
+    <div class="board">
+      <span class="line l1">Melhore o seu ônibus</span>
+      <span class="line l2">e ganhe pontos</span>
+    </div>
+    <div class="qrcard"><div id="qr" role="img" aria-label="QR code do ponto"></div></div>
+  </article></div>
+<script>
+(async () => {
+  const stop = new URLSearchParams(location.search).get('stop') || '04213';
+  const cfg = await (await fetch('/api/config')).json();
+  const url = `https://${cfg.linkHost}/p/${stop}`;
+  new QRCode(document.getElementById('qr'), { text: url, width: 400, height: 400, colorDark: '#1B1511', colorLight: '#F5ECDA', correctLevel: QRCode.CorrectLevel.M });
+})();
+</script>
+</body>
+</html>
