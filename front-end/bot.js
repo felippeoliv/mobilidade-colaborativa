@@ -535,6 +535,14 @@ async function watchBus(c) {
   if (!c.bus) { if (pv.proximos[0]) troca(pv.proximos[0], 'Opa!'); return; }
   const v = pv.veiculo;
   if (v.estado === 'passou') return busPassed(c);
+  if (v.estado === 'saiu') {
+    // saiu do trajeto antes de chegar (recolheu, mudou de sentido): acompanha o próximo, ou espera aparecer um
+    const era = c.bus;
+    if (pv.proximos[0]) return troca(pv.proximos[0], `O ${era} saiu do trajeto antes de chegar aqui.`);
+    c.bus = null; c.eta = c.promised = null;
+    sendText(c.chatId, `O ${era} saiu do trajeto antes de chegar aqui 😕 Agora não tem outro ${c.line.id} a caminho no GPS. Te chamo quando aparecer um 👀`);
+    return monitorNote(c);
+  }
   if (v.estado === 'sem_sinal') {
     // o ônibus acompanhado sumiu do GPS: depois de 3 leituras, passa a acompanhar o próximo
     if (++c.semSinal >= 3 && pv.proximos[0]) troca(pv.proximos[0], `O ${c.bus} ficou sem sinal de GPS.`);

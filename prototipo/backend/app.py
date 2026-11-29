@@ -374,7 +374,8 @@ VEL_PADRAO_KMH = 15.0
 
 @app.get("/api/bot/previsao")
 def bot_previsao(ponto: str, linha: str, veiculo: str = ""):
-    """Próximos ônibus da linha a caminho do ponto, pelo GPS ao vivo. Com `veiculo`, diz também se ele já passou.
+    """Próximos ônibus da linha a caminho do ponto, pelo GPS ao vivo. Com `veiculo`, diz também o estado dele:
+    a_caminho, passou (cruzou o ponto), saiu (deixou o traçado ou inverteu o sentido antes do ponto) ou sem_sinal.
     Previsão = distância pelo traçado / velocidade média das viagens recentes da linha, descontada a idade do dado."""
     with conexao() as c:
         alvo = c.execute("""SELECT lp.shape_id, min(lp.pct) AS pct, t.comprimento_m, t.destino, t.sentido
@@ -391,23 +392,40 @@ def bot_previsao(ponto: str, linha: str, veiculo: str = ""):
                            WHERE linha = %s AND velocidade_kmh BETWEEN 5 AND 45 AND fim > %s - interval '90 min'""",
                         (linha, ult)).fetchone()["v"] or VEL_PADRAO_KMH
         vel = min(30.0, max(8.0, float(vel)))
-        regs = c.execute("""SELECT DISTINCT ON (id_veiculo) id_veiculo, minuto, estado, shape_id, pct
-                            FROM estado_minuto WHERE linha = %s AND minuto > %s - interval '4 min' AND estado <> 'sem_sinal'
-                            ORDER BY id_veiculo, minuto DESC""", (linha, ult)).fetchall()
+        regs = c.execute("""SELECT id_veiculo, minuto, estado, shape_id, pct FROM estado_minuto
+                            WHERE linha = %s AND minuto > %s - interval '15 min' ORDER BY id_veiculo, minuto""", (linha, ult)).fetchall()
     idade_min = max(0.0, (datetime.now(timezone.utc) - ult).total_seconds() / 60)
     por_shape = {a["shape_id"]: a for a in alvo}
-    proximos, do_veiculo = [], None
+    trilhas = {}
     for r in regs:
-        a = por_shape.get(r["shape_id"]) if r["estado"] == "em_viagem" and r["pct"] is not None else None
-        falta = (a["pct"] - r["pct"]) * a["comprimento_m"] if a else None
-        if a and falta > 40:
-            item = {"id_veiculo": r["id_veiculo"], "dist_m": round(falta), "destino": a["destino"], "sentido": a["sentido"],
-                    "eta_min": max(0, round(falta / (vel * 1000 / 60) - idade_min))}
-            proximos.append(item)
-        if veiculo and r["id_veiculo"] == veiculo:
-            # a caminho (ainda antes do ponto no mesmo traçado) ou já passou (depois do ponto, ou trocou de traçado)
-            do_veiculo = {"id_veiculo": veiculo, "estado": "a_caminho", **{k: item[k] for k in ("dist_m", "eta_min")}} \
-                if a and falta > 40 else {"id_veiculo": veiculo, "estado": "passou"}
+        trilhas.setdefault(r["id_veiculo"], []).append(r)
+    proximos, do_veiculo = [], None
+    for vid, tr in trilhas.items():
+        u = tr[-1]
+        recente = (ult - u["minuto"]).total_seconds() <= 180 and u["estado"] != "sem_sinal"
+        a = por_shape.get(u["shape_id"]) if recente and u["estado"] == "em_viagem" and u["pct"] is not None else None
+        item = None
+        if a:
+            falta = (a["pct"] - u["pct"]) * a["comprimento_m"]
+            # mesmos minutos no mesmo traçado: quem anda para trás no traçado está no sentido contrário (não vem para o ponto)
+            antes = [x for x in tr[-5:-1] if x["shape_id"] == u["shape_id"] and x["pct"] is not None]
+            recuando = bool(antes) and (u["pct"] - antes[0]["pct"]) * a["comprimento_m"] < -60
+            if falta > 40 and not recuando:
+                item = {"id_veiculo": vid, "dist_m": round(falta), "destino": a["destino"], "sentido": a["sentido"],
+                        "eta_min": max(0, round(falta / (vel * 1000 / 60) - idade_min))}
+                proximos.append(item)
+        if veiculo and vid == veiculo:
+            if item:
+                do_veiculo = {"id_veiculo": vid, "estado": "a_caminho", "dist_m": item["dist_m"], "eta_min": item["eta_min"]}
+                continue
+            # passou = cruzou o ponto para a frente em algum traçado que atende o ponto (antes abaixo, depois acima)
+            cruzou = False
+            for sh, al in por_shape.items():
+                xs = [x for x in tr if x["shape_id"] == sh and x["estado"] == "em_viagem" and x["pct"] is not None]
+                abaixo = [x["minuto"] for x in xs if (al["pct"] - x["pct"]) * al["comprimento_m"] > 40]
+                acima = [x["minuto"] for x in xs if (al["pct"] - x["pct"]) * al["comprimento_m"] <= 40]
+                cruzou = cruzou or bool(abaixo and acima and min(abaixo) < max(acima))
+            do_veiculo = {"id_veiculo": vid, "estado": "passou" if cruzou else ("sem_sinal" if not recente else "saiu")}
     if veiculo and not do_veiculo:
         do_veiculo = {"id_veiculo": veiculo, "estado": "sem_sinal"}
     proximos.sort(key=lambda x: x["dist_m"])
