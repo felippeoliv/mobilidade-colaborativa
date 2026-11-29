@@ -1,0 +1,380 @@
+{
+  "sorteado_em": "2026-11-28T19:44:21.695Z",
+  "stop": {
+    "id": "3054O00012C0",
+    "name": "Adhemar Bebiano",
+    "lat": -22.872111,
+    "lng": -43.268383,
+    "lines": [
+      "629"
+    ]
+  },
+  "lines": {
+    "629": {
+      "id": "629",
+      "desc": "Irajá ↔ Saens Peña"
+    }
+  },
+  "places": [
+    {
+      "keys": [
+        "Ana Neri"
+      ],
+      "address": "Ana Neri",
+      "short": "Ana Neri",
+      "lines": [
+        "629"
+      ]
+    },
+    {
+      "keys": [
+        "Professor Manoel de Abreu"
+      ],
+      "address": "Professor Manoel de Abreu",
+      "short": "Professor Manoel de Abreu",
+      "lines": [
+        "629"
+      ]
+    },
+    {
+      "keys": [
+        "Felipe Camarão"
+      ],
+      "address": "Felipe Camarão",
+      "short": "Felipe Camarão",
+      "lines": [
+        "629"
+      ]
+    },
+    {
+      "keys": [
+        "Luiz de Matos"
+      ],
+      "address": "Luiz de Matos",
+      "short": "Luiz de Matos",
+      "lines": [
+        "629"
+      ]
+    },
+    {
+      "keys": [
+        "Santa Luíza"
+      ],
+      "address": "Santa Luíza",
+      "short": "Santa Luíza",
+      "lines": [
+        "629"
+      ]
+    },
+    {
+      "keys": [
+        "Barão de Mesquita"
+      ],
+      "address": "Barão de Mesquita",
+      "short": "Barão de Mesquita",
+      "lines": [
+        "629"
+      ]
+    },
+    {
+      "keys": [
+        "Benevenuto Berna"
+      ],
+      "address": "Benevenuto Berna",
+      "short": "Benevenuto Berna",
+      "lines": [
+        "629"
+      ]
+    },
+    {
+      "keys": [
+        "Bandeira de Gouveia"
+      ],
+      "address": "Bandeira de Gouveia",
+      "short": "Bandeira de Gouveia",
+      "lines": [
+        "629"
+      ]
+    },
+    {
+      "keys": [
+        "Bispo Lacerda"
+      ],
+      "address": "Bispo Lacerda",
+      "short": "Bispo Lacerda",
+      "lines": [
+        "629"
+      ]
+    },
+    {
+      "keys": [
+        "Canindé"
+      ],
+      "address": "Canindé",
+      "short": "Canindé",
+      "lines": [
+        "629"
+      ]
+    },
+    {
+      "keys": [
+        "Cáceres"
+      ],
+      "address": "Cáceres",
+      "short": "Cáceres",
+      "lines": [
+        "629"
+      ]
+    },
+    {
+      "keys": [
+        "Darke de Mattos"
+      ],
+      "address": "Darke de Mattos",
+      "short": "Darke de Mattos",
+      "lines": [
+        "629"
+      ]
+    },
+    {
+      "keys": [
+        "Domingos de Barros"
+      ],
+      "address": "Domingos de Barros",
+      "short": "Domingos de Barros",
+      "lines": [
+        "629"
+      ]
+    },
+    {
+      "keys": [
+        "Francisco Medeiros"
+      ],
+      "address": "Francisco Medeiros",
+      "short": "Francisco Medeiros",
+      "lines": [
+        "629"
+      ]
+    },
+    {
+      "keys": [
+        "Félix Ferreira"
+      ],
+      "address": "Félix Ferreira",
+      "short": "Félix Ferreira",
+      "lines": [
+        "629"
+      ]
+    },
+    {
+      "keys": [
+        "GRES Unidos do Jacarezinho"
+      ],
+      "address": "GRES Unidos do Jacarezinho",
+      "short": "GRES Unidos do Jacarezinho",
+      "lines": [
+        "629"
+      ]
+    },
+    {
+      "keys": [
+        "Inabu"
+      ],
+      "address": "Inabu",
+      "short": "Inabu",
+      "lines": [
+        "629"
+      ]
+    },
+    {
+      "keys": [
+        "Itapoã"
+      ],
+      "address": "Itapoã",
+      "short": "Itapoã",
+      "lines": [
+        "629"
+      ]
+    },
+    {
+      "keys": [
+        "Joana Alves"
+      ],
+      "address": "Joana Alves",
+      "short": "Joana Alves",
+      "lines": [
+        "629"
+      ]
+    },
+    {
+      "keys": [
+        "Jose Maria Belo"
+      ],
+      "address": "Jose Maria Belo",
+      "short": "Jose Maria Belo",
+      "lines": [
+        "629"
+      ]
+    },
+    {
+      "keys": [
+        "Licínio Cardoso"
+      ],
+      "address": "Licínio Cardoso",
+      "short": "Licínio Cardoso",
+      "lines": [
+        "629"
+      ]
+    },
+    {
+      "keys": [
+        "Major Ávila"
+      ],
+      "address": "Major Ávila",
+      "short": "Major Ávila",
+      "lines": [
+        "629"
+      ]
+    },
+    {
+      "keys": [
+        "Malafaia"
+      ],
+      "address": "Malafaia",
+      "short": "Malafaia",
+      "lines": [
+        "629"
+      ]
+    },
+    {
+      "keys": [
+        "Museu do Samba"
+      ],
+      "address": "Museu do Samba",
+      "short": "Museu do Samba",
+      "lines": [
+        "629"
+      ]
+    },
+    {
+      "keys": [
+        "Pareto"
+      ],
+      "address": "Pareto",
+      "short": "Pareto",
+      "lines": [
+        "629"
+      ]
+    },
+    {
+      "keys": [
+        "Ponto Final: Saens Peña"
+      ],
+      "address": "Ponto Final: Saens Peña",
+      "short": "Ponto Final: Saens Peña",
+      "lines": [
+        "629"
+      ]
+    },
+    {
+      "keys": [
+        "Rocha"
+      ],
+      "address": "Rocha",
+      "short": "Rocha",
+      "lines": [
+        "629"
+      ]
+    },
+    {
+      "keys": [
+        "Santo Antônio"
+      ],
+      "address": "Santo Antônio",
+      "short": "Santo Antônio",
+      "lines": [
+        "629"
+      ]
+    },
+    {
+      "keys": [
+        "Silva Rosa"
+      ],
+      "address": "Silva Rosa",
+      "short": "Silva Rosa",
+      "lines": [
+        "629"
+      ]
+    },
+    {
+      "keys": [
+        "Supermercados Guanabara - Tijuca"
+      ],
+      "address": "Supermercados Guanabara - Tijuca",
+      "short": "Supermercados Guanabara - Tijuca",
+      "lines": [
+        "629"
+      ]
+    },
+    {
+      "keys": [
+        "São Francisco Xavier"
+      ],
+      "address": "São Francisco Xavier",
+      "short": "São Francisco Xavier",
+      "lines": [
+        "629"
+      ]
+    },
+    {
+      "keys": [
+        "Tavares Ferreira"
+      ],
+      "address": "Tavares Ferreira",
+      "short": "Tavares Ferreira",
+      "lines": [
+        "629"
+      ]
+    },
+    {
+      "keys": [
+        "Turiuva"
+      ],
+      "address": "Turiuva",
+      "short": "Turiuva",
+      "lines": [
+        "629"
+      ]
+    },
+    {
+      "keys": [
+        "Vizeu"
+      ],
+      "address": "Vizeu",
+      "short": "Vizeu",
+      "lines": [
+        "629"
+      ]
+    },
+    {
+      "keys": [
+        "Irajá"
+      ],
+      "address": "Irajá",
+      "short": "Irajá",
+      "lines": [
+        "629"
+      ]
+    },
+    {
+      "keys": [
+        "Saens Peña"
+      ],
+      "address": "Saens Peña",
+      "short": "Saens Peña",
+      "lines": [
+        "629"
+      ]
+    }
+  ]
+}

@@ -27,6 +27,9 @@
 
   .qrcard { background: var(--papel); padding: 16px; border-radius: 6px; }
   #qr { width: 46cqi; aspect-ratio: 1; } #qr img, #qr canvas { width: 100% !important; height: 100% !important; }
+  .stopid { text-align: center; line-height: 1.25; }
+  .stopid b { display: block; font-size: 5.2cqi; }
+  .stopid span { display: block; font-size: 3.6cqi; opacity: .75; margin-top: .6cqi; }
   @media print { body { background: none; padding: 0; } .poster { box-shadow: none; width: 100%; } }
 </style>
 </head>
@@ -38,12 +41,17 @@
       <span class="line l2">e ganhe pontos</span>
     </div>
     <div class="qrcard"><div id="qr" role="img" aria-label="QR code do ponto"></div></div>
+    <div class="stopid"><b id="stop-name">…</b><span id="stop-lines"></span></div>
   </article></div>
 <script>
 (async () => {
-  const stop = new URLSearchParams(location.search).get('stop') || '04213';
+  const pedido = new URLSearchParams(location.search).get('stop') || '04213';
   const cfg = await (await fetch('/api/config')).json();
-  const url = `https://${cfg.linkHost}/p/${stop}`;
+  const ponto = await (await fetch('/api/stop/' + encodeURIComponent(pedido))).json();
+  const url = `https://${cfg.linkHost}/p/${ponto.id}`;
+  document.getElementById('stop-name').textContent = 'Ponto ' + ponto.name;
+  document.getElementById('stop-lines').textContent = (ponto.lines || []).map((l) => `${l.id} · ${l.desc}`).join('  |  ') + '  ·  ' + ponto.id;
+  document.title = 'Valeu · cartaz · ' + ponto.name;
   new QRCode(document.getElementById('qr'), { text: url, width: 400, height: 400, colorDark: '#1B1511', colorLight: '#F5ECDA', correctLevel: QRCode.CorrectLevel.M });
 })();
 </script>

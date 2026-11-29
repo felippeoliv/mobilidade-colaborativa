@@ -38,6 +38,8 @@ const sendFile = (res, file) => fs.readFile(path.join(PUBLIC, file), (err, data)
 
 // Quem chega pelo túnel (celular do usuário) só vê as páginas públicas.
 // Painel, simulador, webhook e /sim ficam só no localhost (e pra WAHA, no Docker).
+const ADMIN_TOKEN = process.env.ADMIN_TOKEN || '';
+const isAdmin = (req) => !!ADMIN_TOKEN && (req.headers.cookie || '').split(/;\s*/).includes(`valeu_admin=${ADMIN_TOKEN}`);
 const viaTunnel = (req) => !!(req.headers['x-forwarded-for'] || req.headers['cf-connecting-ip']);
 const PUBLIC_ROUTES = [/^\/p\/[\w-]+$/, /^\/c\/[A-Z0-9]{5}$/i, /^\/api\/stop\/[\w-]+$/, /^\/api\/config$/, /^\/site\/session$/, /^\/confirm-location$/, /^\/favicon\.ico$/, /^\/(img|brand)\/[\w.-]+$/];
 
@@ -45,7 +47,16 @@ http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
   const p = url.pathname;
   try {
-    if (viaTunnel(req) && !PUBLIC_ROUTES.some((re) => re.test(p))) return json(res, 404, { error: 'not found' });
+    // Operador: abre https://…/?k=ADMIN_TOKEN uma vez; vira cookie e libera painel, simulação e pareamento.
+    if (ADMIN_TOKEN && url.searchParams.get('k') === ADMIN_TOKEN) {
+      url.searchParams.delete('k');
+      res.writeHead(302, {
+        'Set-Cookie': `valeu_admin=${ADMIN_TOKEN}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=604800`,
+        Location: url.pathname + (url.search || ''),
+      });
+      return res.end();
+    }
+    if (viaTunnel(req) && !isAdmin(req) && !PUBLIC_ROUTES.some((re) => re.test(p))) return json(res, 404, { error: 'not found' });
 
     if (req.method === 'GET' && p === '/events') {
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
@@ -57,7 +68,7 @@ http.createServer(async (req, res) => {
     // páginas reais do QR code (abertas no celular)
     if (req.method === 'GET' && /^\/p\/[\w-]+$/.test(p)) return sendFile(res, 'site.html');
     if (req.method === 'GET' && /^\/c\/[A-Z0-9]{5}$/i.test(p)) return sendFile(res, 'confirm.html');
-    if (req.method === 'GET' && p === '/api/config') return json(res, 200, { waNumber: WA_NUMBER, live: bot.LIVE, linkHost: bot.linkHost });
+    if (req.method === 'GET' && p === '/api/config') return json(res, 200, { waNumber: WA_NUMBER, live: bot.LIVE, linkHost: bot.linkHost, waConnected: transport ? transport.status().connected : null });
 
     if (req.method === 'GET' && p.startsWith('/api/stop/')) {
       const stop = STOPS[p.split('/').pop()];

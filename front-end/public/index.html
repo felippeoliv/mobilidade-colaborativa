@@ -222,7 +222,7 @@
 <script>
 const CHAT_ID = '5521987654321@c.us'; // "celular" do cidadão
 const BOT_ID  = '5521900000000@c.us'; // número do Valeu
-const STOP_ID = '2024O00015S0';
+let STOP_ID = '04213'; // apelido que sempre aponta pro ponto atual (ponto-atual.json)
 const $ = (s) => document.querySelector(s);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const rid = () => Math.random().toString(16).slice(2, 14).toUpperCase();
@@ -238,7 +238,9 @@ function show(view) { for (const v of ['poster', 'site', 'chat']) $('#v-' + v).h
 
 async function loadStop() {
   stop = await (await fetch('/api/stop/' + STOP_ID)).json();
+  STOP_ID = stop.id;
   document.querySelectorAll('.stop-name').forEach((e) => (e.textContent = stop.name));
+  document.querySelectorAll('.stop-id').forEach((e) => (e.textContent = stop.id));
 }
 
 $('#scan').onclick = () => { show('site'); $('#dialog').hidden = true; $('#opening').hidden = true; $('#allow').hidden = false; };

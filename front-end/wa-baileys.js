@@ -5,7 +5,8 @@ const fs = require('fs');
 const path = require('path');
 
 const AUTH_DIR = process.env.WA_AUTH_DIR || path.join(__dirname, '.wa-auth');
-const PAIR_NUMBER = (process.env.WA_PAIR_NUMBER || '').replace(/\D/g, '');
+// código de pareamento (8 letras) pro número do bot; o QR continua disponível também
+const PAIR_NUMBER = (process.env.WA_PAIR_NUMBER || process.env.WA_NUMBER || '').replace(/\D/g, '');
 const sentPolls = new Map(); // id da enquete → WAMessage (precisa do messageSecret pra decifrar votos)
 const MAX_POLLS = 2000;
 
