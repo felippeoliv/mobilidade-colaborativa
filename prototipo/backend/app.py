@@ -435,11 +435,14 @@ def bot_previsao(ponto: str, linha: str, veiculo: str = ""):
 
 @app.get("/api/bot/avisos")
 def bot_avisos(desde: int = 0):
-    """Avisos ao público publicados pelo operador desde `desde` (epoch), com quem relatou: o bot entrega no WhatsApp."""
+    """Avisos ao público publicados pelo operador desde `desde` (epoch), com quem relatou e os pontos do sentido
+    afetado (vazio = linha inteira): o bot entrega no WhatsApp a quem relatou e a quem espera num desses pontos."""
     return q("""SELECT d.id_evento, e.linha, e.tipo, e.sentido, e.destino, e.stop_id, p.nome AS ponto, d.texto_final AS texto,
                        extract(epoch FROM d.gravado_em)::bigint AS publicado_em,
                        COALESCE((SELECT array_agg(DISTINCT r.contato) FROM relatos r
-                                 WHERE r.id_evento = e.id_evento AND r.contato <> ''), '{}') AS contatos
+                                 WHERE r.id_evento = e.id_evento AND r.contato <> ''), '{}') AS contatos,
+                       COALESCE((SELECT array_agg(DISTINCT lp.stop_id) FROM linha_pontos lp JOIN tracados t USING (shape_id)
+                                 WHERE lp.linha = e.linha AND t.sentido = e.sentido), '{}') AS pontos
                 FROM decisoes d JOIN eventos e USING (id_evento) LEFT JOIN pontos p ON p.stop_id = e.stop_id
                 WHERE d.texto_final IS NOT NULL AND d.decisao_humana IN ('aceitou', 'ajustou')
                   AND d.gravado_em > to_timestamp(%s) AND d.gravado_em > now() - interval '30 min'

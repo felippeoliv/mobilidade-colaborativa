@@ -564,7 +564,9 @@ async function deliverNotices() {
     let n = 0;
     for (const c of chats.values()) {
       const relatou = a.contatos.includes(contatoDe(c.chatId));
-      const esperando = c.line && c.line.id === a.linha && ['MONITORING', 'LATE_ASK'].includes(c.state);
+      // quem espera a linha num ponto do sentido afetado (aviso sem sentido vale pra linha inteira)
+      const esperando = c.line && c.line.id === a.linha && ['MONITORING', 'LATE_ASK'].includes(c.state) &&
+        (!(a.pontos || []).length || a.pontos.includes(c.stop.id));
       if (!relatou && !esperando) continue;
       sendText(c.chatId, `📢 *Aviso da SMTR · linha ${a.linha}*\n\n${a.texto}` +
         (relatou ? '\n\nSeu relato ajudou a operação a agir. Valeu! 💙' : ''));
