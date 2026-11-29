@@ -190,6 +190,13 @@ def desvio(ctx):
                     any(p["em_garagem"] == "1" for p in antes[-15:]):
                 continue
             cand.append((v, run))
+    # recolhimento: o trecho fora do traçado que termina na garagem (até 30 min depois) não é desvio, e as células dele
+    # viram "caminho de garagem": outro veículo no mesmo caminho é descartado antes mesmo de chegar lá
+    def recolheu(v, run):
+        return any(p["em_garagem"] == "1" and 0 <= p["minuto"] - run[0]["minuto"] <= 30 * 60 + 60 * len(run) for p in ctx["por_veiculo"][v])
+    caminho = {_cel(p) for v, run in cand if recolheu(v, run) for p in run}
+    cand = [(v, run) for v, run in cand if not recolheu(v, run)
+            and sum(_cel(p) in caminho for p in run) < len(run) / 2]
     out = []
     for v, run in cand:
         gat, pior = run[DESVIO_MIN - 1], max(run, key=lambda p: _fora(ctx, p))
