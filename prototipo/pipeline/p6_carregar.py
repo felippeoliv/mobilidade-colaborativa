@@ -12,6 +12,8 @@ Variáveis (o coletor ao vivo, pipeline/ao_vivo.py, usa todas; sem elas é a car
   MC_JANELA        "ini,fim" em epoch: janela fixa da tela; sem ela, do primeiro ao último minuto com posição
   MC_FONTE_TEXTO   descrição da fonte gravada em replay.fonte
   MC_SEM_ESQUEMA   1 = não reaplica o esquema nem o catálogo (o coletor aplica uma vez ao subir)
+  MC_HISTORICO     0 = não consolida o histórico (padrão: consolida quando o destino é o schema vivo)
+  MC_HIST_MATURACAO_MIN  minutos que uma posição espera na janela antes de ir para o histórico (10)
 """
 import json, os, re, sys
 from collections import defaultdict
@@ -19,11 +21,18 @@ from catalogo_alertas import CATALOGO, RESPONSAVEIS
 from comum import BRUTO, OURO, PRATA, RAIZ, Tracado, gtfs_linhas, le_csv, le_json
 
 sys.path.insert(0, RAIZ)
-from backend.fontes import aplicar_esquema, search_path  # noqa: E402
+from backend.fontes import HISTORICO as H, aplicar_esquema, search_path  # noqa: E402
 
 SCHEMA = os.environ.get("MC_SCHEMA", "public")
 JANELA = os.environ.get("MC_JANELA", "")
 FONTE_TEXTO = os.environ.get("MC_FONTE_TEXTO", "GPS real da SMTR, replay de sábado 21/11/2026 das 10h às 11h30 (hora do Rio)")
+
+CONSOLIDA = SCHEMA == "vivo" and bool(JANELA) and os.environ.get("MC_HISTORICO", "1") != "0"
+MATURACAO_S = int(os.environ.get("MC_HIST_MATURACAO_MIN", "10")) * 60
+# Viagem e alerta só entram no histórico quando começam longe da borda antiga da janela: o que encosta nela está cortado
+# (a viagem já vinha de antes, o alerta foi contado a partir do corte) e mudaria de identidade a cada minuto.
+BORDA_VIAGEM_S = 10 * 60          # o mesmo GAP_MAX da etapa 3: além disso é viagem nova de qualquer jeito
+BORDA_EVENTO_S = 30 * 60
 
 # uma cor por linha na tela; a do GTFS é do consórcio e se repete (629 e 483 têm a mesma)
 # ordem fixa da paleta categórica validada (skill dataviz); a linha sempre aparece com o número ao lado da cor
@@ -60,6 +69,59 @@ def garantir_esquema(con):
                     (tipo, c["nome"], c["categoria"], c["prioridade"], c["sla_min"], c["horizonte"], c["aviso_publico"],
                      bool(c.get("dado_sensivel")), c.get("nota"), json.dumps([{"id": a, "rotulo": r} for a, r in c["acoes"]],
                      ensure_ascii=False), list(c["responsaveis"])))
+
+
+def consolidar(cur, linha, ini, fim):
+    """Leva para o schema historico o que acabou de ser carregado no vivo, na mesma transação. ini e fim: primeiro e
+    último minuto da janela (epoch). Idempotente: posição entra uma vez (cursor por linha), o resto é upsert."""
+    cur.execute(f"SELECT extract(epoch FROM ate)::bigint FROM {H}.consolidado WHERE linha = %s", (linha,))
+    r = cur.fetchone()
+    de, ate = (r[0] if r else ini - 60), fim - MATURACAO_S
+    lacuna = max(0, (ini - 60 - de) // 60) if r else 0          # coletor parado mais tempo que a janela
+    n_pos = 0
+    if ate > de:
+        cur.execute(f"""INSERT INTO {H}.posicoes (linha, id_veiculo, minuto, estado, shape_id, sentido, pct, lat, lon, velocidade, dist_m)
+            SELECT linha, id_veiculo, minuto, estado, shape_id, sentido, pct, lat, lon, velocidade, dist_m FROM estado_minuto
+            WHERE linha = %s AND estado IN ('em_viagem','sem_tracado','garagem')
+              AND minuto > to_timestamp(%s) AND minuto <= to_timestamp(%s)
+            ON CONFLICT DO NOTHING""", (linha, de, ate))
+        n_pos = cur.rowcount
+        cur.execute(f"""INSERT INTO {H}.consolidado (linha, ate) VALUES (%s, to_timestamp(%s))
+            ON CONFLICT (linha) DO UPDATE SET ate = EXCLUDED.ate, atualizado_em = now()""", (linha, ate))
+    cur.execute(f"""INSERT INTO {H}.viagens (linha, id_veiculo, inicio, fim, shape_id, sentido, destino, minutos, inicio_pct, fim_pct,
+                                             situacao, pontos_atendidos, km, velocidade_kmh, embarques)
+        SELECT linha, id_veiculo, inicio, fim, shape_id, sentido, destino, minutos, inicio_pct, fim_pct, situacao,
+               pontos_atendidos, km, velocidade_kmh, embarques
+        FROM viagens WHERE linha = %s AND inicio > to_timestamp(%s)
+        ON CONFLICT (linha, id_veiculo, inicio) DO UPDATE SET fim = EXCLUDED.fim, shape_id = EXCLUDED.shape_id,
+          sentido = EXCLUDED.sentido, destino = EXCLUDED.destino, minutos = EXCLUDED.minutos, inicio_pct = EXCLUDED.inicio_pct,
+          fim_pct = EXCLUDED.fim_pct, situacao = EXCLUDED.situacao, pontos_atendidos = EXCLUDED.pontos_atendidos, km = EXCLUDED.km,
+          velocidade_kmh = EXCLUDED.velocidade_kmh, embarques = EXCLUDED.embarques, atualizado_em = now()
+        WHERE {H}.viagens.fim IS DISTINCT FROM EXCLUDED.fim OR {H}.viagens.situacao IS DISTINCT FROM EXCLUDED.situacao
+           OR {H}.viagens.embarques IS DISTINCT FROM EXCLUDED.embarques""", (linha, ini + BORDA_VIAGEM_S))
+    cur.execute(f"""INSERT INTO {H}.eventos (id_evento, linha, tipo, detectado_em, id_veiculo, stop_id, descricao, evidencia, confianca,
+                                             modelo_detector, destino, sentido, geom, veiculos, metricas, dado_sensivel,
+                                             prioridade, categoria, recomendacao, modelo_triagem)
+        SELECT e.id_evento, e.linha, e.tipo, e.detectado_em, e.id_veiculo, e.stop_id, e.descricao, e.evidencia, e.confianca,
+               e.modelo_detector, e.destino, e.sentido, e.geom, e.veiculos, e.metricas, e.dado_sensivel,
+               t.prioridade, t.categoria, t.recomendacao, t.modelo_triagem
+        FROM eventos e LEFT JOIN triagem t USING (id_evento)
+        WHERE e.linha = %s AND (e.detectado_em >= to_timestamp(%s) OR EXISTS (SELECT 1 FROM {H}.eventos h WHERE h.id_evento = e.id_evento))
+        ON CONFLICT (id_evento) DO UPDATE SET descricao = EXCLUDED.descricao, evidencia = EXCLUDED.evidencia,
+          confianca = EXCLUDED.confianca, geom = EXCLUDED.geom, veiculos = EXCLUDED.veiculos, metricas = EXCLUDED.metricas,
+          prioridade = EXCLUDED.prioridade, categoria = EXCLUDED.categoria, recomendacao = EXCLUDED.recomendacao,
+          modelo_triagem = EXCLUDED.modelo_triagem, ultima_volta = now(), voltas = {H}.eventos.voltas + 1""",
+                (linha, ini + BORDA_EVENTO_S))
+    n_ev = cur.rowcount
+    cur.execute(f"""INSERT INTO {H}.relatos (id_relato, linha, recebido_em, canal, texto, extraido, conferencia, nota, id_evento, dado_sensivel)
+        SELECT id_relato, linha, recebido_em, canal, CASE WHEN dado_sensivel THEN NULL ELSE texto END, extraido, conferencia, nota,
+               id_evento, dado_sensivel
+        FROM relatos WHERE linha = %s
+        ON CONFLICT (id_relato) DO UPDATE SET conferencia = EXCLUDED.conferencia, nota = EXCLUDED.nota, id_evento = EXCLUDED.id_evento,
+          extraido = EXCLUDED.extraido, atualizado_em = now()
+        WHERE {H}.relatos.conferencia IS DISTINCT FROM EXCLUDED.conferencia OR {H}.relatos.id_evento IS DISTINCT FROM EXCLUDED.id_evento""",
+                (linha,))
+    return n_pos, n_ev, lacuna
 
 
 def _pt(lat, lon):
@@ -232,6 +294,14 @@ def rodar(linha):
              json.dumps(r["extraido"], ensure_ascii=False), _pt(r.get("lat"), r.get("lon")), r["conferencia"],
              r["nota"], P(r["id_evento"]), r["resposta"], bool(r.get("dado_sensivel")))
             for r in relatos])
+        hist, erro_hist = None, ""
+        if CONSOLIDA:
+            try:
+                with con.transaction():                     # savepoint: falha no histórico não derruba a carga do ao vivo
+                    hist = consolidar(cur, linha, ini, fim)
+            except Exception as e:
+                erro_hist = f"; HISTÓRICO FALHOU: {str(e)[:160]}"
     con.close()
     print(f"  banco: linha {linha} ({nome}) com {len(tracados)} traçados, {len(vs)} veículos, {len(estados)} estados por minuto, "
-          f"{len(viagens)} viagens, {len(embarques)} embarques, {len(eventos)} alertas e {len(relatos)} relatos")
+          f"{len(viagens)} viagens, {len(embarques)} embarques, {len(eventos)} alertas e {len(relatos)} relatos"
+          + (f"; histórico +{hist[0]} posições, {hist[1]} alertas" + (f", LACUNA de {hist[2]} min" if hist[2] else "") if hist else erro_hist))

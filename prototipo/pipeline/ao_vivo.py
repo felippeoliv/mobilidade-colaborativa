@@ -9,6 +9,9 @@ A cada minuto, depois que o minuto fecha:
      gabarito da organização, scripts/chegadas_observadas.py), gtfs.json, jae.csv (da carga do Jaé) e relatos.csv
      (feedbacks do bot de WhatsApp da janela, já estruturados)
   3. roda as etapas 2 a 7 do pipeline (rodar.py --de 2) e troca a linha no schema vivo
+  4. histórico (schema historico): a carga consolida na mesma transação as posições que amadureceram, as viagens, os
+     alertas e os relatos (p6_carregar.consolidar); o coletor registra a cobertura da coleta (o que a API devolveu em
+     cada minuto) e a volta (duração, linhas com falha). O vivo é trocado a cada minuto; o historico só cresce.
 
 Na primeira volta, completa a janela com o histórico da API (ela guarda dias). Minuto que falha é tentado de novo
 na volta seguinte. O GTFS é recortado uma vez para as linhas (lake/vivo/gtfs/gtfs.zip).
@@ -21,7 +24,8 @@ feedbacks do bot de WhatsApp (public.feedbacks), que a etapa 4 confere no GPS e 
   python pipeline/ao_vivo.py --uma-volta     # uma volta e sai
 
 Variáveis: MC_LINHAS (483,557,629,863,867), MC_JANELA_MIN (180), MC_LAKE_VIVO (prototipo/lake/vivo),
-MC_DADOS_ORG (GTFS completo e scripts da organização), DATABASE_URL.
+MC_DADOS_ORG (GTFS completo e scripts da organização), DATABASE_URL, MC_HISTORICO (0 desliga o histórico),
+MC_HIST_MATURACAO_MIN (10).
 """
 import argparse, csv, gzip, importlib.util, io, json, os, subprocess, sys, time, urllib.parse, urllib.request, zipfile
 from collections import defaultdict
@@ -94,6 +98,7 @@ class Lake:
         self.dir = os.path.join(VIVO, linha)
         self.dir_gps = pasta(self.dir, "bruto", "gps")
         self.minutos = {}                                # epoch do minuto -> registros
+        self.registrados = set()                         # minutos já gravados em historico.coleta
 
     def arquivo(self, minuto):
         return os.path.join(self.dir_gps, datetime.fromtimestamp(minuto, timezone.utc).strftime("%Y-%m-%d") + ".jsonl")
@@ -120,6 +125,7 @@ class Lake:
     def podar(self, ini):
         for m in [m for m in self.minutos if m < ini]:
             del self.minutos[m]
+        self.registrados = {m for m in self.registrados if m >= ini}
         dia_ini = datetime.fromtimestamp(ini, timezone.utc).strftime("%Y-%m-%d")
         for nome in os.listdir(self.dir_gps):           # dia fora da janela: comprime e fica no lake
             if nome.endswith(".jsonl") and nome[:10] < dia_ini:
@@ -353,6 +359,33 @@ def baixar(lakes, ini, fim, simultaneas=4):
         log("  baixados: " + ", ".join(f"{l} {ok[l]}" + (f" ({falhas[l]} falhas)" if falhas[l] else "") for l in lakes))
 
 
+HISTORICO = os.environ.get("MC_HISTORICO", "1") != "0"
+
+
+def registrar_volta(lakes, fim, duracao, ok, falha):
+    """Cobertura da coleta (um registro por linha e minuto baixado) e a volta, no schema historico.
+    Banco fora do ar: fica para a próxima volta (os minutos continuam marcados como não registrados)."""
+    if not HISTORICO:
+        return
+    import psycopg
+    import p6_carregar
+    from backend.fontes import HISTORICO as H
+    novos = [(l, m, len(lk.minutos[m]), len({r.get("id_veiculo") for r in lk.minutos[m]}))
+             for l, lk in lakes.items() for m in lk.minutos if m not in lk.registrados]
+    try:
+        with psycopg.connect(p6_carregar._env(), connect_timeout=8) as con, con.cursor() as cur:
+            cur.executemany(f"""INSERT INTO {H}.coleta (linha, minuto, registros, veiculos) VALUES (%s, to_timestamp(%s), %s, %s)
+                                ON CONFLICT (linha, minuto) DO NOTHING""", novos)
+            cur.execute(f"""INSERT INTO {H}.voltas (minuto, duracao_s, linhas_ok, linhas_falha) VALUES (to_timestamp(%s), %s, %s, %s)
+                            ON CONFLICT (minuto) DO UPDATE SET duracao_s = EXCLUDED.duracao_s, linhas_ok = EXCLUDED.linhas_ok,
+                              linhas_falha = EXCLUDED.linhas_falha, gravado_em = now()""", (fim - 60, round(duracao, 1), ok, falha))
+    except Exception as e:
+        log(f"  histórico: volta não registrada ({str(e)[:80]})")
+        return
+    for l, m, _, _ in novos:
+        lakes[l].registrados.add(m)
+
+
 def preparar_banco():
     """Esquema dos dois schemas e catálogo de alertas, uma vez ao subir (as cargas de cada minuto pulam essa parte)."""
     import psycopg
@@ -384,13 +417,15 @@ def main():
         t0 = time.time()
         baixar(lakes, ini, fim)
         fbs = feedbacks_janela(ini, fim)
+        ok, falha = [], []
         for l, lk in lakes.items():
             lk.podar(ini)
             n_gps, n_ch, n_jae = montar_bruto(lk, gtfs_json[l], ch, g, ini, fim, fbs.get(l, ()))
             if n_gps:
-                processar(l, ini, fim)
+                (ok if processar(l, ini, fim) else falha).append(l)
             else:
                 log(f"  {l}: nenhum registro de GPS na janela")
+        registrar_volta(lakes, fim, time.time() - t0, ok, falha)
         log(f"volta {datetime.fromtimestamp(fim - 60, RIO):%H:%M} em {time.time() - t0:.0f} s")
         if a.uma_volta:
             return

@@ -3,6 +3,8 @@ o comum (catálogo, acesso, feedbacks) fica no public. Sem dependências: o pipe
 
   replay  schema public   GPS real da SMTR de sábado 21/11/2026, relatos simulados (a demo da trilha)
   vivo    schema vivo     GPS ao vivo da SMTR, janela móvel recalculada a cada minuto (pipeline/ao_vivo.py)
+
+O schema historico (esquema_historico.sql) não é fonte da tela: acumula o que passou pela janela do ao vivo.
 """
 import os
 
@@ -11,6 +13,7 @@ FONTES = {
     "vivo": {"schema": "vivo", "rotulo": "Ao vivo"},
     "replay": {"schema": "public", "rotulo": "Replay 21/11"},
 }
+HISTORICO = "historico"   # acumulado do ao vivo (posições, viagens, alertas, relatos, cobertura da coleta)
 PADRAO = "replay"          # quem não diz a fonte (bot, links antigos) continua no replay
 
 
@@ -36,4 +39,9 @@ def aplicar_esquema(con):
             con.execute(f"CREATE SCHEMA IF NOT EXISTS {x['schema']}")
         con.execute(f"SET search_path TO {search_path(x['schema'])}")
         con.execute(dados)
+    with open(os.path.join(AQUI, "esquema_historico.sql"), encoding="utf-8") as f:
+        historico = f.read()
+    con.execute(f"CREATE SCHEMA IF NOT EXISTS {HISTORICO}")
+    con.execute(f"SET search_path TO {HISTORICO}, public")
+    con.execute(historico)
     con.execute("SET search_path TO public")
