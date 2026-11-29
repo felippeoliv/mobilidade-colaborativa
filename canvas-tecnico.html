@@ -60,14 +60,17 @@ html.light #brand img{filter:invert(1) hue-rotate(180deg);opacity:.85}
    da pílula só quando aquele grupo está ativo. Grupo "solo" (um diagrama só, sem switch): o próprio
    teambtn carrega data-z. Quem carrega data-z é a unidade que o resto do script conhece
    (ZONES, teclado, painel de visibilidade). */
-#nav{display:flex;gap:2px;padding:5px;pointer-events:auto;align-items:center;min-width:0}
+#nav{display:flex;gap:2px;padding:5px;pointer-events:auto;align-items:center;min-width:0;
+  overflow-x:auto;scrollbar-width:none}
+#nav::-webkit-scrollbar{display:none}
+.teamgrp{flex:none}
 .teamgrp{display:flex;align-items:center;gap:2px;border-radius:999px;
   transition:background .2s var(--ease)}
 .teamgrp.on{background:rgba(128,128,140,.13);padding-right:3px}
 .teamgrp.solo.on{background:transparent;padding-right:0}
 .teamgrp.hidden-diagram{display:none}
 #nav button{font-family:inherit;font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--chrome-muted);
-  background:transparent;border:0;border-radius:999px;padding:8px 15px;cursor:pointer;white-space:nowrap;
+  background:transparent;border:0;border-radius:999px;padding:8px 12px;cursor:pointer;white-space:nowrap;
   transition:background .2s var(--ease),color .2s var(--ease)}
 #nav button:hover{background:rgba(128,128,140,.14);color:var(--chrome-ink)}
 #nav button.on{background:var(--accent);color:var(--accent-ink)}
@@ -196,6 +199,14 @@ text.dcaption.draft{fill:var(--chrome-faint);font-weight:600;letter-spacing:.08e
         <button data-z="alertas-relatos" data-label="Alertas · Relatos">RELATOS</button>
       </span>
     </div>
+    <div class="teamgrp" data-team="pipeline">
+      <button class="teambtn">Pipeline</button>
+      <span class="stage">
+        <button data-z="pipeline-coletor" data-label="Pipeline · Coletor">COLETOR</button>
+        <button data-z="pipeline-camadas" data-label="Pipeline · Dados">DADOS</button>
+        <button data-z="pipeline-historico" data-label="Pipeline · Histórico">HISTÓRICO</button>
+      </span>
+    </div>
   </div>
   <div id="zoomui" class="glass">
     <div id="vis">
@@ -301,6 +312,20 @@ text.dcaption.draft{fill:var(--chrome-faint);font-weight:600;letter-spacing:.08e
     <text class="dtitle" x="3516" y="5820" text-anchor="middle" font-size="40"><tspan class="dteam">ALERTAS</tspan><tspan class="dstage"> · RELATOS</tspan></text>
     <image class="diagram" data-file="diagramas/tecnico/alertas-relatos.svg" x="3000" y="5892" width="1033" height="523" href="diagramas/tecnico/alertas-relatos.svg#dark"/>
   </g>
+
+  <text class="dtitle section" x="120" y="6668" font-size="56"><tspan class="dteam">8 · PIPELINE AO VIVO</tspan></text>
+  <g class="diagram-group" data-diagram="pipeline-coletor">
+    <text class="dtitle" x="960" y="6746" text-anchor="middle" font-size="40"><tspan class="dteam">PIPELINE</tspan><tspan class="dstage"> · COLETOR</tspan></text>
+    <image class="diagram" data-file="diagramas/tecnico/pipeline-coletor.svg" x="120" y="6818" width="1680" height="491" href="diagramas/tecnico/pipeline-coletor.svg#dark"/>
+  </g>
+  <g class="diagram-group" data-diagram="pipeline-camadas">
+    <text class="dtitle" x="2891" y="6746" text-anchor="middle" font-size="40"><tspan class="dteam">PIPELINE</tspan><tspan class="dstage"> · DADOS</tspan></text>
+    <image class="diagram" data-file="diagramas/tecnico/pipeline-camadas.svg" x="1920" y="6818" width="1943" height="801" href="diagramas/tecnico/pipeline-camadas.svg#dark"/>
+  </g>
+  <g class="diagram-group" data-diagram="pipeline-historico">
+    <text class="dtitle" x="4525" y="6746" text-anchor="middle" font-size="40"><tspan class="dteam">PIPELINE</tspan><tspan class="dstage"> · HISTÓRICO</tspan></text>
+    <image class="diagram" data-file="diagramas/tecnico/pipeline-historico.svg" x="3983" y="6818" width="1085" height="697" href="diagramas/tecnico/pipeline-historico.svg#dark"/>
+  </g>
 </g>
 </svg>
 
@@ -332,7 +357,10 @@ text.dcaption.draft{fill:var(--chrome-faint);font-weight:600;letter-spacing:.08e
     "alertas-fluxo": {x:80, y:5815, w:1760, h:601},
     "alertas-gps": {x:1880, y:5815, w:1040, h:656},
     "alertas-relatos": {x:2960, y:5815, w:1113, h:633},
-    all: {x:60, y:-2424, w:4100, h:8924}
+    "pipeline-coletor": {x:80, y:6741, w:1760, h:601},
+    "pipeline-camadas": {x:1880, y:6741, w:2023, h:911},
+    "pipeline-historico": {x:3943, y:6741, w:1165, h:807},
+    all: {x:60, y:-2424, w:5068, h:10110}
   };
 
   let k=1, tx=0, ty=0;
@@ -368,6 +396,8 @@ text.dcaption.draft{fill:var(--chrome-faint);font-weight:600;letter-spacing:.08e
   function activate(z){
     btns.forEach(b=>b.classList.toggle('on', b.dataset.z===z));
     groups.forEach(g=>g.classList.toggle('on', !!g.querySelector('button.on')));
+    const ativo=document.querySelector('.teamgrp.on');   // barra com muitos grupos rola até o ativo
+    if(ativo) ativo.scrollIntoView({block:'nearest',inline:'nearest'});
   }
   btns.forEach(b=>b.addEventListener('click',()=>{
     activate(b.dataset.z);

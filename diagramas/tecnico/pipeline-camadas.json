@@ -1,0 +1,113 @@
+{
+ "gramatica": "arquitetura",
+ "variante": "zonas",
+ "titulo": "Onde cada dado fica",
+ "subtitulo": "Arquivos do lake por linha e schemas do Postgres",
+ "destaque": "historico",
+ "nota": "O relato do cidadão chega pelo bot em public.feedbacks e o coletor leva para o bruto da linha.",
+ "conteudo": {
+  "zonas": [
+   {
+    "id": "lake",
+    "rotulo": "Lake (arquivos por linha)",
+    "nos": [
+     {
+      "id": "bruto",
+      "rotulo": "Bruto",
+      "detalhe": "GPS, chegadas, GTFS, Jaé, relatos",
+      "forma": "dados",
+      "enfase": true
+     },
+     {
+      "id": "prata",
+      "rotulo": "Prata",
+      "detalhe": "Posições, intervalos, viagens",
+      "forma": "dados"
+     },
+     {
+      "id": "ouro",
+      "rotulo": "Ouro",
+      "detalhe": "Alertas, relatos, triagem, frota",
+      "forma": "dados"
+     }
+    ]
+   },
+   {
+    "id": "banco",
+    "rotulo": "Postgres (banco mobilidade)",
+    "nos": [
+     {
+      "id": "public",
+      "rotulo": "Schema public",
+      "detalhe": "Replay, catálogo, feedbacks",
+      "forma": "dados"
+     },
+     {
+      "id": "historico",
+      "rotulo": "Schema historico",
+      "detalhe": "Acumulado do ao vivo",
+      "forma": "dados"
+     },
+     {
+      "id": "vivo",
+      "rotulo": "Schema vivo",
+      "detalhe": "Janela de 180 min",
+      "forma": "dados",
+      "enfase": true
+     }
+    ]
+   }
+  ],
+  "externos": [
+   {
+    "id": "smtr",
+    "rotulo": "API de GPS da SMTR",
+    "detalhe": "its.mobilidade.rio"
+   },
+   {
+    "id": "bot",
+    "rotulo": "Bot Valeu",
+    "detalhe": "WhatsApp"
+   },
+   {
+    "id": "console",
+    "rotulo": "Console do operador",
+    "detalhe": "Frota e Alertas",
+    "lado": "direita"
+   }
+  ],
+  "ligacoes": [
+   {
+    "de": "smtr",
+    "para": "bruto",
+    "rotulo": "minuto a minuto"
+   },
+   {
+    "de": "bruto",
+    "para": "prata"
+   },
+   {
+    "de": "prata",
+    "para": "ouro"
+   },
+   {
+    "de": "ouro",
+    "para": "vivo",
+    "rotulo": "carga por linha"
+   },
+   {
+    "de": "vivo",
+    "para": "historico"
+   },
+   {
+    "de": "bot",
+    "para": "public",
+    "rotulo": "feedbacks"
+   },
+   {
+    "de": "vivo",
+    "para": "console"
+   }
+  ]
+ }
+}

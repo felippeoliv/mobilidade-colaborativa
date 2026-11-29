@@ -1,0 +1,66 @@
+{
+ "gramatica": "fluxo",
+ "variante": "fases-com-detalhe",
+ "titulo": "Coletor ao vivo: uma volta por minuto",
+ "subtitulo": "Do GPS da SMTR à tela do operador e ao histórico",
+ "destaque": "consolidar",
+ "nota": "Volta medida em 10 a 12 s para as 5 linhas. O ao vivo é trocado a cada minuto; o histórico só cresce.",
+ "conteudo": {
+  "etapas": [
+   {
+    "id": "baixar",
+    "rotulo": "Baixar",
+    "bullets": [
+     "API de GPS da SMTR",
+     "Minuto fechado, por linha",
+     "Falha: nova tentativa na volta seguinte"
+    ]
+   },
+   {
+    "id": "guardar",
+    "rotulo": "Guardar bruto",
+    "bullets": [
+     "Lake: um arquivo por linha e dia",
+     "Dia fora da janela comprimido",
+     "Nunca apagado"
+    ]
+   },
+   {
+    "id": "janela",
+    "rotulo": "Montar janela",
+    "bullets": [
+     "Últimos 180 min",
+     "Chegadas por ponto",
+     "GTFS, Jaé e relatos do bot"
+    ]
+   },
+   {
+    "id": "processar",
+    "rotulo": "Processar",
+    "bullets": [
+     "Cruzar e montar a frota",
+     "Detectar e conferir relatos",
+     "Triar"
+    ]
+   },
+   {
+    "id": "trocar",
+    "rotulo": "Trocar o vivo",
+    "bullets": [
+     "Linha inteira numa transação",
+     "Decisões do operador preservadas",
+     "Tela lê daqui"
+    ]
+   },
+   {
+    "id": "consolidar",
+    "rotulo": "Consolidar histórico",
+    "bullets": [
+     "Mesma transação da troca",
+     "Reprocessar não duplica",
+     "Falha não derruba o ao vivo"
+    ]
+   }
+  ]
+ }
+}

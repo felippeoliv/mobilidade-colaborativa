@@ -55,7 +55,7 @@ Regras dos detectores e pontos de troca (detector novo, extração por LLM, tria
 
 ### Ao vivo
 
-Cada fonte é um schema do Postgres com as mesmas tabelas (`backend/esquema_dados.sql`): `public` é o replay, `vivo` é o ao vivo. Usuários, sessões, catálogo e feedbacks ficam só no `public` (`backend/esquema.sql`).
+Cada fonte é um schema do Postgres com as mesmas tabelas (`backend/esquema_dados.sql`): `public` é o replay, `vivo` é o ao vivo. O `historico` não é fonte da tela: é o acumulado do ao vivo. Usuários, sessões, catálogo e feedbacks ficam só no `public` (`backend/esquema.sql`).
 
 ```bash
 .venv/bin/python pipeline/ao_vivo.py                         # coletor contínuo (na VPS é o serviço "coletor")
@@ -64,6 +64,19 @@ Cada fonte é um schema do Postgres com as mesmas tabelas (`backend/esquema_dado
 ```
 
 O coletor grava o GPS bruto em `lake/vivo/<linha>/bruto/gps/<dia>.jsonl` (formato da organização; dia fora da janela vira `.jsonl.gz`), calcula as chegadas com o método do gabarito (`scripts/chegadas_observadas.py` da organização), roda as etapas 2 a 7 e troca a linha no schema `vivo`. Na primeira volta completa a janela com o histórico da API. No ao vivo os ids de alerta são estáveis (tipo, minuto, veículo ou ponto, sentido), para a decisão do operador seguir no mesmo alerta entre uma carga e outra. Variáveis: `MC_LINHAS`, `MC_JANELA_MIN` (180), `MC_LAKE_VIVO`.
+
+**Histórico.** O `vivo` guarda só a janela e é trocado a cada minuto; o schema `historico` (`backend/esquema_historico.sql`) acumula o que passou por ela. A carga consolida na mesma transação da troca (`p6_carregar.consolidar`), sem duplicar ao reprocessar:
+
+| Tabela | Conteúdo | Entrada |
+| --- | --- | --- |
+| `posicoes` | veículo por minuto com sinal | 10 min depois do minuto, uma vez (cursor por linha em `consolidado`) |
+| `viagens` | viagem por veículo e início | início a mais de 10 min da borda antiga da janela; atualiza até fechar |
+| `eventos` | alerta com a triagem | detectado a mais de 30 min da borda; `voltas` conta em quantas cargas apareceu |
+| `relatos` | relato conferido no GPS, sem contato | a cada volta; sem texto quando é dado sensível |
+| `coleta` | registros e veículos que a API devolveu | a cada minuto baixado |
+| `voltas` | duração e linhas com falha | a cada volta do coletor |
+
+`historico.resumo_dia` resume por dia e linha. Falha na consolidação não derruba a carga do ao vivo (savepoint) e aparece no log do coletor. Coletor parado por mais tempo que a janela deixa lacuna no histórico (o log avisa); o GPS bruto do período pode ser baixado de novo da API. `MC_HISTORICO=0` desliga; `MC_HIST_MATURACAO_MIN` (10) ajusta a espera das posições.
 
 ## API
 

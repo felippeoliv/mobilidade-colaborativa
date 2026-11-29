@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1943 801" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" data-palavras="88">
+<title>Onde cada dado fica</title>
+<style>
+:root{--paper:#FAFAF7;--ink:#1C1D21;--muted:#5E6068;--faint:#9294A0;--line:#A9AAB2;--divider:#E2E2DC;--node:#FFFFFF;--fill-1:#F1F1ED;--fill-2:#E5E5E0;--fill-3:#D3D3CD;--accent:#2F5E8E;--accent-bg:#E6EDF5;--accent-ink:#234A72;--seq-1:#E3EAF2;--seq-2:#C3D2E3;--seq-3:#94B0CF;--seq-4:#5F84AF;--seq-5:#3B6290;--on-strong:#FFFFFF;--on-ink:#FFFFFF;--zona-1:#3D74C9;--zona-1-bg:#F1F5FC;--zona-1-ink:#2C5FAE;--zona-2:#C45CA9;--zona-2-bg:#FBF2F8;--zona-2-ink:#A4418C;--zona-3:#2E9A7A;--zona-3-bg:#EFF8F4;--zona-3-ink:#227A60;--alerta:#DB7F2B;--alerta-ink:#B4621A}
+#dark:target ~ #art{--paper:transparent;--ink:#ECECF1;--muted:#A7A9B4;--faint:#767884;--line:#5D5F69;--divider:#2C2C33;--node:#1D1E24;--fill-1:#202128;--fill-2:#272830;--fill-3:#32333C;--accent:#3F6FA6;--accent-bg:#1A2838;--accent-ink:#A9C6E8;--seq-1:#1A2533;--seq-2:#203247;--seq-3:#2A4363;--seq-4:#355883;--seq-5:#4470A6;--on-strong:#F4F6FA;--on-ink:#15161A;--zona-1:#5B93E8;--zona-1-bg:#1A212C;--zona-1-ink:#6FA3F0;--zona-2:#E39AD4;--zona-2-bg:#271E26;--zona-2-ink:#EDA4DE;--zona-3:#4CC2A0;--zona-3-bg:#18241F;--zona-3-ink:#62D0AE;--alerta:#E8924A;--alerta-ink:#F2A262}
+#light:target ~ #art{--paper:transparent}
+text{font-family:Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif}
+</style>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker>
+<marker id="arr-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker>
+<marker id="arr-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker>
+<marker id="arr-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker>
+</defs>
+<view id="dark" viewBox="0 0 1943 801"/>
+<view id="light" viewBox="0 0 1943 801"/>
+<g id="art">
+<rect width="1943" height="801" fill="var(--paper)"/>
+<text x="971.5" y="73.8" font-size="34" fill="var(--ink)" text-anchor="middle" font-weight="700" id="titulo">Onde cada dado fica</text>
+<text x="971.5" y="109.0" font-size="18" fill="var(--muted)" text-anchor="middle" id="subtitulo">Arquivos do lake por linha e schemas do Postgres</text>
+<defs><marker id="arq-zona-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--zona-1)"/></marker><marker id="arq-zona-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--zona-2)"/></marker><marker id="arq-zona-3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--zona-3)"/></marker><marker id="arq-alerta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--alerta)"/></marker></defs>
+<rect x="444.9" y="192.5" width="1115.1" height="204.0" rx="22" fill="var(--zona-1-bg)" stroke="var(--zona-1)" stroke-width="2" id="lake" data-role="zone"/>
+<text x="464.9" y="171.7" font-size="22" fill="var(--zona-1-ink)" text-anchor="start" font-weight="700" id="lake-rotulo">Lake (arquivos por linha)</text>
+<rect x="444.9" y="506.8" width="1115.1" height="204.0" rx="22" fill="var(--zona-2-bg)" stroke="var(--zona-2)" stroke-width="2" id="banco" data-role="zone"/>
+<text x="464.9" y="485.9" font-size="22" fill="var(--zona-2-ink)" text-anchor="start" font-weight="700" id="banco-rotulo">Postgres (banco mobilidade)</text>
+<path d="M492.9 254.5 A170.7 14 0 0 1 834.2 254.5 V338.5 A170.7 14 0 0 1 492.9 338.5 Z" fill="var(--node)" stroke="var(--zona-1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" id="bruto" data-role="box"/>
+<path d="M492.9 254.5 A170.7 14 0 0 0 834.2 254.5" fill="none" stroke="var(--zona-1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="663.6" y="296.5" font-size="18" fill="var(--ink)" text-anchor="middle" font-weight="700">Bruto</text>
+<text x="663.6" y="320.7" font-size="16" fill="var(--muted)" text-anchor="middle">GPS, chegadas, GTFS, Jaé, relatos</text>
+<path d="M874.2 254.5 A147.3 14 0 0 1 1168.8 254.5 V338.5 A147.3 14 0 0 1 874.2 338.5 Z" fill="var(--node)" stroke="var(--fill-3)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" id="prata" data-role="box"/>
+<path d="M874.2 254.5 A147.3 14 0 0 0 1168.8 254.5" fill="none" stroke="var(--fill-3)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1021.5" y="296.5" font-size="18" fill="var(--ink)" text-anchor="middle" font-weight="700">Prata</text>
+<text x="1021.5" y="320.7" font-size="16" fill="var(--muted)" text-anchor="middle">Posições, intervalos, viagens</text>
+<path d="M1208.8 254.5 A151.6 14 0 0 1 1512.0 254.5 V338.5 A151.6 14 0 0 1 1208.8 338.5 Z" fill="var(--node)" stroke="var(--fill-3)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" id="ouro" data-role="box"/>
+<path d="M1208.8 254.5 A151.6 14 0 0 0 1512.0 254.5" fill="none" stroke="var(--fill-3)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1360.4" y="296.5" font-size="18" fill="var(--ink)" text-anchor="middle" font-weight="700">Ouro</text>
+<text x="1360.4" y="320.7" font-size="16" fill="var(--muted)" text-anchor="middle">Alertas, relatos, triagem, frota</text>
+<path d="M492.9 568.8 A172.3 14 0 0 1 837.4 568.8 V652.8 A172.3 14 0 0 1 492.9 652.8 Z" fill="var(--node)" stroke="var(--fill-3)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" id="public" data-role="box"/>
+<path d="M492.9 568.8 A172.3 14 0 0 0 837.4 568.8" fill="none" stroke="var(--fill-3)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="665.2" y="610.8" font-size="18" fill="var(--ink)" text-anchor="middle" font-weight="700">Schema public</text>
+<text x="665.2" y="634.9" font-size="16" fill="var(--muted)" text-anchor="middle">Replay, catálogo, feedbacks</text>
+<path d="M877.4 568.8 A148.6 14 0 0 1 1174.7 568.8 V652.8 A148.6 14 0 0 1 877.4 652.8 Z" fill="var(--node)" stroke="var(--alerta)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" id="historico" data-role="box"/>
+<path d="M877.4 568.8 A148.6 14 0 0 0 1174.7 568.8" fill="none" stroke="var(--alerta)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1026.1" y="610.8" font-size="18" fill="var(--ink)" text-anchor="middle" font-weight="700">Schema historico</text>
+<text x="1026.1" y="634.9" font-size="16" fill="var(--muted)" text-anchor="middle">Acumulado do ao vivo</text>
+<path d="M1214.7 568.8 A148.6 14 0 0 1 1512.0 568.8 V652.8 A148.6 14 0 0 1 1214.7 652.8 Z" fill="var(--node)" stroke="var(--zona-2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" id="vivo" data-role="box"/>
+<path d="M1214.7 568.8 A148.6 14 0 0 0 1512.0 568.8" fill="none" stroke="var(--zona-2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1363.4" y="610.8" font-size="18" fill="var(--ink)" text-anchor="middle" font-weight="700">Schema vivo</text>
+<text x="1363.4" y="634.9" font-size="16" fill="var(--muted)" text-anchor="middle">Janela de 180 min</text>
+<rect x="48.0" y="248.5" width="236.4" height="96.0" rx="16" fill="var(--fill-1)" stroke="var(--fill-3)" stroke-width="1.5" id="smtr" data-role="box"/>
+<text x="166.2" y="289.5" font-size="18" fill="var(--ink)" text-anchor="middle" font-weight="700">API de GPS da SMTR</text>
+<text x="166.2" y="313.7" font-size="16" fill="var(--muted)" text-anchor="middle">its.mobilidade.rio</text>
+<rect x="48.0" y="562.8" width="236.4" height="96.0" rx="16" fill="var(--fill-1)" stroke="var(--fill-3)" stroke-width="1.5" id="bot" data-role="box"/>
+<text x="166.2" y="603.8" font-size="18" fill="var(--ink)" text-anchor="middle" font-weight="700">Bot Valeu</text>
+<text x="166.2" y="627.9" font-size="16" fill="var(--muted)" text-anchor="middle">WhatsApp</text>
+<rect x="1656.0" y="562.8" width="239.3" height="96.0" rx="16" fill="var(--fill-1)" stroke="var(--fill-3)" stroke-width="1.5" id="console" data-role="box"/>
+<text x="1775.7" y="603.8" font-size="18" fill="var(--ink)" text-anchor="middle" font-weight="700">Console do operador</text>
+<text x="1775.7" y="627.9" font-size="16" fill="var(--muted)" text-anchor="middle">Frota e Alertas</text>
+<path d="M290.4 296.5 L486.9 296.5" fill="none" stroke="var(--zona-1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arq-zona-1)" id="lig-smtr-bruto"/>
+<text x="367.7" y="281.2" font-size="15" fill="var(--muted)" text-anchor="middle">minuto a minuto</text>
+<path d="M840.2 296.5 L868.2 296.5" fill="none" stroke="var(--zona-1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arq-zona-1)" id="lig-bruto-prata"/>
+<path d="M1174.8 296.5 L1202.8 296.5" fill="none" stroke="var(--zona-1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arq-zona-1)" id="lig-prata-ouro"/>
+<path d="M1488.0 358.5 L1488.0 548.8" fill="none" stroke="var(--zona-1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arq-zona-1)" id="lig-ouro-vivo"/>
+<text x="1472.0" y="437.9" font-size="15" fill="var(--muted)" text-anchor="end">carga por linha</text>
+<path d="M1208.7 610.8 L1180.7 610.8" fill="none" stroke="var(--alerta)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arq-alerta)" id="lig-vivo-historico"/>
+<path d="M290.4 610.8 L486.9 610.8" fill="none" stroke="var(--zona-2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arq-zona-2)" id="lig-bot-public"/>
+<text x="367.7" y="595.5" font-size="15" fill="var(--muted)" text-anchor="middle">feedbacks</text>
+<path d="M1518.0 610.8 L1650.0 610.8" fill="none" stroke="var(--zona-2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arq-zona-2)" id="lig-vivo-console"/>
+<text x="971.5" y="749.4" font-size="14" fill="var(--muted)" text-anchor="middle" font-style="italic" id="nota">O relato do cidadão chega pelo bot em public.feedbacks e o coletor leva para o bruto da linha.</text>
+</g>
+</svg>

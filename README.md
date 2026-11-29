@@ -24,7 +24,7 @@ Como as partes se ligam (tudo ao vivo, GPS da SMTR minuto a minuto):
 
 - **`front-end/`**: o Valeu, bot de WhatsApp do passageiro (e celular simulado). Ver o [README do bot](front-end/README.md).
 - **`prototipo/`**: o produto. Console de operação com Frota e Alertas, Postgres + PostGIS, API e front. Comece pelo [README do protótipo](prototipo/README.md).
-- `canvas.html` e `canvas-tecnico.html`: a ideia e o desenho técnico (bases de dados, glossário).
+- `canvas.html` e `canvas-tecnico.html`: a ideia e o desenho técnico (bases de dados, glossário, alertas e o pipeline ao vivo com o histórico).
 - `analise/`, `scripts/`, `dados/`: calibração dos detectores e extrações (Jaé, VLT).
 - `diagramas/`: fichas dos diagramas dos canvas.
 

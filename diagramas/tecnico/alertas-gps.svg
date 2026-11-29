@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 546" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" data-palavras="97">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 546" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" data-palavras="96">
 <title>Alertas que saem do GPS</title>
 <style>
 :root{--paper:#FAFAF7;--ink:#1C1D21;--muted:#5E6068;--faint:#9294A0;--line:#A9AAB2;--divider:#E2E2DC;--node:#FFFFFF;--fill-1:#F1F1ED;--fill-2:#E5E5E0;--fill-3:#D3D3CD;--accent:#2F5E8E;--accent-bg:#E6EDF5;--accent-ink:#234A72;--seq-1:#E3EAF2;--seq-2:#C3D2E3;--seq-3:#94B0CF;--seq-4:#5F84AF;--seq-5:#3B6290;--on-strong:#FFFFFF;--on-ink:#FFFFFF;--zona-1:#3D74C9;--zona-1-bg:#F1F5FC;--zona-1-ink:#2C5FAE;--zona-2:#C45CA9;--zona-2-bg:#FBF2F8;--zona-2-ink:#A4418C;--zona-3:#2E9A7A;--zona-3-bg:#EFF8F4;--zona-3-ink:#227A60;--alerta:#DB7F2B;--alerta-ink:#B4621A}
@@ -43,11 +43,11 @@ text{font-family:Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif}
 <text x="502.9" y="189.7" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="col-responsaveis">Responsáveis</text>
 <text x="780.5" y="179.1" font-size="16" fill="var(--on-strong)" text-anchor="start" font-weight="700" id="col-aviso">Aviso</text>
 <text x="780.5" y="200.2" font-size="16" fill="var(--on-strong)" text-anchor="start" font-weight="700">público</text>
-<text x="65.9" y="244.1" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="linha-buraco-de-intervalo">Buraco de intervalo</text>
-<text x="287.2" y="243.9" font-size="16" fill="var(--ink)" text-anchor="start" id="prioridade-buraco-de-intervalo">P2</text>
-<text x="411.9" y="243.9" font-size="16" fill="var(--ink)" text-anchor="start" id="prazo-buraco-de-intervalo">5 min</text>
-<text x="502.9" y="243.9" font-size="16" fill="var(--ink)" text-anchor="start" id="responsaveis-buraco-de-intervalo">CCO e operadora</text>
-<text x="780.5" y="243.9" font-size="16" fill="var(--accent-ink)" text-anchor="start" id="aviso-buraco-de-intervalo">Sim</text>
+<text x="65.9" y="244.1" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="linha-intervalo-longo">Intervalo longo</text>
+<text x="287.2" y="243.9" font-size="16" fill="var(--ink)" text-anchor="start" id="prioridade-intervalo-longo">P2</text>
+<text x="411.9" y="243.9" font-size="16" fill="var(--ink)" text-anchor="start" id="prazo-intervalo-longo">5 min</text>
+<text x="502.9" y="243.9" font-size="16" fill="var(--ink)" text-anchor="start" id="responsaveis-intervalo-longo">CCO e operadora</text>
+<text x="780.5" y="243.9" font-size="16" fill="var(--accent-ink)" text-anchor="start" id="aviso-intervalo-longo">Sim</text>
 <text x="65.9" y="288.1" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="linha-comboio">Comboio</text>
 <text x="287.2" y="287.9" font-size="16" fill="var(--ink)" text-anchor="start" id="prioridade-comboio">P3</text>
 <text x="411.9" y="287.9" font-size="16" fill="var(--ink)" text-anchor="start" id="prazo-comboio">10 min</text>
@@ -68,7 +68,7 @@ text{font-family:Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif}
 <text x="411.9" y="419.9" font-size="16" fill="var(--ink)" text-anchor="start" id="prazo-gps-sem-sinal">30 min</text>
 <text x="502.9" y="419.9" font-size="16" fill="var(--ink)" text-anchor="start" id="responsaveis-gps-sem-sinal">Operadora e equipe de dados</text>
 <text x="780.5" y="419.9" font-size="16" fill="var(--accent-ink)" text-anchor="start" id="aviso-gps-sem-sinal">Não</text>
-<text x="480.0" y="476.4" font-size="14" fill="var(--muted)" text-anchor="middle" font-style="italic" id="nota">A prioridade sobe um nível com 2 relatos confirmados ou buraco de 25 min</text>
+<text x="480.0" y="476.4" font-size="14" fill="var(--muted)" text-anchor="middle" font-style="italic" id="nota">A prioridade sobe um nível com 2 relatos confirmados ou intervalo de 25 min</text>
 <text x="480.0" y="494.9" font-size="14" fill="var(--muted)" text-anchor="middle" font-style="italic">ou mais. Prazos e responsáveis são proposta do time, a validar com a SMTR.</text>
 </g>
 </svg>

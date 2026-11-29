@@ -1,0 +1,83 @@
+{
+ "gramatica": "tabela",
+ "variante": "com-cabecalho-lateral",
+ "titulo": "Histórico do ao vivo",
+ "subtitulo": "O que cada tabela guarda, quando o dado entra e o que impede a duplicação",
+ "destaque": "entrada",
+ "nota": "Viagem e alerta encostados na borda antiga da janela ficam de fora: estão cortados e mudariam de identidade a cada minuto.",
+ "conteudo": {
+  "canto": "Tabela",
+  "colunas": [
+   {
+    "id": "conteudo",
+    "rotulo": "Conteúdo"
+   },
+   {
+    "id": "entrada",
+    "rotulo": "Entrada"
+   },
+   {
+    "id": "chave",
+    "rotulo": "Chave"
+   }
+  ],
+  "linhas": [
+   {
+    "rotulo": "posicoes",
+    "celulas": [
+     "Veículo por minuto com sinal",
+     "10 min depois do minuto, uma vez",
+     "Linha, minuto, veículo"
+    ]
+   },
+   {
+    "rotulo": "viagens",
+    "celulas": [
+     "Viagem com km, pontos e situação",
+     "Início a mais de 10 min da borda; atualiza até fechar",
+     "Linha, veículo, início"
+    ]
+   },
+   {
+    "rotulo": "eventos",
+    "celulas": [
+     "Alerta com a triagem",
+     "Detectado a mais de 30 min da borda; conta as voltas",
+     "Id do alerta"
+    ]
+   },
+   {
+    "rotulo": "relatos",
+    "celulas": [
+     "Relato conferido no GPS, sem contato",
+     "A cada volta; sem texto em dado sensível",
+     "Id do relato"
+    ]
+   },
+   {
+    "rotulo": "coleta",
+    "celulas": [
+     "Registros e veículos que a API devolveu",
+     "A cada minuto baixado",
+     "Linha, minuto"
+    ]
+   },
+   {
+    "rotulo": "voltas",
+    "celulas": [
+     "Duração e linhas com falha",
+     "A cada volta",
+     "Minuto"
+    ]
+   },
+   {
+    "rotulo": "consolidado",
+    "celulas": [
+     "Último minuto consolidado",
+     "A cada volta",
+     "Linha"
+    ]
+   }
+  ]
+ }
+}
