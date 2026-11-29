@@ -46,7 +46,7 @@ Um lake por linha em `lake/linhas/<linha>/{bruto,prata,ouro}`; a etapa 7 troca a
 | 1 | `p1_ingerir` | GPS, chegadas, GTFS da linha, Jaé, relatos | relatos (`dados-simulados/relatos-whatsapp-<linha>.csv`) |
 | 2 | `p2_cruzar` | posição por veículo e minuto, distância ao traçado, garagem, intervalos | nada |
 | 3 | `p2b_frota` | viagens por veículo, embarques do Jaé ligados à viagem | nada |
-| 4 | `p3_detectar` | comboio, buraco, desvio, sem traçado, GPS mudo | regras simples |
+| 4 | `p3_detectar` | ônibus colados, intervalo longo, desvio, sem traçado, sem sinal | limiares calibrados no histórico (`analise/detector`); intervalo medido nas passagens por ponto, não pela trajetória do líder |
 | 5 | `p4_relatos` | extração, conferência no GPS, ligação a eventos | extração por palavras-chave (no produto, LLM com transcrição) |
 | 6 | `p5_triar` | confiança, aviso, texto, ação, prioridade e prazo (`catalogo_alertas.py`) | triagem por regras (no produto, LLM de outro modelo) |
 | 7 | `p6_carregar` | grava a linha no Postgres | nada |

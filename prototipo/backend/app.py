@@ -168,13 +168,13 @@ TRANSPARENCIA = {
         {"rotulo": "GPS", "texto": "SMTR · real"},
         {"rotulo": "Embarques", "texto": "Jaé · real"},
         {"rotulo": "Relatos", "texto": "simulados · só 629"},
-        {"rotulo": "Detecção e triagem", "texto": "regras · mock"},
+        {"rotulo": "Detecção e triagem", "texto": "regras · limiares do histórico e GTFS"},
     ],
     "vivo": [
         {"rotulo": "GPS", "texto": "SMTR · ao vivo · a cada minuto"},
         {"rotulo": "Embarques", "texto": "Jaé · carga no lake · horas de atraso"},
         {"rotulo": "Relatos", "texto": "bot de WhatsApp · conferência no GPS"},
-        {"rotulo": "Detecção e triagem", "texto": "regras · mock"},
+        {"rotulo": "Detecção e triagem", "texto": "regras · limiares do histórico e GTFS"},
     ],
 }
 

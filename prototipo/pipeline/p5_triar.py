@@ -1,7 +1,7 @@
 """Etapa 5: agente de triagem. Avalia cada evento, dá confiança e sugere se vale avisar o público.
 
 A trilha pede que a triagem não seja o mesmo modelo que detectou. Aqui os detectores são regras e a
-triagem do protótipo também é por regras (triagem-regras-mock), só para fechar o fluxo e a tela.
+triagem do protótipo também é por regras (triagem-regras-v1), seguindo o catálogo de alertas e as faixas calibradas.
 No produto, triar() é trocada por uma chamada a um LLM que recebe o mesmo pacote (evento, eventos
 relacionados, relatos e números da linha) e devolve os mesmos campos. O operador decide na tela.
 
@@ -12,7 +12,7 @@ import os
 from catalogo_alertas import CATALOGO, prioridade
 from comum import OURO, grava_json, hora_rio, iso, le_json
 
-MODELO = "triagem-regras-mock"
+MODELO = "triagem-regras-v1"
 
 
 def relacionados(e, eventos):
@@ -53,6 +53,13 @@ def triar(e, eventos, relatos):
                 f"Linha {e['servico']}" + (f" sentido {e['sentido']}" if e.get("sentido") else "") + ": ônibus fora do trajeto normal. Alguns pontos podem não ser atendidos.", \
                 f"Fora do traçado · {m['minutos']} min · relato de ponto não atendido", \
                 "Confirmação do motivo com a operadora"
+        if m.get("concordantes", 0) >= 2:                 # 3 veículos ou mais no mesmo caminho: desvio da linha
+            return min(0.9, base + 0.1), "avisar", \
+                f"Linha {e['servico']}" + (f" sentido {e['sentido']}" if e.get("sentido") else "") + ": ônibus fora do trajeto normal. Alguns pontos podem não ser atendidos.", \
+                f"Fora do traçado · {m['concordantes'] + 1} veículos no mesmo caminho · desvio da linha", \
+                "Confirmação do motivo com a operadora"
+        if m.get("concordantes"):
+            return base, "nao_avisar", "", "Fora do traçado · 2 veículos no mesmo caminho · desvio provável", "Confirmação do motivo com a operadora"
         return max(0.2, base - 0.2), "nao_avisar", "", "Veículo único · sem relato · possível erro de GPS", "Monitoramento"
     if e["tipo"] == "sem_tracado":
         return 0.6, "nao_avisar", "", "Viagem sem traçado informado · sem impacto direto ao passageiro", \
