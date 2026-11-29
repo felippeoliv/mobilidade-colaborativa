@@ -32,6 +32,16 @@ npm run start:db             # em outro terminal
 
 WhatsApp de verdade: `npm run waha` + `npm run live` (WAHA em Docker), ou `npm run baileys` (sem Docker). Ver `.env.example`.
 
+## Ligação com o Monitor Colaborativo
+
+Com `MONITOR_URL` e `MONITOR_TOKEN` (o mesmo `FEEDBACK_TOKEN` do Monitor), `monitor.js` liga o bot ao console:
+
+- **Previsão real**: o próximo ônibus da linha no ponto vem de `GET /api/bot/previsao` (GPS ao vivo). O bot acompanha esse veículo a cada 30 s e dispara sozinho "passou no ponto", "atrasou" ou "saiu do trajeto".
+- **Aviso do operador**: o bot busca `GET /api/bot/avisos`, entrega a quem relatou e a quem espera a linha no sentido afetado, e confirma em `POST /api/bot/avisos/entrega`.
+- Sem as duas variáveis (ou com o Monitor fora do ar), a previsão é simulada e os botões do painel seguem valendo.
+
+Na VPS: `deploy/publicar.sh` (compose em `deploy/compose.yml`). O WhatsApp sobe desligado; `VALEU_WHATSAPP=baileys` no `.env` liga.
+
 ## Formato gravado em `feedbacks`
 
 Um registro por evento, com `tipo` ∈ `checkin` · `atraso` · `nao_parou` · `abandono`. O JSON inteiro vai em `payload` e

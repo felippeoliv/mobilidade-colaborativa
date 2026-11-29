@@ -16,6 +16,13 @@ Trilha Prefeitura do Rio / SMTR (Desafio 10 do Desafio Rio): *quando o próximo 
 
 A ideia: o cidadão contribui (WhatsApp, inclusive áudio) com o que vê no ponto e no ônibus; o relato é cruzado com o GPS da frota e vira alerta para a operação, que decide o que fazer e o que avisar. O ciclo fecha com a resposta ao cidadão.
 
+Como as partes se ligam (tudo ao vivo, GPS da SMTR minuto a minuto):
+
+1. **Bot → passageiro**: a previsão do próximo ônibus no ponto vem do GPS ao vivo do Monitor, e é o GPS que dispara "seu ônibus passou" ou "atrasou".
+2. **Passageiro → operação**: cada relato do bot é conferido no GPS e vira alerta no console (intervalo longo reforçado, lotação, ar-condicionado, direção perigosa, não parou no ponto).
+3. **Operação → passageiro**: o aviso publicado pelo operador chega no WhatsApp de quem relatou e de quem espera a linha naquele sentido, e o alerta mostra a quantas pessoas chegou.
+
+- **`front-end/`**: o Valeu, bot de WhatsApp do passageiro (e celular simulado). Ver o [README do bot](front-end/README.md).
 - **`prototipo/`**: o produto. Console de operação com Frota e Alertas, Postgres + PostGIS, API e front. Comece pelo [README do protótipo](prototipo/README.md).
 - `canvas.html` e `canvas-tecnico.html`: a ideia e o desenho técnico (bases de dados, glossário).
 - `analise/`, `scripts/`, `dados/`: calibração dos detectores e extrações (Jaé, VLT).

@@ -4,7 +4,7 @@ Console de operação para a SMTR com duas telas, **Frota** e **Alertas**, para 
 
 Duas fontes, com seletor no topo da tela:
 
-- **Ao vivo** (padrão): GPS da SMTR minuto a minuto (`its.mobilidade.rio`) nas cinco linhas, janela das últimas 3 h recalculada a cada minuto, traçados e pontos do GTFS. O Jaé não tem fonte em tempo real (horas de atraso no BigQuery) e entra por carga no lake; embarque só aparece quando a hora dele cai na janela do GPS. Relatos: só os do bot de WhatsApp.
+- **Ao vivo** (padrão): GPS da SMTR minuto a minuto (`its.mobilidade.rio`) nas cinco linhas, janela das últimas 3 h recalculada a cada minuto, traçados e pontos do GTFS. O Jaé não tem fonte em tempo real (horas de atraso no BigQuery) e entra por carga no lake; embarque só aparece quando a hora dele cai na janela do GPS. Relatos: os do bot de WhatsApp, conferidos no GPS e ligados aos alertas.
 - **Replay 21/11**: a demo da trilha, como acima.
 
 ```
@@ -73,6 +73,10 @@ Tudo exige login (cookie de sessão), menos `/login` e `/api/login`. O operador 
 - `POST /api/decisoes`, `/api/alertas/lote`, `/api/limpar`
 - Entregas da trilha: `GET /api/export/eventos.csv`, `/api/export/decisoes.csv`, `/api/export/gestao.csv`
 - Fonte: header `X-Fonte` ou `?fonte=` com `vivo` ou `replay`; sem nada, `replay`.
+
+- Bot de WhatsApp (Bearer `FEEDBACK_TOKEN`, sempre ao vivo): `POST /api/feedbacks`, `GET /api/bot/previsao?ponto=&linha=&veiculo=`, `GET /api/bot/avisos`, `POST /api/bot/avisos/entrega`
+
+No ao vivo, os feedbacks do bot na janela entram no pipeline como relatos já estruturados: a etapa 4 confere no GPS e liga aos alertas.
 
 Regra de segurança: alerta de assédio nunca vira aviso público (a API recusa texto) e o relato fica protegido na tela.
 
