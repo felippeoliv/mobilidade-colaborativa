@@ -1,0 +1,49 @@
+# Valeu (bot de WhatsApp) na VPS: /docker/valeu (código em ./app, segredos em ./.env, sessão do WhatsApp e cache do Whisper em ./data).
+# Banco: Postgres do /docker/mobilidade-db, na rede "mobilidade". Traefik (rede do host) faz o HTTPS.
+# Monitor Colaborativo: mesma rede; o bot pede a previsão pelo GPS ao vivo e busca os avisos do operador (MONITOR_TOKEN no .env,
+# igual ao FEEDBACK_TOKEN do Monitor).
+# WhatsApp: desligado por padrão (só o celular simulado do painel). Para ligar, VALEU_WHATSAPP=baileys no .env e subir de novo.
+# Whisper (transcrição de áudio, open source) na rede "valeu", sem porta publicada: só o app fala com ele.
+services:
+  app:
+    image: node:22-alpine
+    working_dir: /app
+    command: sh -c "npm ci --omit=dev --no-audit --no-fund && node server.js"
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      WHISPER_URL: http://whisper:3200/transcribe
+      MONITOR_URL: http://monitor-colaborativo-app-1:8000
+      WA_TRANSPORT: ${VALEU_WHATSAPP:-sim}
+    mem_limit: 256m
+    volumes:
+      - ./app:/app
+      - ./data:/data
+    networks: [mobilidade, valeu]
+    depends_on: [whisper]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=mobilidade
+      - traefik.http.routers.valeu.entrypoints=websecure
+      - traefik.http.routers.valeu.rule=Host(`${VALEU_DOMINIO:-valeu.187.127.53.75.sslip.io}`)
+      - traefik.http.routers.valeu.tls.certresolver=letsencrypt
+      - traefik.http.services.valeu.loadbalancer.server.port=3000
+
+  whisper:
+    build: ./app/whisper
+    image: valeu-whisper
+    restart: unless-stopped
+    environment:
+      WHISPER_MODEL: small
+      WHISPER_HOST: 0.0.0.0
+      WHISPER_THREADS: "2"
+      HF_HOME: /cache
+    mem_limit: 1500m
+    volumes:
+      - ./data/whisper-cache:/cache
+    networks: [valeu]
+
+networks:
+  mobilidade:
+    external: true
+  valeu:
