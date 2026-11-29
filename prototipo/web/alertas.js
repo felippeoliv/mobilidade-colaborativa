@@ -12,6 +12,7 @@ const ATALHO_TIPO = {
   desvio: { rotulo: "Confirmação do motivo", classe: "azul", estado: "em_analise", responsavel: "operadora", acao: "confirmar_motivo" },
   ar_condicionado: { rotulo: "Notificação à operadora", classe: "azul", estado: "encaminhado", responsavel: "operadora", acao: "avisar_operadora" },
   conducao: { rotulo: "Notificação à operadora", classe: "azul", estado: "encaminhado", responsavel: "operadora", acao: "avisar_operadora" },
+  nao_parou: { rotulo: "Notificação à operadora", classe: "azul", estado: "encaminhado", responsavel: "operadora", acao: "avisar_operadora" },
 };
 const ORD_P = { P1: 1, P2: 2, P3: 3, P4: 4 };
 
@@ -222,7 +223,7 @@ const Alertas = {
 
       ${a.relatos.length ? `<div class="secao"><h3>Relatos <span>${a.relatos.length}</span></h3>
         ${sens ? `<div class="faixa-aviso critico" style="margin:0 0 8px"><div><b>Dado sensível</b>Acesso restrito à segurança <button class="btn pequeno" id="d-revelar" type="button">Exibição</button></div></div>` : ""}
-        ${a.relatos.map((r) => `<div class="bolha ${sens ? "oculto" : ""}"><div class="meta"><span>${r.canal === "whatsapp_audio" ? "WhatsApp · áudio transcrito" : "WhatsApp"} · <span class="txt">${esc(r.contato)}</span></span><span>${fmtHora(r.recebido_em)}</span></div>
+        ${a.relatos.map((r) => `<div class="bolha ${sens ? "oculto" : ""}"><div class="meta"><span>${{ whatsapp_audio: "WhatsApp · áudio transcrito", simulador: "Celular simulado" }[r.canal] || "WhatsApp"} · <span class="txt">${esc(r.contato)}</span></span><span>${fmtHora(r.recebido_em)}</span></div>
           <div class="txt">${esc(r.texto)}</div>
           <div class="extraido">${Object.entries(r.extraido || {}).filter(([k, v]) => v && k !== "extrator").map(([k, v]) => `<span>${esc(k)}: ${esc(v)}</span>`).join("")}</div>
           <span class="tag ${r.conferencia === "confirmado" ? "verde" : r.conferencia === "nao_confirmado" ? "vermelho" : ""}">${{ confirmado: "Confirmado (GPS)", nao_confirmado: "Não confirmado (GPS)", sem_conferencia: "Sem conferência", fora_de_escopo: "Fora de escopo" }[r.conferencia] || esc(r.conferencia)}</span> <span class="fraco" style="font-size:12px">${esc(r.nota)}</span></div>
@@ -262,6 +263,7 @@ const Alertas = {
     if (t.aviso_publico === "proibido") return `<div class="faixa-aviso critico" style="margin:0"><div><b>Aviso público vedado</b>Proteção da vítima · protocolo de segurança</div></div>`;
     if (d) return `<div class="registro ${d.decisao_humana === "rejeitou" ? "rejeitou" : ""}"><b>${{ aceitou: "Sugestão aceita", ajustou: "Aviso ajustado e publicado", rejeitou: "Sugestão rejeitada" }[d.decisao_humana]}</b> · ${esc(d.operador)} · ${fmtHora(d.decidido_em)}
         ${d.texto_final ? `<div style="margin-top:6px">“${esc(d.texto_final)}”</div>` : `<div class="suave" style="margin-top:4px">Sem aviso</div>`}
+        ${d.texto_final && S.fonte === "vivo" ? `<div class="suave" style="margin-top:6px;font-size:12px">${a.entrega ? `WhatsApp · ${a.entrega.enviados} ${a.entrega.enviados === 1 ? "passageiro" : "passageiros"} · ${fmtHora(a.entrega.entregue_em)}` : "WhatsApp · entrega em curso"}</div>` : ""}
         <div class="botoes"><button class="btn pequeno" id="d-desfazer" type="button">Reversão</button><a class="btn pequeno fantasma" href="/api/export/decisoes.csv?fonte=${S.fonte}">decisoes.csv</a></div></div>`;
     if (t.aviso_publico === "nao") return `<div class="caixa"><p class="suave" style="margin:0 0 8px">Tipo sem aviso público · IA: sem aviso</p>
         <div class="botoes"><button class="btn primario" data-dec="aceitou" type="button">Concordância</button><button class="btn" data-dec="rejeitou" type="button">Discordância</button></div></div>`;

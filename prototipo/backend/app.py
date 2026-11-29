@@ -19,6 +19,9 @@ Escrita (o operador):
 Feedback do cidadão:
   GET  /api/feedbacks                 relatos do WhatsApp (checkin, atraso, nao_parou, abandono)
   POST /api/feedbacks                 entrada do bot: objeto ou lista; Authorization: Bearer <FEEDBACK_TOKEN>
+  GET  /api/bot/previsao              bot: próximos ônibus da linha no ponto pelo GPS ao vivo (mesmo token)
+  GET  /api/bot/avisos                bot: avisos publicados pelo operador, para entrega no WhatsApp
+  POST /api/bot/avisos/entrega        bot: quantas pessoas receberam o aviso
 
 Acesso: tudo exige sessão (cookie mc_sessao), menos /login e /api/login. O operador das decisões e da gestão
 é o usuário logado. Usuários: backend/usuarios.py.
@@ -104,7 +107,11 @@ async def exige_login(request: Request, call_next):
         return resp
     u = usuario_da_sessao(request)
     tok = os.environ.get("FEEDBACK_TOKEN", "")
-    if not u and path == "/api/feedbacks" and request.method == "POST" and tok and \
+    do_bot = path.startswith("/api/bot/")
+    if do_bot:
+        u = None                                                        # rotas do bot: só com o token, sempre no ao vivo
+        FONTE.set("vivo")
+    if not u and (do_bot or (path == "/api/feedbacks" and request.method == "POST")) and tok and \
             hmac.compare_digest(request.headers.get("authorization", ""), "Bearer " + tok):
         u = {"login": "bot", "nome": "Bot WhatsApp"}                    # entrada do bot, sem sessão
     if not u:
@@ -166,7 +173,7 @@ TRANSPARENCIA = {
     "vivo": [
         {"rotulo": "GPS", "texto": "SMTR · ao vivo · a cada minuto"},
         {"rotulo": "Embarques", "texto": "Jaé · carga no lake · horas de atraso"},
-        {"rotulo": "Relatos", "texto": "bot de WhatsApp"},
+        {"rotulo": "Relatos", "texto": "bot de WhatsApp · conferência no GPS"},
         {"rotulo": "Detecção e triagem", "texto": "regras · mock"},
     ],
 }
@@ -301,7 +308,10 @@ SELECT e.id_evento, e.linha, e.tipo, extract(epoch FROM e.detectado_em)::bigint 
                                  FROM gestao_alertas g WHERE g.id_evento = e.id_evento ORDER BY g.id DESC LIMIT 1) g) AS gestao,
        (SELECT extract(epoch FROM min(quando))::bigint FROM gestao_alertas g WHERE g.id_evento = e.id_evento) AS primeira_acao,
        (SELECT to_jsonb(d) FROM (SELECT decisao_humana, operador, extract(epoch FROM decidido_em)::bigint AS decidido_em, texto_final
-                                 FROM decisoes d WHERE d.id_evento = e.id_evento) d) AS decisao
+                                 FROM decisoes d WHERE d.id_evento = e.id_evento) d) AS decisao,
+       (SELECT to_jsonb(x) FROM (SELECT x.canal, x.enviados, extract(epoch FROM x.entregue_em)::bigint AS entregue_em
+                                 FROM entregas_aviso x JOIN decisoes d USING (id_evento)
+                                 WHERE x.id_evento = e.id_evento AND x.publicado_em = d.gravado_em) x) AS entrega
 FROM eventos e JOIN triagem tr USING (id_evento) LEFT JOIN pontos p ON p.stop_id = e.stop_id
 """
 
@@ -356,6 +366,86 @@ async def receber_feedbacks(request: Request):
         for d in regs:
             fb.gravar(cur, d, "whatsapp")
     return {"ok": True, "gravados": len(regs)}
+
+
+# ---------------------------------------------------------------- bot de WhatsApp (Valeu): previsão e avisos, sempre ao vivo
+VEL_PADRAO_KMH = 15.0
+
+
+@app.get("/api/bot/previsao")
+def bot_previsao(ponto: str, linha: str, veiculo: str = ""):
+    """Próximos ônibus da linha a caminho do ponto, pelo GPS ao vivo. Com `veiculo`, diz também se ele já passou.
+    Previsão = distância pelo traçado / velocidade média das viagens recentes da linha, descontada a idade do dado."""
+    with conexao() as c:
+        alvo = c.execute("""SELECT lp.shape_id, min(lp.pct) AS pct, t.comprimento_m, t.destino, t.sentido
+                            FROM linha_pontos lp JOIN tracados t USING (shape_id)
+                            WHERE lp.linha = %s AND lp.stop_id = %s AND lp.pct IS NOT NULL
+                            GROUP BY lp.shape_id, t.comprimento_m, t.destino, t.sentido""", (linha, ponto)).fetchall()
+        if not alvo:
+            raise HTTPException(404, "ponto fora da linha")
+        # idade do dado = último minuto carregado da linha (madrugada sem ônibus continua sendo dado em dia)
+        ult = c.execute("SELECT max(minuto) AS m FROM estado_minuto WHERE linha = %s", (linha,)).fetchone()["m"]
+        if not ult:
+            return {"dado_de": None, "proximos": [], "veiculo": None}
+        vel = c.execute("""SELECT avg(velocidade_kmh) AS v FROM viagens
+                           WHERE linha = %s AND velocidade_kmh BETWEEN 5 AND 45 AND fim > %s - interval '90 min'""",
+                        (linha, ult)).fetchone()["v"] or VEL_PADRAO_KMH
+        vel = min(30.0, max(8.0, float(vel)))
+        regs = c.execute("""SELECT DISTINCT ON (id_veiculo) id_veiculo, minuto, estado, shape_id, pct
+                            FROM estado_minuto WHERE linha = %s AND minuto > %s - interval '4 min' AND estado <> 'sem_sinal'
+                            ORDER BY id_veiculo, minuto DESC""", (linha, ult)).fetchall()
+    idade_min = max(0.0, (datetime.now(timezone.utc) - ult).total_seconds() / 60)
+    por_shape = {a["shape_id"]: a for a in alvo}
+    proximos, do_veiculo = [], None
+    for r in regs:
+        a = por_shape.get(r["shape_id"]) if r["estado"] == "em_viagem" and r["pct"] is not None else None
+        falta = (a["pct"] - r["pct"]) * a["comprimento_m"] if a else None
+        if a and falta > 40:
+            item = {"id_veiculo": r["id_veiculo"], "dist_m": round(falta), "destino": a["destino"], "sentido": a["sentido"],
+                    "eta_min": max(0, round(falta / (vel * 1000 / 60) - idade_min))}
+            proximos.append(item)
+        if veiculo and r["id_veiculo"] == veiculo:
+            # a caminho (ainda antes do ponto no mesmo traçado) ou já passou (depois do ponto, ou trocou de traçado)
+            do_veiculo = {"id_veiculo": veiculo, "estado": "a_caminho", **{k: item[k] for k in ("dist_m", "eta_min")}} \
+                if a and falta > 40 else {"id_veiculo": veiculo, "estado": "passou"}
+    if veiculo and not do_veiculo:
+        do_veiculo = {"id_veiculo": veiculo, "estado": "sem_sinal"}
+    proximos.sort(key=lambda x: x["dist_m"])
+    return {"dado_de": epoch(ult), "idade_min": round(idade_min, 1), "velocidade_kmh": round(vel, 1),
+            "proximos": proximos[:3], "veiculo": do_veiculo}
+
+
+@app.get("/api/bot/avisos")
+def bot_avisos(desde: int = 0):
+    """Avisos ao público publicados pelo operador desde `desde` (epoch), com quem relatou: o bot entrega no WhatsApp."""
+    return q("""SELECT d.id_evento, e.linha, e.tipo, e.sentido, e.destino, e.stop_id, p.nome AS ponto, d.texto_final AS texto,
+                       extract(epoch FROM d.gravado_em)::bigint AS publicado_em,
+                       COALESCE((SELECT array_agg(DISTINCT r.contato) FROM relatos r
+                                 WHERE r.id_evento = e.id_evento AND r.contato <> ''), '{}') AS contatos
+                FROM decisoes d JOIN eventos e USING (id_evento) LEFT JOIN pontos p ON p.stop_id = e.stop_id
+                WHERE d.texto_final IS NOT NULL AND d.decisao_humana IN ('aceitou', 'ajustou')
+                  AND d.gravado_em > to_timestamp(%s) AND d.gravado_em > now() - interval '30 min'
+                  AND NOT EXISTS (SELECT 1 FROM entregas_aviso x WHERE x.id_evento = d.id_evento AND x.publicado_em = d.gravado_em)
+                ORDER BY d.gravado_em""", (desde,))
+
+
+class Entrega(BaseModel):
+    id_evento: str
+    enviados: int
+    canal: Optional[str] = "whatsapp"
+
+
+@app.post("/api/bot/avisos/entrega")
+def bot_entrega(x: Entrega):
+    """O bot confirma a quantas pessoas o aviso chegou. Aparece no detalhe do alerta."""
+    with conexao() as c:
+        d = c.execute("SELECT gravado_em FROM decisoes WHERE id_evento = %s", (x.id_evento,)).fetchone()
+        if not d:
+            raise HTTPException(404, "aviso não encontrado")
+        c.execute("""INSERT INTO entregas_aviso (id_evento, publicado_em, canal, enviados) VALUES (%s, %s, %s, %s)
+                     ON CONFLICT (id_evento) DO UPDATE SET publicado_em = EXCLUDED.publicado_em, canal = EXCLUDED.canal,
+                       enviados = EXCLUDED.enviados, entregue_em = now()""", (x.id_evento, d["gravado_em"], x.canal, max(0, x.enviados)))
+    return {"ok": True}
 
 
 # ---------------------------------------------------------------- escrita

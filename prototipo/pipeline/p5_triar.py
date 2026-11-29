@@ -69,6 +69,10 @@ def triar(e, eventos, relatos):
         return (0.6, "nao_avisar", "",
                 "Relato único · veículo confirmado no GPS · temperatura do validador Jaé como prova",
                 f"Verificação do ar-condicionado de {e['id_veiculo']} pela operadora")
+    if e["tipo"] == "nao_parou":
+        return (min(0.9, base), "nao_avisar", "",
+                f"Passagem no ponto confirmada no GPS{reforco or ' · 1 relato'}",
+                f"Notificação à operadora · {e['id_veiculo']} · {hora_rio(e['detectado_em'])}")
     if e["tipo"] == "conducao":
         return 0.5, "nao_avisar", "", "Segurança · sem aviso público", \
             f"Fiscalização · {e['id_veiculo']} · {hora_rio(e['detectado_em'])}"

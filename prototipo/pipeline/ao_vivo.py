@@ -6,14 +6,16 @@ A cada minuto, depois que o minuto fecha:
      e grava no lake: lake/vivo/<linha>/bruto/gps/<dia UTC>.jsonl, um minuto por linha do arquivo, no formato
      da organização ({"minuto_utc", "registros"}). Dia que já saiu da janela é comprimido (.jsonl.gz).
   2. monta a camada bruta da janela (os últimos MC_JANELA_MIN minutos): gps.csv, chegadas.csv (mesmo método do
-     gabarito da organização, scripts/chegadas_observadas.py), gtfs.json, jae.csv (da carga do Jaé) e relatos vazios
+     gabarito da organização, scripts/chegadas_observadas.py), gtfs.json, jae.csv (da carga do Jaé) e relatos.csv
+     (feedbacks do bot de WhatsApp da janela, já estruturados)
   3. roda as etapas 2 a 7 do pipeline (rodar.py --de 2) e troca a linha no schema vivo
 
 Na primeira volta, completa a janela com o histórico da API (ela guarda dias). Minuto que falha é tentado de novo
 na volta seguinte. O GTFS é recortado uma vez para as linhas (lake/vivo/gtfs/gtfs.zip).
 
 O Jaé não chega em tempo real (horas de atraso no BigQuery): entra pela carga pipeline/carga_jae.py, que grava
-lake/vivo/<linha>/bruto/jae/<dia>.csv. Relatos simulados não entram no ao vivo; o canal real é o bot (tela Cidadão).
+lake/vivo/<linha>/bruto/jae/<dia>.csv. Relatos simulados do replay não entram no ao vivo: os relatos daqui são os
+feedbacks do bot de WhatsApp (public.feedbacks), que a etapa 4 confere no GPS e liga aos alertas.
 
   python pipeline/ao_vivo.py                 # contínuo (serviço "coletor" do deploy)
   python pipeline/ao_vivo.py --uma-volta     # uma volta e sai
@@ -209,8 +211,71 @@ def gtfs_da_linha(linha, stops, seq):
     }
 
 
+# ---------------------------------------------------------------- relatos do bot
+# Vocabulário do bot (Valeu) e o do Monitor: aceita os dois.
+LOTADO = {"lotado", "cheio"}
+AR_RUIM = {"quebrado": "Ar-condicionado quebrado", "sem": "Ônibus sem ar", "sem_ar": "Ônibus sem ar"}
+ORIGENS_BOT = ("whatsapp", "simulado")          # conversa real e celular simulado do bot; simulado_replay fica no replay
+
+
+def feedbacks_janela(ini, fim):
+    """Feedbacks do bot de WhatsApp (public.feedbacks) dentro da janela, por linha. Banco fora do ar: segue sem relatos."""
+    import psycopg
+    from psycopg.rows import dict_row
+    import p6_carregar
+    try:
+        with psycopg.connect(p6_carregar._env(), row_factory=dict_row, connect_timeout=8) as con:
+            regs = con.execute(
+                """SELECT id, origem, extract(epoch FROM ts)::bigint AS t, ponto_id, ponto_nome, linha, onibus, tipo, lotacao,
+                          ar_condicionado, relato_livre, tags, atraso_min, contato
+                   FROM public.feedbacks WHERE origem = ANY(%s) AND ts >= to_timestamp(%s) AND ts < to_timestamp(%s)
+                   ORDER BY ts""", (list(ORIGENS_BOT), ini, fim + 60)).fetchall()
+    except Exception as e:
+        log(f"  feedbacks: banco indisponível ({str(e)[:80]})")
+        return {}
+    por = defaultdict(list)
+    for f in regs:
+        por[f["linha"]].append(f)
+    return por
+
+
+def relatos_do_bot(feedbacks):
+    """Cada feedback do bot vira um ou mais relatos já estruturados (a etapa 4 confere no GPS e liga aos alertas)."""
+    out = []
+    for f in feedbacks:
+        veic, ponto, livre = (f["onibus"] or "").upper(), f["ponto_nome"] or "", (f["relato_livre"] or "").strip()
+        tags = set(f["tags"] or [])
+        itens = []                                    # (sufixo, tipo_relato, texto)
+        if f["tipo"] == "atraso":
+            m = f" · {f['atraso_min']:.0f} min além da previsão" if f["atraso_min"] else ""
+            itens.append(("atr", "espera", f"Atraso no ponto {ponto}{m}"))
+        elif f["tipo"] == "abandono":
+            itens.append(("aba", "espera", f"Desistência da espera no ponto {ponto}"))
+        elif f["tipo"] == "nao_parou":
+            itens.append(("np", "nao_parou", f"{veic or 'Ônibus'} não parou no ponto {ponto}"))
+        elif f["tipo"] == "checkin":
+            cauda = f" · “{livre}”" if livre else ""
+            if "assedio" in tags:
+                itens.append(("ass", "assedio", livre or "Assédio a bordo"))
+            if f["lotacao"] in LOTADO or "superlotacao" in tags:
+                itens.append(("lot", "lotacao", f"Lotado · {veic}{cauda}"))
+            if f["ar_condicionado"] in AR_RUIM:
+                itens.append(("ar", "ar_condicionado", f"{AR_RUIM[f['ar_condicionado']]} · {veic}{cauda}"))
+            if "direcao_perigosa" in tags:
+                itens.append(("dir", "conducao", f"Direção perigosa · {veic}{cauda}"))
+        for suf, tipo, texto in itens:
+            out.append({
+                "id_relato": f"fb-{f['id']}-{suf}", "recebido_em": iso(f["t"]),
+                "canal": "whatsapp" if f["origem"] == "whatsapp" else "simulador", "contato": f["contato"] or "", "texto": texto,
+                "estruturado": json.dumps({
+                    "tipo_relato": tipo, "linha": f["linha"], "id_veiculo": "" if tipo == "espera" else veic,
+                    "stop_id": f["ponto_id"] or "", "ponto": ponto, "sentido": "",
+                    "espera_min": round(f["atraso_min"]) if f["atraso_min"] else None, "extrator": "bot-valeu"}, ensure_ascii=False)})
+    return out
+
+
 # ---------------------------------------------------------------- uma volta
-def montar_bruto(lake, gtfs_json, ch, g, ini, fim):
+def montar_bruto(lake, gtfs_json, ch, g, ini, fim, feedbacks=()):
     bruto = pasta(lake.dir, "bruto")
     gps, trilha = [], defaultdict(list)
     for m in sorted(x for x in lake.minutos if ini <= x < fim):
@@ -247,7 +312,8 @@ def montar_bruto(lake, gtfs_json, ch, g, ini, fim):
         grava_csv(os.path.join(bruto, "jae.csv"), jae)
     elif os.path.exists(os.path.join(bruto, "jae.csv")):
         os.remove(os.path.join(bruto, "jae.csv"))
-    grava_csv(os.path.join(bruto, "relatos.csv"), [], ["id_relato", "recebido_em", "canal", "contato", "texto"])
+    grava_csv(os.path.join(bruto, "relatos.csv"), relatos_do_bot(feedbacks),
+              ["id_relato", "recebido_em", "canal", "contato", "texto", "estruturado"])
     return len(gps), len(chegadas), len(jae)
 
 
@@ -317,9 +383,10 @@ def main():
         ini = fim - JANELA_MIN * 60
         t0 = time.time()
         baixar(lakes, ini, fim)
+        fbs = feedbacks_janela(ini, fim)
         for l, lk in lakes.items():
             lk.podar(ini)
-            n_gps, n_ch, n_jae = montar_bruto(lk, gtfs_json[l], ch, g, ini, fim)
+            n_gps, n_ch, n_jae = montar_bruto(lk, gtfs_json[l], ch, g, ini, fim, fbs.get(l, ()))
             if n_gps:
                 processar(l, ini, fim)
             else:

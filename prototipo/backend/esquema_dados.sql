@@ -183,6 +183,15 @@ CREATE TABLE IF NOT EXISTS decisoes (
   gravado_em      timestamptz NOT NULL DEFAULT now()
 );
 
+-- entrega do aviso publicado a quem relatou ou espera a linha (gravada pelo bot de WhatsApp)
+CREATE TABLE IF NOT EXISTS entregas_aviso (
+  id_evento     text PRIMARY KEY,
+  publicado_em  timestamptz NOT NULL,          -- decisoes.gravado_em do aviso entregue (aviso refeito = entrega nova)
+  canal         text NOT NULL DEFAULT 'whatsapp',
+  enviados      int NOT NULL,
+  entregue_em   timestamptz NOT NULL DEFAULT now()
+);
+
 -- ciclo de vida do alerta (uma linha por mudança, inclusive em lote)
 CREATE TABLE IF NOT EXISTS gestao_alertas (
   id           bigserial PRIMARY KEY,

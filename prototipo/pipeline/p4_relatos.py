@@ -9,7 +9,7 @@ No protótipo o passo 1 é feito por regras (extrator-regras-mock). No produto e
 transcreve o áudio. A função extrair() é o ponto de troca: mesma entrada, mesmos campos de saída.
 Por fim grava o eventos.csv final, no formato da trilha, com os eventos dos detectores e dos relatos.
 """
-import os, re, unicodedata
+import json, os, re, unicodedata
 from collections import defaultdict
 from comum import BRUTO, OURO, PRATA, COLUNAS_EVENTOS, dist_m, grava_csv, grava_json, hora_rio, iso, le_csv, le_json, ts
 
@@ -51,10 +51,31 @@ def _ultima_passagem(chegadas, stop_nome, t, sentido=""):
     return max(xs, key=lambda c: c["t"]) if xs else None
 
 
+def estruturado(bruto, pontos, sentido_do_ponto):
+    """Relato que já chega estruturado (bot de WhatsApp): mesmos campos de extrair(), sem passar pelo extrator de texto."""
+    x = json.loads(bruto)
+    sid = x.get("stop_id") or ""
+    if sid not in pontos:                                # ponto de outra linha ou fora do GTFS recortado
+        x["stop_id"] = ""
+    else:
+        x["ponto"] = pontos[sid]["nome"]
+        x["sentido"] = x.get("sentido") or sentido_do_ponto.get(sid, "")
+    return {"tipo_relato": x.get("tipo_relato") or "outro", "linha": x.get("linha") or "", "id_veiculo": x.get("id_veiculo") or "",
+            "stop_id": x["stop_id"], "ponto": x.get("ponto") or "", "sentido": x.get("sentido") or "",
+            "espera_min": x.get("espera_min"), "extrator": x.get("extrator") or "estruturado"}
+
+
 def conferir(r, ctx):
     t, x = r["t"], r["extraido"]
     if x["tipo_relato"] == "fora_de_escopo":
         return "fora_de_escopo", "Pergunta de atendimento, sem dado de operação."
+    if x["tipo_relato"] == "nao_parou" and x["stop_id"]:
+        ps = [c for c in ctx["chegadas"] if c["stop_id"] == x["stop_id"] and abs(c["t"] - t) <= 600
+              and (not x["id_veiculo"] or c["id_veiculo"] == x["id_veiculo"])]
+        if ps:
+            u = min(ps, key=lambda c: abs(c["t"] - t))
+            return "confirmado", f"{u['id_veiculo']} passou em {x['ponto']} às {hora_rio(u['t'])}."
+        return "nao_confirmado", f"Pelo GPS, sem passagem de {x['id_veiculo'] or ctx['linha']} em {x['ponto']} perto desse horário."
     if x["tipo_relato"] == "espera" and x["stop_id"]:
         u = _ultima_passagem(ctx["chegadas"], x["ponto"], t, x["sentido"])
         if not u:
@@ -136,10 +157,19 @@ def rodar(linha):
     ctx = {"chegadas": chegadas, "intervalos": intervalos, "por_veiculo": por_veiculo, "linha": linha}
     eventos = le_json(os.path.join(OURO, "eventos_detectores.json"))
 
+    # ponto que só um sentido atende: o sentido do relato sai do ponto
+    dest_ponto = defaultdict(set)
+    for shape, seq in gtfs.get("sequencias", {}).items():
+        for _, sid in seq:
+            dest_ponto[sid].add((gtfs["tracados"].get(shape) or {}).get("destino") or "")
+    sentido_do_ponto = {sid: next(iter(ds)) for sid, ds in dest_ponto.items() if len(ds) == 1}
+
     relatos = []
     for r in le_csv(os.path.join(BRUTO, "relatos.csv")):
         r["t"] = ts(r["recebido_em"])
-        r["extraido"] = extrair(r["texto"], pontos, linha, sorted({v["destino"] for v in gtfs["tracados"].values() if v["destino"]}))
+        bruto = r.pop("estruturado", "")
+        r["extraido"] = estruturado(bruto, pontos, sentido_do_ponto) if bruto else \
+            extrair(r["texto"], pontos, linha, sorted({v["destino"] for v in gtfs["tracados"].values() if v["destino"]}))
         sid = r["extraido"]["stop_id"]
         r["lat"], r["lon"] = (pontos[sid]["lat"], pontos[sid]["lon"]) if sid else (None, None)
         if r["lat"] is None and r["extraido"]["id_veiculo"]:          # posição do veículo citado
@@ -165,7 +195,7 @@ def rodar(linha):
                  "descricao": f"Assédio · {v or 'linha ' + linha}"
                               + (f" · sentido {r['extraido']['sentido']}" if r["extraido"]["sentido"] else ""),
                  "evidencia": f"relato {r['id_relato']} ({r['canal']}) às {hora_rio(r['t'])}; GPS: {r['nota']}",
-                 "confianca": 0.7 if r["conferencia"] == "confirmado" else 0.5, "modelo_detector": f"relato-cidadao+{EXTRATOR}",
+                 "confianca": 0.7 if r["conferencia"] == "confirmado" else 0.5, "modelo_detector": f"relato-cidadao+{r['extraido']['extrator']}",
                  "sentido": r["extraido"]["sentido"], "lat": r["lat"], "lon": r["lon"], "veiculos": [v] if v else [],
                  "metricas": {}, "relatos": [r["id_relato"]], "dado_sensivel": True}
             eventos.append(e); r["evento"] = e
@@ -175,9 +205,29 @@ def rodar(linha):
                  "descricao": {"ar_condicionado": f"Ar-condicionado desligado · {v}",
                                "conducao": f"Direção perigosa · {v}"}[tr],
                  "evidencia": f"relato {r['id_relato']} ({r['canal']}) às {hora_rio(r['t'])}; GPS: {r['nota']}",
-                 "confianca": 0.55, "modelo_detector": f"relato-cidadao+{EXTRATOR}", "sentido": "",
+                 "confianca": 0.55, "modelo_detector": f"relato-cidadao+{r['extraido']['extrator']}", "sentido": "",
                  "lat": r["lat"], "lon": r["lon"], "veiculos": [v], "metricas": {}, "relatos": [r["id_relato"]]}
             eventos.append(e); r["evento"] = e
+    # não parou no ponto: só vira alerta com a passagem do veículo confirmada no GPS; relatos do mesmo veículo e ponto somam
+    np = {}
+    for r in sorted(relatos, key=lambda r: r["t"]):
+        x = r["extraido"]
+        if x["tipo_relato"] != "nao_parou" or r["conferencia"] != "confirmado":
+            continue
+        v = x["id_veiculo"] or r["nota"].split(" ")[0]
+        e = np.get((v, x["stop_id"]))
+        if e and r["t"] - e["detectado_em"] <= 900:
+            e["relatos"].append(r["id_relato"]); e["confianca"] = round(min(0.9, e["confianca"] + 0.15), 2)
+            e["metricas"]["relatos"] = len(e["relatos"]); r["evento"] = e
+            continue
+        e = {"detectado_em": r["t"] + 30, "tipo": "nao_parou", "servico": linha, "id_veiculo": v, "stop_id": x["stop_id"],
+             "descricao": f"Não parou no ponto · {v} · {x['ponto']}",
+             "evidencia": f"relato {r['id_relato']} ({r['canal']}) às {hora_rio(r['t'])}; GPS: {r['nota']}",
+             "confianca": 0.6, "modelo_detector": f"relato-cidadao+{x['extrator']}", "sentido": x["sentido"],
+             "lat": r["lat"], "lon": r["lon"], "veiculos": [v], "metricas": {"relatos": 1}, "relatos": [r["id_relato"]]}
+        np[(v, x["stop_id"])] = e
+        eventos.append(e); r["evento"] = e
+
     for sentido, rs in lot.items():
         rs.sort(key=lambda r: r["t"])
         # relatos de lotação no mesmo sentido dentro de 60 min formam um evento; ele nasce no 2º relato
@@ -186,7 +236,7 @@ def rodar(linha):
             e = {"detectado_em": ult["t"] + 30, "tipo": "lotacao", "servico": linha, "id_veiculo": "", "stop_id": ult["extraido"]["stop_id"],
                  "descricao": f"Lotação · sentido {sentido} · {len(rs)} relatos · {hora_rio(rs[0]['t'])} a {hora_rio(ult['t'])}",
                  "evidencia": "relatos " + ", ".join(f"{r['id_relato']} em {r['extraido']['ponto'] or '?'} às {hora_rio(r['t'])}" for r in rs),
-                 "confianca": round(min(0.85, 0.35 + 0.2 * len(rs)), 2), "modelo_detector": f"relato-cidadao+{EXTRATOR}",
+                 "confianca": round(min(0.85, 0.35 + 0.2 * len(rs)), 2), "modelo_detector": f"relato-cidadao+{ult['extraido']['extrator']}",
                  "sentido": sentido, "lat": ult["lat"], "lon": ult["lon"], "veiculos": [], "metricas": {"relatos": len(rs)},
                  "relatos": [r["id_relato"] for r in rs]}
             eventos.append(e)

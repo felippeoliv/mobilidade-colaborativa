@@ -59,6 +59,14 @@ CATALOGO = {
                   ("publicar_aviso", "Aviso aos pontos não atendidos"),
                   ("abrir_fiscalizacao", "Fiscalização de desvio não autorizado")],
     },
+    "nao_parou": {
+        "nome": "Não parou no ponto", "categoria": "Rota", "prioridade": "P3", "sla_min": 30, "horizonte": "tatico",
+        "responsaveis": ["operadora", "fiscalizacao"], "aviso_publico": "nao",
+        "acoes": [("avisar_operadora", "Notificação à operadora · veículo, ponto e horário"),
+                  ("checar_passagem", "Conferência da passagem no GPS"),
+                  ("abrir_fiscalizacao", "Fiscalização em caso de reincidência")],
+        "nota": "Relato de quem estava no ponto · passagem do veículo confirmada no GPS.",
+    },
     "sem_tracado": {
         "nome": "Sem traçado", "categoria": "Dados do GPS", "prioridade": "P3", "sla_min": 30, "horizonte": "tatico",
         "responsaveis": ["operadora", "dados"], "aviso_publico": "nao",
