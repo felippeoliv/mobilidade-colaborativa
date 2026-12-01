@@ -1,4 +1,4 @@
-"""Etapa 2, camada prata: limpa, padroniza e cruza as fontes.
+"""Etapa 2, camada prata: limpa, padroniza e prepara as camadas para as regras do Crivo.
 
 Saídas:
   prata/posicoes.csv    uma posição por veículo por minuto, já com distância e progresso no traçado

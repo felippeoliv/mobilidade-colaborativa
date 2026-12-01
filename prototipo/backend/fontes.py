@@ -5,6 +5,7 @@ o comum (catálogo, acesso, feedbacks) fica no public. Sem dependências: o pipe
   vivo    schema vivo     GPS ao vivo da SMTR, janela móvel recalculada a cada minuto (pipeline/ao_vivo.py)
 
 O schema historico (esquema_historico.sql) não é fonte da tela: acumula o que passou pela janela do ao vivo.
+O schema ontologia (esquema_ontologia.sql) são visões por entidade sobre os outros, para agentes e análises.
 """
 import os
 
@@ -45,3 +46,5 @@ def aplicar_esquema(con):
     con.execute(f"SET search_path TO {HISTORICO}, public")
     con.execute(historico)
     con.execute("SET search_path TO public")
+    with open(os.path.join(AQUI, "esquema_ontologia.sql"), encoding="utf-8") as f:
+        con.execute(f.read())                     # visões por entidade, para agentes e análises (backend/ontologia.py)

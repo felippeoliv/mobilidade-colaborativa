@@ -28,6 +28,14 @@ Acesso: tudo exige sessão (cookie mc_sessao), menos /login e /api/login. O oper
 
 Exportação no formato da trilha: GET /api/export/eventos.csv, /api/export/decisoes.csv, /api/export/gestao.csv
 
+Crivo (o motor: camadas de dado e regras, registro em pipeline/crivo.py):
+  GET  /api/crivo                     camadas com a última leitura, regras com a natureza, feeds e chuva agora
+  GET  /api/ontologia                 entidades, relações e colunas (backend/ontologia.py)
+  POST /mcp                           porta dos agentes (MCP), com Authorization: Bearer <MCP_TOKEN>
+
+Público, sem login (backend/gtfs_rt.py): GET /gtfs-rt, /gtfs-rt/vehicle-positions, /gtfs-rt/trip-updates,
+/gtfs-rt/service-alerts (GTFS-Realtime em Protocol Buffers; ?formato=json para conferir)
+
 Fonte dos dados (backend/fontes.py): header X-Fonte ou ?fonte= com vivo (GPS ao vivo, schema vivo) ou replay
 (21/11, schema public). Sem nada, replay. Usuários, sessões, catálogo e feedbacks são os mesmos nas duas.
 """
@@ -47,7 +55,8 @@ from pydantic import BaseModel
 from backend.seguranca import conferir, hash_token, novo_token
 from backend.fontes import FONTES, PADRAO, aplicar_esquema, search_path
 from backend import feedbacks as fb
-import hmac
+from backend import gtfs_rt, ontologia
+import hmac, importlib.util
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(RAIZ, "web")
@@ -82,8 +91,8 @@ def conexao():
 
 COOKIE = "mc_sessao"
 SESSAO_HORAS = 12
-LIVRES = {"/login", "/login.html", "/api/login", "/api/saude", "/app.css"}
-PREFIXOS_LIVRES = ("/fontes/", "/marca/")
+LIVRES = {"/login", "/login.html", "/api/login", "/api/saude", "/app.css", "/gtfs-rt", "/mcp"}   # /mcp confere o próprio token
+PREFIXOS_LIVRES = ("/fontes/", "/marca/", "/gtfs-rt/")
 
 
 def usuario_da_sessao(request: Request):
@@ -174,7 +183,8 @@ TRANSPARENCIA = {
         {"rotulo": "GPS", "texto": "SMTR · ao vivo · a cada minuto"},
         {"rotulo": "Embarques", "texto": "Jaé · carga no lake · horas de atraso"},
         {"rotulo": "Relatos", "texto": "bot de WhatsApp · conferência no GPS"},
-        {"rotulo": "Detecção e triagem", "texto": "regras · limiares do histórico e GTFS"},
+        {"rotulo": "Chuva", "texto": "Alerta Rio · 33 estações · a cada 5 min"},
+        {"rotulo": "Detecção e triagem", "texto": "Crivo · regras e limiares do histórico e GTFS"},
     ],
 }
 
@@ -301,13 +311,14 @@ def frota_veiculo(linha: str, id_veiculo: str):
 SQL_ALERTAS = """
 SELECT e.id_evento, e.linha, e.tipo, extract(epoch FROM e.detectado_em)::bigint AS detectado_em, e.id_veiculo, e.stop_id,
        p.nome AS ponto, e.descricao, e.evidencia, e.confianca, e.modelo_detector, e.destino, e.sentido,
-       ST_Y(e.geom) AS lat, ST_X(e.geom) AS lon, e.veiculos, e.metricas, e.dado_sensivel,
+       ST_Y(e.geom) AS lat, ST_X(e.geom) AS lon, e.veiculos, e.metricas, e.dado_sensivel, e.contexto,
        to_jsonb(tr) - 'id_evento' AS triagem,
        (SELECT count(*) FROM relatos r WHERE r.id_evento = e.id_evento) AS n_relatos,
        (SELECT to_jsonb(g) FROM (SELECT estado, responsavel, acao, nota, operador, extract(epoch FROM quando)::bigint AS quando
                                  FROM gestao_alertas g WHERE g.id_evento = e.id_evento ORDER BY g.id DESC LIMIT 1) g) AS gestao,
        (SELECT extract(epoch FROM min(quando))::bigint FROM gestao_alertas g WHERE g.id_evento = e.id_evento) AS primeira_acao,
-       (SELECT to_jsonb(d) FROM (SELECT decisao_humana, operador, extract(epoch FROM decidido_em)::bigint AS decidido_em, texto_final
+       (SELECT to_jsonb(d) FROM (SELECT decisao_humana, operador, extract(epoch FROM decidido_em)::bigint AS decidido_em, texto_final,
+                                        nivel_comunicacao
                                  FROM decisoes d WHERE d.id_evento = e.id_evento) d) AS decisao,
        (SELECT to_jsonb(x) FROM (SELECT x.canal, x.enviados, extract(epoch FROM x.entregue_em)::bigint AS entregue_em
                                  FROM entregas_aviso x JOIN decisoes d USING (id_evento)
@@ -445,6 +456,7 @@ def bot_avisos(desde: int = 0):
                                  WHERE lp.linha = e.linha AND t.sentido = e.sentido), '{}') AS pontos
                 FROM decisoes d JOIN eventos e USING (id_evento) LEFT JOIN pontos p ON p.stop_id = e.stop_id
                 WHERE d.texto_final IS NOT NULL AND d.decisao_humana IN ('aceitou', 'ajustou')
+                  AND coalesce(d.nivel_comunicacao, 'ativa') = 'ativa'        -- genérica fica só no feed público (GTFS-Realtime)
                   AND d.gravado_em > to_timestamp(%s) AND d.gravado_em > now() - interval '30 min'
                   AND NOT EXISTS (SELECT 1 FROM entregas_aviso x WHERE x.id_evento = d.id_evento AND x.publicado_em = d.gravado_em)
                 ORDER BY d.gravado_em""", (desde,))
@@ -510,14 +522,15 @@ class Decisao(BaseModel):
     decisao_humana: Optional[str] = None
     decidido_em: Optional[int] = None
     texto_final: Optional[str] = ""
+    nivel_comunicacao: Optional[str] = None     # generica (feed público) | ativa (feed e WhatsApp); vazio = o nível sugerido
 
 
 @app.post("/api/decisoes")
 def decisoes(d: Decisao, request: Request):
     operador = request.state.usuario["nome"]
     with conexao() as c:
-        r = c.execute("""SELECT t.aviso_publico FROM eventos e JOIN alerta_tipos t USING (tipo) JOIN triagem USING (id_evento)
-                         WHERE e.id_evento = %s""", (d.id_evento,)).fetchone()
+        r = c.execute("""SELECT t.aviso_publico, tr.nivel_comunicacao FROM eventos e JOIN alerta_tipos t USING (tipo)
+                         JOIN triagem tr USING (id_evento) WHERE e.id_evento = %s""", (d.id_evento,)).fetchone()
         if not r:
             raise HTTPException(400, "alerta sem triagem")
         if d.decisao_humana is None:
@@ -527,11 +540,19 @@ def decisoes(d: Decisao, request: Request):
             raise HTTPException(400, "decisao_humana deve ser aceitou, ajustou ou rejeitou")
         if d.texto_final and r["aviso_publico"] == "proibido":
             raise HTTPException(400, "aviso público vedado para o tipo")
+        if d.nivel_comunicacao not in (None, "", "generica", "ativa"):
+            raise HTTPException(400, "nivel_comunicacao deve ser generica ou ativa")
+        # nível aprovado: o escolhido pelo operador; sem escolha, o sugerido (ativa quando a triagem não sugeriu aviso)
+        nivel = None
+        if d.texto_final and d.decisao_humana != "rejeitou":
+            nivel = d.nivel_comunicacao or (r["nivel_comunicacao"] if r["nivel_comunicacao"] in ("generica", "ativa") else "ativa")
         quando = datetime.fromtimestamp(d.decidido_em, timezone.utc) if d.decidido_em else datetime.now(timezone.utc)
-        c.execute("""INSERT INTO decisoes (id_evento, decisao_humana, operador, decidido_em, texto_final) VALUES (%s,%s,%s,%s,%s)
+        c.execute("""INSERT INTO decisoes (id_evento, decisao_humana, operador, decidido_em, texto_final, nivel_comunicacao)
+                     VALUES (%s,%s,%s,%s,%s,%s)
                      ON CONFLICT (id_evento) DO UPDATE SET decisao_humana = EXCLUDED.decisao_humana, operador = EXCLUDED.operador,
-                       decidido_em = EXCLUDED.decidido_em, texto_final = EXCLUDED.texto_final, gravado_em = now()""",
-                  (d.id_evento, d.decisao_humana, operador, quando, d.texto_final or None))
+                       decidido_em = EXCLUDED.decidido_em, texto_final = EXCLUDED.texto_final,
+                       nivel_comunicacao = EXCLUDED.nivel_comunicacao, gravado_em = now()""",
+                  (d.id_evento, d.decisao_humana, operador, quando, d.texto_final or None, nivel))
     return {"ok": True}
 
 
@@ -568,10 +589,12 @@ def export_eventos():
 def export_decisoes():
     rows = q(f"""SELECT d.id_evento, to_char(t.avaliado_em AT TIME ZONE 'UTC', '{ISO}') AS avaliado_em, t.modelo_triagem, t.confianca_triagem,
                         t.recomendacao, t.texto_sugerido, t.justificativa, d.decisao_humana, d.operador,
-                        to_char(d.decidido_em AT TIME ZONE 'UTC', '{ISO}') AS decidido_em, d.texto_final
+                        to_char(d.decidido_em AT TIME ZONE 'UTC', '{ISO}') AS decidido_em, d.texto_final,
+                        t.nivel_comunicacao AS nivel_sugerido, d.nivel_comunicacao AS nivel_aprovado
                  FROM decisoes d JOIN triagem t USING (id_evento) ORDER BY d.id_evento""")
     return _csv(rows, ["id_evento", "avaliado_em", "modelo_triagem", "confianca_triagem", "recomendacao", "texto_sugerido",
-                       "justificativa", "decisao_humana", "operador", "decidido_em", "texto_final"], "decisoes.csv")
+                       "justificativa", "decisao_humana", "operador", "decidido_em", "texto_final", "nivel_sugerido",
+                       "nivel_aprovado"], "decisoes.csv")
 
 
 @app.get("/api/export/gestao.csv")
@@ -584,6 +607,50 @@ def export_gestao():
 @app.get("/api/saude")
 def saude():
     return {"ok": True, "banco": q("SELECT now() AS agora")[0]["agora"].isoformat()}
+
+
+# ---------------------------------------------------------------- Crivo, ontologia e GTFS-Realtime
+def _registro_crivo():
+    spec = importlib.util.spec_from_file_location("crivo", os.path.join(RAIZ, "pipeline", "crivo.py"))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+CRIVO = _registro_crivo()
+resumo_feeds = gtfs_rt.montar(app, pool)
+ontologia.montar(app, pool)
+
+
+@app.get("/api/crivo")
+def api_crivo():
+    """O motor por dentro: camadas com a última leitura, regras com a natureza e quantos alertas da fonte cada uma gerou,
+    feeds GTFS-Realtime e a chuva agora."""
+    ult = q("""SELECT (SELECT extract(epoch FROM max(minuto))::bigint FROM vivo.estado_minuto WHERE estado IN ('em_viagem','sem_tracado','garagem')) AS gps,
+                      (SELECT extract(epoch FROM max(carregado_em))::bigint FROM vivo.linhas) AS gtfs,
+                      (SELECT extract(epoch FROM max(t))::bigint FROM vivo.embarques) AS jae,
+                      (SELECT extract(epoch FROM max(ts))::bigint FROM feedbacks WHERE origem = 'whatsapp') AS relatos,
+                      (SELECT extract(epoch FROM max(lido_em))::bigint FROM contexto_chuva) AS chuva,
+                      (SELECT extract(epoch FROM max(gravado_em))::bigint FROM vivo.decisoes) AS decisoes""")[0]
+    camadas = [{**c, "grupo_nome": CRIVO.GRUPOS.get(c["grupo"], c["grupo"]), "ultima": ult.get(c["id"])}
+               for c in q("SELECT * FROM crivo_camadas ORDER BY ordem")]
+    usos = {}
+    for r in q("SELECT modelo_detector AS m, count(*) AS n FROM eventos GROUP BY 1 UNION ALL SELECT modelo_triagem, count(*) FROM triagem GROUP BY 1"):
+        for k in CRIVO.regras_do_modelo(r["m"]):
+            usos[k] = usos.get(k, 0) + r["n"]
+    for chave, regra in (("retro", "retro-decisoes-v1"), ("llm", "parecer-llm-v1")):
+        usos[regra] = q("SELECT count(*) AS n FROM triagem WHERE parecer ? %s", (chave,))[0]["n"]
+    usos["comunicacao-v1"] = q("SELECT count(*) AS n FROM triagem WHERE nivel_comunicacao IN ('generica','ativa')")[0]["n"]
+    usos["contexto-chuva-v1"] = q("""SELECT count(*) AS n FROM eventos
+                                     WHERE tipo = 'chuva' OR contexto->'chuva'->>'nivel' IN ('moderada','forte','muito_forte')""")[0]["n"]
+    regras = [{**r, "etapa_nome": CRIVO.ETAPAS.get(r["etapa"], r["etapa"]), "alertas": usos.get(r["id"])}
+              for r in q("SELECT * FROM crivo_regras ORDER BY ordem")]
+    chuva = q("""SELECT estacao, extract(epoch FROM lido_em)::bigint AS lido_em, ST_Y(geom) AS lat, ST_X(geom) AS lon, m15, h01, h24,
+                        round(greatest(h01, 4 * m15)::numeric, 1)::float AS mm_h
+                 FROM contexto_chuva WHERE lido_em = (SELECT max(lido_em) FROM contexto_chuva) ORDER BY greatest(h01, 4 * m15) DESC, h24 DESC""")
+    dec = q("SELECT count(*) AS n, count(*) FILTER (WHERE decisao_humana = 'aceitou') AS mantidas FROM decisoes")[0]
+    return {"nome": CRIVO.NOME, "lema": CRIVO.LEMA, "camadas": camadas, "regras": regras, "feeds": resumo_feeds(), "chuva": chuva,
+            "decisoes": dec, "agentes": {"mcp": bool(os.environ.get("MCP_TOKEN")), "url": "/mcp", "entidades": len(ontologia.ENTIDADES)}}
 
 
 # ---------------------------------------------------------------- front

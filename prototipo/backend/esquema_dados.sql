@@ -32,6 +32,9 @@ CREATE TABLE IF NOT EXISTS tracados (
   geom          geometry(LineString, 4326) NOT NULL
 );
 CREATE INDEX IF NOT EXISTS tracados_linha ON tracados (linha);
+-- chaves do GTFS para o feed GTFS-Realtime
+ALTER TABLE linhas ADD COLUMN IF NOT EXISTS route_id text;
+ALTER TABLE tracados ADD COLUMN IF NOT EXISTS trip_id text;       -- viagem do GTFS que usa o traçado (linha por frequência)
 
 CREATE TABLE IF NOT EXISTS pontos (
   stop_id  text PRIMARY KEY,
@@ -135,6 +138,7 @@ CREATE TABLE IF NOT EXISTS eventos (
   metricas         jsonb NOT NULL DEFAULT '{}',
   dado_sensivel    boolean NOT NULL DEFAULT false
 );
+ALTER TABLE eventos ADD COLUMN IF NOT EXISTS contexto jsonb NOT NULL DEFAULT '{}';   -- camadas de contexto no lugar e na hora (chuva)
 CREATE INDEX IF NOT EXISTS eventos_linha ON eventos (linha, detectado_em);
 
 CREATE TABLE IF NOT EXISTS triagem (
@@ -155,6 +159,9 @@ CREATE TABLE IF NOT EXISTS triagem (
   responsavel_sugerido  text,
   acoes_sugeridas       text[] NOT NULL DEFAULT '{}'
 );
+
+ALTER TABLE triagem ADD COLUMN IF NOT EXISTS nivel_comunicacao text;                  -- nenhuma | generica | ativa
+ALTER TABLE triagem ADD COLUMN IF NOT EXISTS parecer jsonb NOT NULL DEFAULT '{}';    -- {retro, llm}: regras não determinísticas
 
 CREATE TABLE IF NOT EXISTS relatos (
   id_relato     text PRIMARY KEY,
@@ -182,6 +189,8 @@ CREATE TABLE IF NOT EXISTS decisoes (
   texto_final     text,
   gravado_em      timestamptz NOT NULL DEFAULT now()
 );
+
+ALTER TABLE decisoes ADD COLUMN IF NOT EXISTS nivel_comunicacao text;   -- nível aprovado: generica (feed público) | ativa (feed e WhatsApp)
 
 -- entrega do aviso publicado a quem relatou ou espera a linha (gravada pelo bot de WhatsApp)
 CREATE TABLE IF NOT EXISTS entregas_aviso (

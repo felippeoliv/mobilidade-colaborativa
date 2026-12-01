@@ -25,6 +25,44 @@ CREATE TABLE IF NOT EXISTS alerta_tipos (
   responsaveis   text[] NOT NULL            -- ids, o primeiro é o sugerido
 );
 
+-- ---------- Crivo: registro do motor (pipeline/crivo.py grava) ----------
+CREATE TABLE IF NOT EXISTS crivo_camadas (
+  id         text PRIMARY KEY,
+  ordem      int  NOT NULL,
+  nome       text NOT NULL,
+  grupo      text NOT NULL,                 -- planejamento | operacao | demanda | cidadao | contexto | operador
+  origem     text NOT NULL,
+  cadencia   text NOT NULL,
+  latencia   text NOT NULL,
+  situacao   text NOT NULL CHECK (situacao IN ('ativa','carga','prevista')),
+  entidades  text[] NOT NULL DEFAULT '{}'   -- entidades da ontologia que a camada alimenta
+);
+
+CREATE TABLE IF NOT EXISTS crivo_regras (
+  id             text PRIMARY KEY,          -- o mesmo texto de eventos.modelo_detector e triagem.modelo_triagem
+  ordem          int  NOT NULL,
+  nome           text NOT NULL,
+  etapa          text NOT NULL,             -- preparo | deteccao | contexto | escuta | conferencia | triagem
+  natureza       text NOT NULL CHECK (natureza IN ('deterministica','nao_deterministica')),
+  metodo         text NOT NULL CHECK (metodo IN ('regra','llm','aprendizado')),
+  situacao       text NOT NULL CHECK (situacao IN ('ativa','desligada')),
+  camadas        text[] NOT NULL DEFAULT '{}',
+  produz         text[] NOT NULL DEFAULT '{}',
+  descricao      text NOT NULL,
+  atualizado_em  timestamptz NOT NULL DEFAULT now()
+);
+
+-- ---------- contexto da cidade ----------
+-- chuva: uma linha por estação do Alerta Rio e leitura (a cada 5 min); o coletor acumula
+CREATE TABLE IF NOT EXISTS contexto_chuva (
+  estacao  text NOT NULL,
+  lido_em  timestamptz NOT NULL,
+  geom     geometry(Point, 4326) NOT NULL,
+  m05      real, m15 real, h01 real, h04 real, h24 real, h96 real,     -- mm acumulados em 5 e 15 min, 1, 4, 24 e 96 h
+  PRIMARY KEY (estacao, lido_em)
+);
+CREATE INDEX IF NOT EXISTS contexto_chuva_tempo ON contexto_chuva (lido_em);
+
 -- ---------- acesso ----------
 -- senha em scrypt (hashlib do Python): "scrypt$<n>$<r>$<p>$<sal hex>$<hash hex>". Usuários criados por backend/usuarios.py.
 CREATE TABLE IF NOT EXISTS usuarios (

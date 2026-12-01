@@ -5,7 +5,7 @@
  "nota": "Detectores e triagem são regras, com limiares do histórico e do GTFS. O bot interpreta a mensagem do cidadão com LLM.",
  "conteudo": {"etapas": [
    {"id": "ingerir", "rotulo": "Ingerir", "bullets": ["GPS da SMTR e GTFS", "Embarques do Jaé", "Relatos do cidadão"]},
-   {"id": "cruzar", "rotulo": "Cruzar", "bullets": ["Posição por veículo e minuto", "Distância ao traçado", "Intervalo por ponto"]},
+   {"id": "cruzar", "rotulo": "Preparar", "bullets": ["Posição por veículo e minuto", "Distância ao traçado", "Intervalo por ponto"]},
    {"id": "detectar", "rotulo": "Detectar", "bullets": ["Comboio e intervalo longo", "Desvio e sem traçado", "GPS mudo"]},
    {"id": "relatos", "rotulo": "Conferir relatos", "bullets": ["Extrair tipo, local e veículo", "Conferir no GPS", "Ligar a um evento"]},
    {"id": "triar", "rotulo": "Triar", "bullets": ["Confiança e avisar ou não", "Texto e ação sugerida", "Prioridade e prazo do catálogo"]},

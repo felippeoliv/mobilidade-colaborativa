@@ -80,10 +80,18 @@ CATALOGO = {
         "acoes": [("pedir_manutencao", "Manutenção do rastreador"),
                   ("usar_validador", "GPS do validador Jaé como reserva")],
     },
+    "chuva": {
+        "nome": "Chuva forte", "categoria": "Clima", "prioridade": "P3", "sla_min": 15, "horizonte": "tatico",
+        "responsaveis": ["cco", "operadora"], "aviso_publico": "sim",
+        "acoes": [("publicar_aviso", "Aviso de lentidão na linha"),
+                  ("monitorar_intervalo", "Monitoramento dos intervalos e da velocidade"),
+                  ("checar_alagamento", "Conferência de alagamento no traçado com o COR")],
+        "nota": "Camada de contexto · explica atrasos e desvios na área.",
+    },
     "lotacao": {
         "nome": "Lotação", "categoria": "Lotação", "prioridade": "P3", "sla_min": 60, "horizonte": "estrategico",
         "responsaveis": ["planejamento", "operadora"], "aviso_publico": "nao",
-        "acoes": [("cruzar_jae", "Cruzamento com embarques do Jaé"),
+        "acoes": [("conferir_jae", "Conferência com os embarques do Jaé"),
                   ("propor_reforco", "Reforço de frota no sentido e na faixa horária"),
                   ("rever_quadro", "Revisão do quadro de horários")],
         "nota": "Tratamento estratégico · agrupamento por linha, sentido e faixa horária.",
@@ -104,7 +112,8 @@ def prioridade(e, relatos_confirmados=0):
     """Prioridade do evento: parte do padrão do tipo e sobe um nível com evidência forte."""
     base = CATALOGO[e["tipo"]]["prioridade"]
     n = ORDEM_PRIORIDADE[base]
-    if n > 1 and (relatos_confirmados >= 2 or (e["tipo"] == "buraco" and e["metricas"].get("maior_intervalo_s", 0) >= 25 * 60)):
+    if n > 1 and (relatos_confirmados >= 2 or (e["tipo"] == "buraco" and e["metricas"].get("maior_intervalo_s", 0) >= 25 * 60)
+                  or (e["tipo"] == "chuva" and e["metricas"].get("nivel") == "muito_forte")):
         n -= 1
     return f"P{n}"
 

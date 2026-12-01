@@ -1,16 +1,23 @@
-"""Etapa 5: agente de triagem. Avalia cada evento, dá confiança e sugere se vale avisar o público.
+"""Etapa 7: triagem. Avalia cada alerta, dá confiança, sugere se vale avisar o público e em que nível.
 
-A trilha pede que a triagem não seja o mesmo modelo que detectou. Aqui os detectores são regras e a
-triagem do protótipo também é por regras (triagem-regras-v1), seguindo o catálogo de alertas e as faixas calibradas.
-No produto, triar() é trocada por uma chamada a um LLM que recebe o mesmo pacote (evento, eventos
-relacionados, relatos e números da linha) e devolve os mesmos campos. O operador decide na tela.
+Quatro regras do Crivo (pipeline/crivo.py), nesta ordem:
+  triagem-regras-v1   determinística: confiança, recomendação, texto e ação por tipo, com o contexto do alerta (chuva)
+  comunicacao-v1      determinística: nível de comunicação (nenhuma, genérica ou ativa)
+  retro-decisoes-v1   aprendida: a confiança do tipo é ajustada pelo quanto o operador manteve as recomendações
+                      anteriores (bruto/retro.json, gravado pelo coletor; a partir de 5 decisões do tipo)
+  parecer-llm-v1      modelo de linguagem, diferente do detector: segunda leitura da recomendação (pipeline/llm.py;
+                      desligada sem MC_LLM_URL). Informa o operador, não muda a recomendação.
 
-Saída: ouro/triagem.json, com as colunas de decisoes.csv até justificativa, mais acao_operacional
-e relacionados (eventos que provavelmente têm a mesma causa).
+A trilha pede que a triagem não seja o mesmo modelo que detectou: os detectores são regras de GPS; a triagem é outro
+conjunto de regras e, quando ligado, um modelo de linguagem. O operador decide na tela.
+
+Saídas: ouro/triagem.json (colunas de decisoes.csv até justificativa, mais ação, relacionados, nível de comunicação e
+parecer) e ouro/eventos_detalhe.json regravado com o contexto de cada alerta.
 """
 import os
+import contexto, llm
 from catalogo_alertas import CATALOGO, prioridade
-from comum import OURO, grava_json, hora_rio, iso, le_json
+from comum import BRUTO, OURO, grava_json, hora_rio, iso, le_json
 
 MODELO = "triagem-regras-v1"
 
@@ -66,7 +73,7 @@ def triar(e, eventos, relatos):
             f"Registro da viagem de {e['id_veiculo']} pela operadora"
     if e["tipo"] == "lotacao":
         return min(0.85, base), "nao_avisar", "", (
-            f"{m['relatos']} relatos independentes · mesmo sentido · confirmação via Jaé (com atraso)"), "Reforço de frota no sentido e horário · cruzamento com Jaé"
+            f"{m['relatos']} relatos independentes · mesmo sentido · confirmação via Jaé (com atraso)"), "Reforço de frota no sentido e horário · conferência com o Jaé"
     if e["tipo"] == "assedio":
         loc = "veículo identificado e posição no GPS" if e["veiculos"] and e["lat"] is not None else "veículo não identificado"
         return (0.85 if e["veiculos"] else 0.6, "nao_avisar", "",
@@ -83,25 +90,101 @@ def triar(e, eventos, relatos):
     if e["tipo"] == "conducao":
         return 0.5, "nao_avisar", "", "Segurança · sem aviso público", \
             f"Fiscalização · {e['id_veiculo']} · {hora_rio(e['detectado_em'])}"
+    if e["tipo"] == "chuva":
+        local = f"{contexto.ROTULO[m['nivel']]} na região de {m['estacao']}"
+        if m.get("encerrada"):
+            return 0.9, "nao_avisar", "", f"Chuva encerrada · última leitura forte às {hora_rio(m['ultima_leitura'])}", "Monitoramento"
+        return (0.9, "avisar", f"Linha {e['servico']}: {local}. As viagens podem atrasar.",
+                f"{m['mm_h']:.0f} mm/h na estação {m['estacao']} · {m['pontos_na_area']} pontos da linha na área",
+                "Monitoramento dos intervalos e da velocidade da linha")
     return 0.3, "nao_avisar", "", "Tipo sem regra de triagem", ""
 
 
+def com_contexto(e, conf, rec, texto, just, acao):
+    """O contexto entra na leitura do alerta: chuva moderada ou mais aparece na justificativa; chuva forte muda a causa."""
+    ch = (e.get("contexto") or {}).get("chuva")
+    if not ch or e["tipo"] == "chuva" or ch["nivel"] in ("sem_chuva", "fraca"):
+        return conf, rec, texto, just, acao
+    if contexto.forte(ch["nivel"]):
+        if e["tipo"] == "buraco" and texto:
+            texto = texto.replace("ônibus com atraso.", "ônibus com atraso por causa da chuva.")
+        if e["tipo"] == "desvio" and just.startswith("Veículo único"):          # sozinho e com chuva forte: alagamento é mais provável que erro
+            conf, just, acao = e["confianca"], "Veículo único · sem relato · desvio por alagamento possível", "Confirmação do motivo com a operadora"
+    return conf, rec, texto, just + " · " + contexto.frase_chuva(ch), acao
+
+
+def nivel_comunicacao(e, rec, n_rel):
+    """Genérica: aviso da linha no feed público. Ativa: mensagem a quem relatou e a quem espera no sentido afetado."""
+    if rec != "avisar":
+        return "nenhuma"
+    m = e["metricas"]
+    if e["tipo"] != "chuva" and (n_rel or (e["tipo"] == "buraco" and m.get("maior_intervalo_s", 0) >= 25 * 60)
+                                 or (e["tipo"] == "desvio" and m.get("concordantes", 0) >= 2)):
+        return "ativa"
+    return "generica"
+
+
+RETRO_MIN, RETRO_META, RETRO_PESO = 5, 0.85, 8
+
+
+def retro(tipo, historico):
+    """Fator de confiança do tipo pelas decisões do operador: taxa de recomendações mantidas, puxada para a meta de 85%
+    enquanto há poucas decisões. Entre 0,7 e 1,1; None com menos de 5 decisões."""
+    h = historico.get(tipo)
+    if not h or h["decisoes"] < RETRO_MIN:
+        return None
+    taxa = (h["mantidas"] + RETRO_META * RETRO_PESO) / (h["decisoes"] + RETRO_PESO)
+    return {"regra": "retro-decisoes-v1", "decisoes": h["decisoes"], "mantidas": h["mantidas"],
+            "fator": round(max(0.7, min(1.1, taxa / RETRO_META)), 2)}
+
+
 def rodar(linha):
-    eventos = le_json(os.path.join(OURO, "eventos_detalhe.json"))
+    arq_eventos = os.path.join(OURO, "eventos_detalhe.json")
+    eventos = le_json(arq_eventos)
     relatos = le_json(os.path.join(OURO, "relatos.json"))
     conf_rel = {r["id_relato"]: r["conferencia"] == "confirmado" for r in relatos}
-    triagem = []
+    por_id = {r["id_relato"]: r for r in relatos}
+    ctx = contexto.carregar()
+    arq_retro, arq_cache = os.path.join(BRUTO, "retro.json"), os.path.join(OURO, "pareceres.json")
+    historico = le_json(arq_retro) if os.path.exists(arq_retro) else {}
+    cache = le_json(arq_cache) if os.path.exists(arq_cache) else {}
+    ultima_chuva = max((x["lido_em"] for x in ctx.get("chuva") or []), default=0)
     for e in eventos:
-        conf, rec, texto, just, acao = triar(e, eventos, relatos)
+        e["contexto"] = contexto.anotar(e, ctx) if ctx else {}
+        if e["tipo"] == "chuva":                              # episódio sem leitura forte nas duas últimas leituras: acabou
+            e["metricas"]["encerrada"] = ultima_chuva - e["metricas"]["ultima_leitura"] > 12 * 60
+    triagem, usados = [], [0]
+    for e in eventos:
+        conf, rec, texto, just, acao = com_contexto(e, *triar(e, eventos, relatos))
         cat = CATALOGO[e["tipo"]]
         if cat["aviso_publico"] in ("nao", "proibido") and rec == "avisar":
             rec, texto = "nao_avisar", ""                     # o catálogo manda mais que a regra do tipo
-        triagem.append({"id_evento": e["id_evento"], "avaliado_em": iso(e["detectado_em"] + 15), "modelo_triagem": MODELO,
-                        "confianca_triagem": round(conf, 2), "recomendacao": rec, "texto_sugerido": texto,
-                        "justificativa": just, "acao_operacional": acao, "relacionados": relacionados(e, eventos),
-                        "prioridade": prioridade(e, sum(conf_rel.get(r, False) for r in e["relatos"])),
-                        "categoria": cat["categoria"], "sla_min": cat["sla_min"], "horizonte": cat["horizonte"],
-                        "aviso_publico": cat["aviso_publico"], "responsavel_sugerido": cat["responsaveis"][0],
-                        "acoes_sugeridas": [a for a, _ in cat["acoes"]]})
+        n_conf = sum(conf_rel.get(r, False) for r in e["relatos"])
+        r = retro(e["tipo"], historico)
+        if r:
+            conf = min(0.95, conf * r["fator"])
+        t = {"id_evento": e["id_evento"], "avaliado_em": iso(e["detectado_em"] + 15), "modelo_triagem": MODELO,
+             "confianca_triagem": round(conf, 2), "recomendacao": rec, "texto_sugerido": texto,
+             "justificativa": just, "acao_operacional": acao, "relacionados": relacionados(e, eventos),
+             "prioridade": prioridade(e, n_conf), "nivel_comunicacao": nivel_comunicacao(e, rec, len(e["relatos"])),
+             "categoria": cat["categoria"], "sla_min": cat["sla_min"], "horizonte": cat["horizonte"],
+             "aviso_publico": cat["aviso_publico"], "responsavel_sugerido": cat["responsaveis"][0],
+             "acoes_sugeridas": [a for a, _ in cat["acoes"]]}
+        p = {}
+        if r:
+            p["retro"] = r
+        # segunda leitura só onde ela pesa: aviso recomendado ou prioridade alta e média
+        if llm.LIGADO and (rec == "avisar" or t["prioridade"] in ("P1", "P2")):
+            x = llm.parecer(e, t, [por_id[i] for i in e["relatos"] if i in por_id], cache, usados)
+            if x:
+                p["llm"] = x
+        t["parecer"] = p
+        triagem.append(t)
     grava_json(os.path.join(OURO, "triagem.json"), triagem)
-    print(f"  triagem: {len(triagem)} avaliados, {sum(t['recomendacao'] == 'avisar' for t in triagem)} com recomendação de avisar")
+    grava_json(arq_eventos, eventos)
+    if llm.LIGADO:
+        vivos = {e["id_evento"] for e in eventos}
+        grava_json(arq_cache, {k: v for k, v in cache.items() if k in vivos})
+    print(f"  triagem: {len(triagem)} avaliados, {sum(t['recomendacao'] == 'avisar' for t in triagem)} com recomendação de avisar"
+          + (f", {sum(1 for e in eventos if e['contexto'])} com contexto" if ctx else "")
+          + (f", {usados[0]} pareceres novos do modelo" if llm.LIGADO else ""))

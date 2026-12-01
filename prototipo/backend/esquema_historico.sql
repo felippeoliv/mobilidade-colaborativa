@@ -78,6 +78,9 @@ CREATE TABLE IF NOT EXISTS eventos (
 CREATE INDEX IF NOT EXISTS eventos_dia ON eventos (linha, detectado_em);
 
 -- relato do cidadão já conferido no GPS. Sem contato (fica só em public.feedbacks) e sem texto quando é dado sensível.
+ALTER TABLE eventos ADD COLUMN IF NOT EXISTS contexto jsonb NOT NULL DEFAULT '{}';
+ALTER TABLE eventos ADD COLUMN IF NOT EXISTS nivel_comunicacao text;
+
 CREATE TABLE IF NOT EXISTS relatos (
   id_relato      text PRIMARY KEY,
   linha          text NOT NULL,

@@ -2,6 +2,11 @@
    decisão de aviso ao público (formato da trilha) e ciclo de vida do alerta. */
 "use strict";
 
+const ROT_CHUVA = { sem_chuva: "Sem chuva", fraca: "Chuva fraca", moderada: "Chuva moderada", forte: "Chuva forte", muito_forte: "Chuva muito forte" };
+const NIVEL_COM = { nenhuma: { rotulo: "Nenhuma", alcance: "sem aviso" }, generica: { rotulo: "Genérica", alcance: "aviso da linha no feed público" },
+  ativa: { rotulo: "Ativa", alcance: "feed público e mensagem a quem relatou ou espera no sentido" } };
+const chuvaForte = (a) => a.tipo !== "chuva" && ["moderada", "forte", "muito_forte"].includes(a.contexto?.chuva?.nivel);
+
 const ATALHO_TIPO = {
   assedio: { rotulo: "Acionamento da segurança", classe: "perigo", estado: "encaminhado", responsavel: "seguranca", acao: "acionar_seguranca" },
   lotacao: { rotulo: "Encaminhamento ao planejamento", classe: "azul", estado: "encaminhado", responsavel: "planejamento", acao: "propor_reforco" },
@@ -159,6 +164,7 @@ const Alertas = {
           <span class="tag ${{ novo: "amarelo", em_analise: "azul", encaminhado: "azul", resolvido: "verde", descartado: "" }[e]}">${ESTADO_GESTAO[e]}</span>
           ${t.recomendacao === "avisar" ? `<span class="tag ${a.decisao ? "" : "verde"}">${a.decisao ? "Aviso: " + ({ aceitou: "aceito", ajustou: "ajustado", rejeitou: "rejeitado" }[a.decisao.decisao_humana]) : "Aviso sugerido"}</span>` : ""}
           ${a.n_relatos ? `<span class="tag azul">${a.n_relatos} relato${a.n_relatos > 1 ? "s" : ""}</span>` : ""}
+          ${chuvaForte(a) ? `<span class="tag laranja">${ROT_CHUVA[a.contexto.chuva.nivel]}</span>` : ""}
           ${t.horizonte === "estrategico" ? '<span class="tag">Sem urgência</span>' : ""}</div></div>
       <div class="lado"><span class="num">há ${fmtMin(idade)}</span><span class="prazo ${pz.estourado ? "estourado" : "ok"}">${ABERTOS.has(e) ? esc(pz.texto) : ""}</span><span class="fraco">${fmtHora(a.detectado_em)}</span></div>
     </div>`;
@@ -215,7 +221,12 @@ const Alertas = {
 
       <div class="secao"><h3>Ocorrência</h3><p style="margin:0 0 8px">${esc(a.descricao)}</p>
         <div class="evid">${esc(a.evidencia || "")}</div>
-        <div class="fraco" style="font-size:12px;margin-top:5px"><span title="${esc(a.modelo_detector)}">${/^relato/.test(a.modelo_detector) ? "Relato do cidadão" : "Detecção automática pelo GPS"}</span> · confiança ${pct(a.confianca)}${a.veiculos?.length ? ` · ônibus ${a.veiculos.map((v) => `<a href="#" data-veic="${esc(a.linha)}|${esc(v)}" class="mono">${esc(v)}</a>`).join(", ")}` : ""}</div></div>
+        <div class="fraco" style="font-size:12px;margin-top:5px"><span title="${esc(a.modelo_detector)}">${/^relato/.test(a.modelo_detector) ? "Relato do cidadão" : /^contexto/.test(a.modelo_detector) ? "Camada de contexto · Alerta Rio" : "Detecção automática pelo GPS"}</span> · confiança ${pct(a.confianca)}${a.veiculos?.length ? ` · ônibus ${a.veiculos.map((v) => `<a href="#" data-veic="${esc(a.linha)}|${esc(v)}" class="mono">${esc(v)}</a>`).join(", ")}` : ""}</div></div>
+
+      ${a.contexto?.chuva && a.tipo !== "chuva" ? `<div class="secao"><h3>Contexto</h3><div class="caixa" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <span class="tag ${{ moderada: "amarelo", forte: "laranja", muito_forte: "vermelho", fraca: "azul" }[a.contexto.chuva.nivel] || ""}">${ROT_CHUVA[a.contexto.chuva.nivel]}</span>
+        <span>${fmtNum(a.contexto.chuva.mm_h, 1)} mm/h · ${fmtNum(a.contexto.chuva.mm_24h, 1)} mm em 24 h</span>
+        <span class="fraco" style="font-size:12px">Alerta Rio · estação ${esc(a.contexto.chuva.estacao)} · ${fmtNum(a.contexto.chuva.dist_m / 1000, 1)} km · leitura ${fmtHora(a.contexto.chuva.lido_em)}</span></div></div>` : ""}
 
       ${(L.tracados || []).length ? `<div class="secao"><h3>Posição na linha</h3><div id="d-regua">${diagramaLinha(L, vs, [a], { largura: det.clientWidth - 38 })}</div></div>` : ""}
 
@@ -234,6 +245,10 @@ const Alertas = {
           <span class="medidor">Confiança <span class="b"><i style="width:${pct(t.confianca_triagem)}"></i></span>${pct(t.confianca_triagem)}</span></div>
         <p>${esc(t.justificativa)}</p>
         <p style="margin-bottom:0"><b>Ação sugerida ·</b> ${esc(t.acao_operacional)}</p>
+        ${t.recomendacao === "avisar" && NIVEL_COM[t.nivel_comunicacao] ? `<p style="margin:6px 0 0"><b>Comunicação ·</b> ${NIVEL_COM[t.nivel_comunicacao].rotulo} <span class="fraco">${NIVEL_COM[t.nivel_comunicacao].alcance}</span></p>` : ""}
+        ${t.parecer?.retro ? `<p style="margin:6px 0 0" class="suave"><b>Histórico de decisões ·</b> ${t.parecer.retro.mantidas} de ${t.parecer.retro.decisoes} recomendações mantidas · confiança ${t.parecer.retro.fator >= 1 ? "mantida" : "reduzida"}</p>` : ""}
+        ${t.parecer?.llm ? `<div class="caixa" style="margin-top:8px"><b>Segunda leitura · ${t.parecer.llm.concorda ? "concordância" : "divergência"}</b> <span class="tag ${t.parecer.llm.concorda ? "verde" : "laranja"}">${t.parecer.llm.recomendacao === "avisar" ? "Aviso" : "Sem aviso"} · ${pct(t.parecer.llm.confianca)}</span>
+          <p class="suave" style="margin:5px 0 0">${esc(t.parecer.llm.justificativa)}</p><div class="fraco" style="font-size:11.5px;margin-top:4px">Modelo ${esc(t.parecer.llm.modelo)}</div></div>` : ""}
         <div class="fraco" style="font-size:11.5px;margin-top:6px"><span title="Modelo ${esc(t.modelo_triagem)}, diferente do detector">Responsável sugerido</span> · ${esc(S.meta.catalogo.responsaveis[t.responsavel_sugerido] || "")}</div></div></div>
 
       <div class="secao"><h3>Aviso ao público</h3>${this.blocoAviso(a)}</div>
@@ -262,8 +277,8 @@ const Alertas = {
     const t = a.triagem, d = a.decisao;
     if (t.aviso_publico === "proibido") return `<div class="faixa-aviso critico" style="margin:0"><div><b>Aviso público vedado</b>Proteção da vítima · protocolo de segurança</div></div>`;
     if (d) return `<div class="registro ${d.decisao_humana === "rejeitou" ? "rejeitou" : ""}"><b>${{ aceitou: "Sugestão aceita", ajustou: "Aviso ajustado e publicado", rejeitou: "Sugestão rejeitada" }[d.decisao_humana]}</b> · ${esc(d.operador)} · ${fmtHora(d.decidido_em)}
-        ${d.texto_final ? `<div style="margin-top:6px">“${esc(d.texto_final)}”</div>` : `<div class="suave" style="margin-top:4px">Sem aviso</div>`}
-        ${d.texto_final && S.fonte === "vivo" ? `<div class="suave" style="margin-top:6px;font-size:12px">${a.entrega ? `WhatsApp · ${a.entrega.enviados} ${a.entrega.enviados === 1 ? "passageiro" : "passageiros"} · ${fmtHora(a.entrega.entregue_em)}` : "WhatsApp · entrega em curso"}</div>` : ""}
+        ${d.texto_final ? `<div style="margin-top:6px">“${esc(d.texto_final)}”</div><div class="suave" style="margin-top:6px;font-size:12px">Comunicação ${(NIVEL_COM[d.nivel_comunicacao || "ativa"]).rotulo.toLowerCase()} · ${NIVEL_COM[d.nivel_comunicacao || "ativa"].alcance}</div>` : `<div class="suave" style="margin-top:4px">Sem aviso</div>`}
+        ${d.texto_final && S.fonte === "vivo" && (d.nivel_comunicacao || "ativa") === "ativa" ? `<div class="suave" style="margin-top:6px;font-size:12px">${a.entrega ? `WhatsApp · ${a.entrega.enviados} ${a.entrega.enviados === 1 ? "passageiro" : "passageiros"} · ${fmtHora(a.entrega.entregue_em)}` : "WhatsApp · entrega em curso"}</div>` : ""}
         <div class="botoes"><button class="btn pequeno" id="d-desfazer" type="button">Reversão</button><a class="btn pequeno fantasma" href="/api/export/decisoes.csv?fonte=${S.fonte}">decisoes.csv</a></div></div>`;
     if (t.aviso_publico === "nao") return `<div class="caixa"><p class="suave" style="margin:0 0 8px">Tipo sem aviso público · IA: sem aviso</p>
         <div class="botoes"><button class="btn primario" data-dec="aceitou" type="button">Concordância</button><button class="btn" data-dec="rejeitou" type="button">Discordância</button></div></div>`;
@@ -271,6 +286,9 @@ const Alertas = {
     return `<div class="caixa">
       <label class="suave" style="font-size:12px;display:block;margin-bottom:5px">Texto do aviso · ${sug ? "sugestão IA" : "IA: sem aviso"}</label>
       <textarea id="d-texto" rows="3" placeholder="Linha ${esc(a.linha)} · intervalo acima do normal">${esc(t.texto_sugerido || "")}</textarea>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><span class="suave" style="font-size:12px">Comunicação</span>
+        <div class="seg" id="d-nivel">${Object.entries(NIVEL_COM).filter(([k]) => k !== "nenhuma").map(([k, n]) => `<button type="button" data-n="${k}" aria-pressed="${k === (t.nivel_comunicacao === "generica" ? "generica" : "ativa")}" title="${n.alcance}">${n.rotulo}</button>`).join("")}</div>
+        ${NIVEL_COM[t.nivel_comunicacao] && t.nivel_comunicacao !== "nenhuma" ? `<span class="fraco" style="font-size:12px">sugestão IA · ${NIVEL_COM[t.nivel_comunicacao].rotulo.toLowerCase()}</span>` : ""}</div>
       <div class="previa" id="d-previa"></div>
       <div class="botoes">${sug ? `<button class="btn azul" id="d-publicar" type="button">Publicação</button><button class="btn" data-dec="rejeitou" type="button">Rejeição</button>`
         : `<button class="btn primario" data-dec="aceitou" type="button">Concordância: sem aviso</button><button class="btn azul" id="d-publicar" type="button">Publicação</button>`}</div>
@@ -280,7 +298,8 @@ const Alertas = {
   ligarAviso(a) {
     const t = a.triagem, txt = $("#d-texto");
     const decidir = async (decisao, texto) => {
-      try { await API.post("/api/decisoes", { id_evento: a.id_evento, decisao_humana: decisao, decidido_em: S.t, texto_final: texto || "" }); toast(decisao ? "Decisão registrada" : "Decisão revertida"); }
+      const nivel = texto ? $('#d-nivel [aria-pressed="true"]')?.dataset.n : null;
+      try { await API.post("/api/decisoes", { id_evento: a.id_evento, decisao_humana: decisao, decidido_em: S.t, texto_final: texto || "", nivel_comunicacao: nivel || null }); toast(decisao ? "Decisão registrada" : "Decisão revertida"); }
       catch (e) { return toast("Falha no registro · " + e.message, true); }
       await Nucleo.recarregarAlertas(); this._detId = null; Nucleo.render(false);
     };
@@ -288,10 +307,14 @@ const Alertas = {
     $("#d-desfazer") && ($("#d-desfazer").onclick = () => decidir(null, ""));
     if (!txt) return;
     const sug = t.recomendacao === "avisar";
+    const nivelSug = t.nivel_comunicacao === "generica" ? "generica" : "ativa";
+    const nivelAgora = () => $('#d-nivel [aria-pressed="true"]')?.dataset.n || nivelSug;
+    $("#d-nivel").onclick = (ev) => { const b = ev.target.closest("[data-n]"); if (!b) return; $$("#d-nivel button").forEach((x) => x.setAttribute("aria-pressed", x === b)); prev(); };
     const prev = () => {
-      const v = txt.value.trim(), mudou = v !== (t.texto_sugerido || "").trim();
+      const v = txt.value.trim(), mudou = v !== (t.texto_sugerido || "").trim() || (sug && nivelAgora() !== nivelSug);
       $("#d-previa").innerHTML = v ? `<div class="painel"><small>Painel do ponto${a.ponto ? " · " + esc(a.ponto) : ""}</small>${esc(a.linha)} · ${esc(v)}</div>
-        <div class="zap"><small>WhatsApp · ${a.relatos.length ? a.relatos.length + (a.relatos.length === 1 ? " pessoa que relatou" : " pessoas que relataram") : "inscritos da linha"}</small>SMTR · ${esc(v)}</div>` : "";
+        ${nivelAgora() === "ativa" ? `<div class="zap"><small>WhatsApp · ${a.relatos.length ? a.relatos.length + (a.relatos.length === 1 ? " pessoa que relatou" : " pessoas que relataram") : "inscritos da linha"}</small>SMTR · ${esc(v)}</div>` : ""}
+        <div class="fraco" style="font-size:12px;margin-top:6px">Feed público GTFS-Realtime · Service Alerts${nivelAgora() === "ativa" ? " · WhatsApp" : ""}</div>` : "";
       const reg = sug ? (mudou ? "ajustou" : "aceitou") : "ajustou";
       $("#d-vai").textContent = v ? `Registro · ${reg} · ${S.usuario.nome} · ${fmtHora(S.t)}` : "Texto obrigatório";
       $("#d-publicar").disabled = !v;

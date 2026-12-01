@@ -46,8 +46,8 @@
      },
      {
       "id": "motor",
-      "rotulo": "Motor de cruzamento",
-      "texto": "Cruza relato, frota e histórico",
+      "rotulo": "Crivo",
+      "texto": "Camadas de dado pelas regras",
       "enfase": true
      },
      {

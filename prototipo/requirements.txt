@@ -1,4 +1,5 @@
 fastapi==0.*
 uvicorn[standard]
 psycopg[binary,pool]
+gtfs-realtime-bindings   # feed GTFS-Realtime (Protocol Buffers)
 numpy                 # coletor ao vivo: chegadas observadas (método da organização)

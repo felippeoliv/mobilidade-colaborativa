@@ -5,10 +5,13 @@ A cada minuto, depois que o minuto fecha:
   1. baixa da API its.mobilidade.rio o minuto que acabou de fechar, uma consulta por linha (filtro servico),
      e grava no lake: lake/vivo/<linha>/bruto/gps/<dia UTC>.jsonl, um minuto por linha do arquivo, no formato
      da organização ({"minuto_utc", "registros"}). Dia que já saiu da janela é comprimido (.jsonl.gz).
+     Na mesma volta, as camadas de contexto: chuva dos pluviômetros do Alerta Rio (pipeline/contexto.py), acumulada
+     em public.contexto_chuva.
   2. monta a camada bruta da janela (os últimos MC_JANELA_MIN minutos): gps.csv, chegadas.csv (mesmo método do
      gabarito da organização, scripts/chegadas_observadas.py), gtfs.json, jae.csv (da carga do Jaé) e relatos.csv
-     (feedbacks do bot de WhatsApp da janela, já estruturados)
-  3. roda as etapas 2 a 7 do pipeline (rodar.py --de 2) e troca a linha no schema vivo
+     (feedbacks do bot de WhatsApp da janela, já estruturados), contexto.json (chuva da janela) e retro.json
+     (decisões do operador por tipo de alerta, para o ajuste de confiança da triagem)
+  3. roda as etapas 2 a 8 do pipeline (rodar.py --de 2: o Crivo e a carga) e troca a linha no schema vivo
   4. histórico (schema historico): a carga consolida na mesma transação as posições que amadureceram, as viagens, os
      alertas e os relatos (p6_carregar.consolidar); o coletor registra a cobertura da coleta (o que a API devolveu em
      cada minuto) e a volta (duração, linhas com falha). O vivo é trocado a cada minuto; o historico só cresce.
@@ -280,9 +283,51 @@ def relatos_do_bot(feedbacks):
     return out
 
 
+# ---------------------------------------------------------------- contexto e retroalimentação
+def camadas_de_contexto(ini, fim):
+    """Coleta as camadas de contexto, acumula no banco e devolve a janela. Fonte ou banco fora do ar: segue sem contexto."""
+    import psycopg
+    import contexto, p6_carregar
+    novas = []
+    try:
+        novas = contexto.coletar_chuva()
+    except Exception as e:
+        log(f"  chuva: fonte indisponível ({str(e)[:80]})")
+    try:
+        with psycopg.connect(p6_carregar._env(), connect_timeout=8) as con:
+            if novas:
+                contexto.gravar_chuva(con, novas)
+            return {"chuva": contexto.janela_chuva(con, ini, fim)}
+    except Exception as e:
+        log(f"  chuva: banco indisponível ({str(e)[:80]})")
+        return {"chuva": novas} if novas else {}
+
+
+def decisoes_por_tipo():
+    """Decisões do operador no ao vivo, por tipo de alerta: quantas e em quantas a recomendação foi mantida sem ajuste."""
+    import psycopg
+    import p6_carregar
+    from backend.fontes import HISTORICO as H
+    try:
+        with psycopg.connect(p6_carregar._env(), connect_timeout=8) as con:
+            rs = con.execute(f"""SELECT e.tipo, count(*), count(*) FILTER (WHERE d.decisao_humana = 'aceitou')
+                                 FROM vivo.decisoes d
+                                 JOIN (SELECT id_evento, tipo FROM vivo.eventos UNION SELECT id_evento, tipo FROM {H}.eventos) e USING (id_evento)
+                                 GROUP BY 1""").fetchall()
+        return {t: {"decisoes": n, "mantidas": k} for t, n, k in rs}
+    except Exception as e:
+        log(f"  decisões: banco indisponível ({str(e)[:80]})")
+        return {}
+
+
 # ---------------------------------------------------------------- uma volta
-def montar_bruto(lake, gtfs_json, ch, g, ini, fim, feedbacks=()):
+def montar_bruto(lake, gtfs_json, ch, g, ini, fim, feedbacks=(), ctx=None, retro=None):
     bruto = pasta(lake.dir, "bruto")
+    for nome, obj in (("contexto.json", ctx), ("retro.json", retro)):
+        if obj:
+            grava_json(os.path.join(bruto, nome), obj)
+        elif os.path.exists(os.path.join(bruto, nome)):
+            os.remove(os.path.join(bruto, nome))
     gps, trilha = [], defaultdict(list)
     for m in sorted(x for x in lake.minutos if ini <= x < fim):
         mi = iso(m)
@@ -417,10 +462,11 @@ def main():
         t0 = time.time()
         baixar(lakes, ini, fim)
         fbs = feedbacks_janela(ini, fim)
+        ctx, retro = camadas_de_contexto(ini, fim), decisoes_por_tipo()
         ok, falha = [], []
         for l, lk in lakes.items():
             lk.podar(ini)
-            n_gps, n_ch, n_jae = montar_bruto(lk, gtfs_json[l], ch, g, ini, fim, fbs.get(l, ()))
+            n_gps, n_ch, n_jae = montar_bruto(lk, gtfs_json[l], ch, g, ini, fim, fbs.get(l, ()), ctx, retro)
             if n_gps:
                 (ok if processar(l, ini, fim) else falha).append(l)
             else:

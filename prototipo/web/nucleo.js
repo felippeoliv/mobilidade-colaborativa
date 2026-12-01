@@ -30,7 +30,7 @@ const PRIO_COR = Object.fromEntries(Object.keys(NIVEL).map((p) => [p, NIVEIS[NIV
 const PRIO_HEX = Object.fromEntries(Object.keys(NIVEL).map((p) => [p, NIVEIS[NIVEL[p]].hex]));
 const ESTADO_GESTAO = { novo: "Novo", em_analise: "Em análise", encaminhado: "Encaminhado", resolvido: "Resolvido", descartado: "Descartado" };
 const ABERTOS = new Set(["novo", "em_analise", "encaminhado"]);
-const TELAS = { visao: "Visão geral", frota: "Frota", alertas: "Alertas", cidadao: "Cidadão" };
+const TELAS = { visao: "Visão geral", frota: "Frota", alertas: "Alertas", cidadao: "Cidadão", crivo: "Crivo" };
 
 const S = {
   tela: "visao", linhas: new Set(), semSelecao: true, sentido: "todos", t: 0, fonte: "vivo",
@@ -341,7 +341,7 @@ const Nucleo = {
   },
   async trocarLinhas() {
     this._telaAtual = null;
-    Frota.desmontar?.(); Alertas.desmontar?.(); Visao.desmontar?.(); Cidadao.desmontar?.();
+    Frota.desmontar?.(); Alertas.desmontar?.(); Visao.desmontar?.(); Cidadao.desmontar?.(); Crivo.desmontar?.();
     await this.carregar();
     this.render(true);
   },
@@ -382,9 +382,9 @@ const Nucleo = {
     const c = $("#cont-alertas");
     c.textContent = ab.length;
     c.classList.toggle("alerta", ab.some((a) => nivelDe(a.triagem.prioridade) === "alta"));
-    const tela = { visao: Visao, frota: Frota, alertas: Alertas, cidadao: Cidadao }[S.tela];
+    const tela = { visao: Visao, frota: Frota, alertas: Alertas, cidadao: Cidadao, crivo: Crivo }[S.tela];
     if (completo || this._telaAtual !== S.tela) {
-      [Visao, Frota, Alertas, Cidadao].filter((x) => x !== tela).forEach((x) => x.desmontar?.());
+      [Visao, Frota, Alertas, Cidadao, Crivo].filter((x) => x !== tela).forEach((x) => x.desmontar?.());
       tela.montar($("#conteudo")); this._telaAtual = S.tela;
     }
     tela.atualizar();
