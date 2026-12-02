@@ -5,14 +5,20 @@
 .venv/
 __pycache__/
 .DS_Store
+node_modules/
 
-# gerados pelo pipeline (refazer com prototipo/pipeline/rodar.py)
-prototipo/lake/
+# dados da organização do evento (scripts/baixar-evento.sh)
+/evento/
+# dados de execução do compose (lake do coletor, sessão do WhatsApp, cache do Whisper)
+/dados/
+
+# gerados pelo pipeline (refazer com console/pipeline/rodar.py)
+console/lake/
 # dados grandes de análise (ficam locais)
-dados/detector/
-dados/vlt/gps-vlt.csv
-dados/vlt/malha-vlt-pixels.csv
+pesquisa/dados/detector/
+pesquisa/dados/vlt/gps-vlt.csv
+pesquisa/dados/vlt/malha-vlt-pixels.csv
 
 # capturas de teste e app antigo
-prototipo/qa/capturas/
-prototipo/_legado/
+console/qa/capturas/
+console/_legado/

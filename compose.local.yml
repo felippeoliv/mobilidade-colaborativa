@@ -1,0 +1,17 @@
+# Ambiente local (Mac ou Hermes): banco próprio, sem Traefik e com portas só em 127.0.0.1. Nunca toca a produção.
+#   docker compose -f compose.yml -f compose.local.yml up -d
+#   console: http://localhost:8765   valeu (celular simulado): http://localhost:3000   banco: 127.0.0.1:15432
+services:
+  banco:
+    image: imresamu/postgis:17-3.5-alpine              # mesma versão, com build para Apple Silicon (a postgis/postgis só tem amd64)
+    ports: ["127.0.0.1:15432:5432"]
+  console:
+    ports: ["127.0.0.1:8765:8000"]
+    environment:
+      COOKIE_SEGURO: "0"                              # sem HTTPS no local
+    labels: !reset []
+  valeu:
+    ports: ["127.0.0.1:3000:3000"]
+    volumes:
+      - /app/node_modules                             # não mistura o node_modules do Mac com o do container
+    labels: !reset []

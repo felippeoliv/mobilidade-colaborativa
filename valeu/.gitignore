@@ -1,0 +1,9 @@
+# segredos: nunca subir pro repo
+.env
+*.env
+# sessão do WhatsApp / arquivos gerados
+wa-auth*/
+.wa-auth/
+wa-qr.png
+wa-pair-code.txt
+node_modules/

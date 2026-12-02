@@ -1,0 +1,22 @@
+{
+  "name": "mobi-demo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Valeu — demo do fluxo WhatsApp com celular simulado",
+  "scripts": {
+    "start": "node server.js",
+    "live": "WA_TRANSPORT=baileys node --env-file=.env server.js",
+    "waha": "./scripts/waha.sh",
+    "tunnel": "./scripts/tunnel.sh",
+    "sortear-ponto": "node --env-file=.env scripts/sortear-ponto.js",
+    "reset:whatsapp": "node --env-file=.env scripts/reset-whatsapp.js",
+    "start:banco": "node --env-file=.env server.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "@whiskeysockets/baileys": "7.0.0-rc14",
+    "pg": "^8.13.1",
+    "pino": "9.7.0",
+    "qrcode": "1.5.4"
+  }
+}

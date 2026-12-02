@@ -1,0 +1,121 @@
+# Mobilidade colaborativa: todos os serviços num compose só.
+#   Produção (VPS, /docker/mobilidade-colaborativa): ./publicar.sh faz o deploy e roda o "docker compose up".
+#   Local (Mac ou Hermes):  docker compose -f compose.yml -f compose.local.yml up -d
+# Segredos, domínios e o liga/desliga do WhatsApp ficam no .env ao lado deste arquivo (modelo: .env.exemplo).
+# Dados de execução ficam em ./dados (lake do coletor, sessão do WhatsApp, cache do Whisper); o banco fica no volume "banco".
+name: mobilidade-colaborativa
+
+x-banco-url: &banco-url postgresql://mobilidade_app:${APP_PASSWORD:?defina APP_PASSWORD no .env}@banco:5432/mobilidade
+
+services:
+  # Postgres 17 + PostGIS, base "mobilidade". Sem porta publicada em produção.
+  banco:
+    image: postgis/postgis:17-3.5-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: mobilidade
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+      APP_PASSWORD: ${APP_PASSWORD}
+    command: postgres -c shared_buffers=128MB -c work_mem=8MB -c maintenance_work_mem=64MB -c max_connections=40 -c effective_cache_size=256MB
+    volumes:
+      - banco:/var/lib/postgresql/data
+      - ./banco/init:/docker-entrypoint-initdb.d:ro    # só roda quando o volume é criado (ambiente novo)
+    mem_limit: 768m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d mobilidade"]
+      interval: 10s
+      retries: 6
+
+  # Console da operação (Monitor Colaborativo): API FastAPI + front, em console/.
+  console:
+    build: ./console
+    image: mobilidade-colaborativa-console
+    restart: unless-stopped
+    depends_on:
+      banco: { condition: service_healthy }
+    environment: &console-env
+      DATABASE_URL: *banco-url
+      CONSOLE_TOKEN: ${CONSOLE_TOKEN:-}              # o bot usa nas rotas /api/bot e /api/feedbacks
+      MCP_TOKEN: ${MCP_TOKEN:-}
+      MC_LLM_URL: ${MC_LLM_URL:-}
+      MC_LLM_MODELO: ${MC_LLM_MODELO:-}
+      MC_LLM_CHAVE: ${MC_LLM_CHAVE:-}
+      MC_LLM_API: ${MC_LLM_API:-}
+      MC_DADOS_ORG: /evento/mobilidade
+    volumes:
+      - ./evento:/evento:ro
+    mem_limit: 256m
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=mobilidade-colaborativa_default
+      - traefik.http.routers.mobilidade-colaborativa.entrypoints=websecure
+      - traefik.http.routers.mobilidade-colaborativa.rule=Host(`${DOMINIO:-localhost}`) || Host(`${DOMINIO_EXTRA:-localhost}`)
+      - traefik.http.routers.mobilidade-colaborativa.tls.certresolver=letsencrypt
+      - traefik.http.services.mobilidade-colaborativa.loadbalancer.server.port=8000
+
+  # GPS ao vivo da SMTR: a cada minuto grava no lake (./dados/lake) e recarrega o schema "vivo". Mesma imagem do console.
+  coletor:
+    build: ./console
+    image: mobilidade-colaborativa-console
+    restart: unless-stopped
+    depends_on:
+      banco: { condition: service_healthy }
+    command: ["python", "pipeline/ao_vivo.py"]
+    environment:
+      <<: *console-env
+      MC_LAKE_VIVO: /lake/vivo
+    volumes:
+      - ./dados/lake:/lake
+      - ./evento:/evento:ro
+    mem_limit: 512m
+
+  # Valeu: bot de WhatsApp do passageiro e celular simulado, em valeu/ (código montado, sem build).
+  valeu:
+    image: node:22-alpine
+    working_dir: /app
+    command: sh -c "npm ci --omit=dev --no-audit --no-fund && node server.js"
+    restart: unless-stopped
+    depends_on: [banco, whisper]
+    environment:
+      PORT: "3000"
+      HOST: 0.0.0.0
+      DATABASE_URL: *banco-url
+      CONSOLE_URL: http://console:8000
+      CONSOLE_TOKEN: ${CONSOLE_TOKEN:-}
+      WHISPER_URL: http://whisper:3200/transcribe
+      WA_TRANSPORT: ${VALEU_WHATSAPP:-sim}            # sim (só o celular simulado) ou baileys (WhatsApp de verdade)
+      WA_NUMBER: ${WA_NUMBER:-}
+      WA_AUTH_DIR: /data/wa-auth
+      PUBLIC_URL: ${VALEU_URL:-http://localhost:3000}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    volumes:
+      - ./valeu:/app
+      - ./dados/valeu:/data
+    mem_limit: 256m
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=mobilidade-colaborativa_default
+      - traefik.http.routers.mobilidade-colaborativa-valeu.entrypoints=websecure
+      - traefik.http.routers.mobilidade-colaborativa-valeu.rule=Host(`${VALEU_DOMINIO:-localhost}`)
+      - traefik.http.routers.mobilidade-colaborativa-valeu.tls.certresolver=letsencrypt
+      - traefik.http.services.mobilidade-colaborativa-valeu.loadbalancer.server.port=3000
+
+  # Transcrição de áudio do Valeu (Whisper open source). Sem porta publicada: só o valeu fala com ele.
+  whisper:
+    build: ./valeu/whisper
+    image: mobilidade-colaborativa-whisper
+    restart: unless-stopped
+    environment:
+      WHISPER_MODEL: small
+      WHISPER_HOST: 0.0.0.0
+      WHISPER_THREADS: "2"
+      HF_HOME: /cache
+    volumes:
+      - ./dados/valeu/whisper-cache:/cache
+    mem_limit: 1500m
+
+volumes:
+  banco:
+    name: ${BANCO_VOLUME:-mobilidade-colaborativa_banco}
