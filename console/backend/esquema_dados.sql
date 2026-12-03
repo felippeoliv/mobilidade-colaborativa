@@ -67,6 +67,10 @@ CREATE TABLE IF NOT EXISTS veiculos (
   validadores        text[],
   PRIMARY KEY (linha, id_veiculo)
 );
+-- qualidade do dado do GPS: % dos minutos em que algum fornecedor informou o sentido (shape_id) e, destes, % em que o
+-- informado bateu com o sentido pelo movimento (pipeline/tracado.py)
+ALTER TABLE veiculos ADD COLUMN IF NOT EXISTS informado_pct int;
+ALTER TABLE veiculos ADD COLUMN IF NOT EXISTS informado_certo_pct int;
 
 -- estado de cada veículo em cada minuto da janela (denso: inclui os minutos sem sinal)
 CREATE TABLE IF NOT EXISTS estado_minuto (

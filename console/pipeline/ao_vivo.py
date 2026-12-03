@@ -321,6 +321,27 @@ def decisoes_por_tipo():
 
 
 # ---------------------------------------------------------------- uma volta
+def tracado_por_movimento(trilha, gtfs_json):
+    """Troca o shape_id de cada registro da trilha pelo traçado atribuído pelo movimento ao veículo naquele minuto."""
+    from comum import Tracado
+    from tracado import atribuir
+    tracados = {sid: Tracado(tr["pontos"]) for sid, tr in gtfs_json["tracados"].items()}
+    if not tracados:
+        return trilha
+    nova = {}
+    for v, regs in trilha.items():
+        por_min, informados = {}, defaultdict(list)
+        for r in sorted(regs):                                # o último registro de cada minuto de recebimento
+            por_min[r[6]] = r
+            if r[3]:
+                informados[r[6]].append(r[3])
+        ps = [{"minuto": m, "lat": float(r[1]), "lon": float(r[2]), "shapes_informados": informados[m]}
+              for m, r in sorted(por_min.items())]
+        atribuido = {p["minuto"]: p["shape_id"] for p in atribuir(ps, tracados)}
+        nova[v] = [(t, lat, lon, atribuido.get(m, ""), servico, modo, m) for t, lat, lon, _, servico, modo, m in regs]
+    return nova
+
+
 def montar_bruto(lake, gtfs_json, ch, g, ini, fim, feedbacks=(), ctx=None, retro=None):
     bruto = pasta(lake.dir, "bruto")
     for nome, obj in (("contexto.json", ctx), ("retro.json", retro)):
@@ -343,6 +364,9 @@ def montar_bruto(lake, gtfs_json, ch, g, ini, fim, feedbacks=(), ctx=None, retro
     grava_csv(os.path.join(bruto, "gps.csv"), gps, CAMPOS_GPS)
     grava_json(os.path.join(bruto, "gtfs.json"), gtfs_json)
 
+    # as chegadas aos pontos usam o traçado pelo movimento (pipeline/tracado.py), não o shape_id informado: um
+    # fornecedor não manda o campo e o outro erra o sentido, o que punha a chegada nos pontos do sentido errado
+    trilha = tracado_por_movimento(trilha, gtfs_json)
     chegadas, _ = ch.chegadas(trilha, *g)
     chegadas.sort(key=lambda r: (r[2], r[0], r[9]))
     with open(os.path.join(bruto, "chegadas.csv"), "w", newline="", encoding="utf-8") as f:

@@ -1,0 +1,72 @@
+# Homologação (HML) na VPS, em /docker/mobilidade-hml: o console e o coletor de um commit antes de ir para a produção.
+#   ./publicar.sh hml           publica o HEAD aqui (não toca na produção)
+# Isolada da produção: banco próprio (volume mobilidade-hml_banco), lake próprio (./dados/lake), imagem com outro nome
+# (um build daqui nunca troca a imagem da produção) e rota própria no Traefik (DOMINIO, ex.: hml.mobilidade.<ip>.sslip.io).
+# Sem o Valeu e sem o Whisper: nenhum passageiro recebe mensagem de teste. O .env daqui é outro (senhas e token próprios).
+name: mobilidade-hml
+
+x-banco-url: &banco-url postgresql://mobilidade_app:${APP_PASSWORD:?defina APP_PASSWORD no .env}@banco:5432/mobilidade
+
+services:
+  banco:
+    image: postgis/postgis:17-3.5-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: mobilidade
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+      APP_PASSWORD: ${APP_PASSWORD}
+    command: postgres -c shared_buffers=64MB -c work_mem=8MB -c maintenance_work_mem=32MB -c max_connections=20 -c effective_cache_size=128MB
+    volumes:
+      - banco:/var/lib/postgresql/data
+      - ./banco/init:/docker-entrypoint-initdb.d:ro
+    mem_limit: 384m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d mobilidade"]
+      interval: 10s
+      retries: 6
+
+  console:
+    build: ./console
+    image: mobilidade-hml-console
+    restart: unless-stopped
+    depends_on:
+      banco: { condition: service_healthy }
+    environment: &console-env
+      DATABASE_URL: *banco-url
+      CONSOLE_TOKEN: ${CONSOLE_TOKEN:-}
+      MC_LLM_URL: ${MC_LLM_URL:-}
+      MC_LLM_MODELO: ${MC_LLM_MODELO:-}
+      MC_LLM_CHAVE: ${MC_LLM_CHAVE:-}
+      MC_LLM_API: ${MC_LLM_API:-}
+      MC_DADOS_ORG: /evento/mobilidade
+    volumes:
+      - ./evento:/evento:ro
+    mem_limit: 256m
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=mobilidade-hml_default
+      - traefik.http.routers.mobilidade-hml.entrypoints=websecure
+      - traefik.http.routers.mobilidade-hml.rule=Host(`${DOMINIO:?defina DOMINIO no .env}`)
+      - traefik.http.routers.mobilidade-hml.tls.certresolver=letsencrypt
+      - traefik.http.services.mobilidade-hml.loadbalancer.server.port=8000
+
+  coletor:
+    image: mobilidade-hml-console
+    restart: unless-stopped
+    depends_on:
+      banco: { condition: service_healthy }
+      console: { condition: service_started }
+    command: ["python", "pipeline/ao_vivo.py"]
+    environment:
+      <<: *console-env
+      MC_LAKE_VIVO: /lake/vivo
+      MC_LINHAS: ${MC_LINHAS:-}
+    volumes:
+      - ./dados/lake:/lake
+      - ./evento:/evento:ro
+    mem_limit: 512m
+
+volumes:
+  banco:
+    name: mobilidade-hml_banco

@@ -110,15 +110,48 @@ class Tracado:
         for (x1, y1), (x2, y2) in zip(self.xy, self.xy[1:]):
             self.acum.append(self.acum[-1] + math.hypot(x2 - x1, y2 - y1))
 
+        self._grade = None
+
+    @property
+    def comprimento(self):
+        return self.acum[-1]
+
+    def _segmento(self, i, px, py):
+        (x1, y1), (x2, y2) = self.xy[i], self.xy[i + 1]
+        dx, dy = x2 - x1, y2 - y1
+        L2 = dx * dx + dy * dy
+        u = 0.0 if L2 == 0 else max(0.0, min(1.0, ((px - x1) * dx + (py - y1) * dy) / L2))
+        return math.hypot(px - (x1 + u * dx), py - (y1 + u * dy)), self.acum[i] + u * math.sqrt(L2)
+
     def projeta(self, lat, lon):
         px, py = xy(lat, lon)
         melhor = (float("inf"), 0.0)
         for i in range(len(self.xy) - 1):
-            (x1, y1), (x2, y2) = self.xy[i], self.xy[i + 1]
-            dx, dy = x2 - x1, y2 - y1
-            L2 = dx * dx + dy * dy
-            u = 0.0 if L2 == 0 else max(0.0, min(1.0, ((px - x1) * dx + (py - y1) * dy) / L2))
-            d = math.hypot(px - (x1 + u * dx), py - (y1 + u * dy))
-            if d < melhor[0]:
-                melhor = (d, self.acum[i] + u * math.sqrt(L2))
+            r = self._segmento(i, px, py)
+            if r[0] < melhor[0]:
+                melhor = r
         return melhor                                  # (distância ao traçado, progresso ao longo dele)
+
+    CELULA_M = 300
+
+    def projeta_perto(self, lat, lon, raio=300):
+        """Como projeta, mas só olha os segmentos das células vizinhas (índice em grade de 300 m): rápido para
+        as milhares de posições por volta. Mais longe que *raio*: (inf, None)."""
+        C = self.CELULA_M
+        if self._grade is None:
+            self._grade = {}
+            for i in range(len(self.xy) - 1):
+                (x1, y1), (x2, y2) = self.xy[i], self.xy[i + 1]
+                for cx in range(int(min(x1, x2) // C), int(max(x1, x2) // C) + 1):
+                    for cy in range(int(min(y1, y2) // C), int(max(y1, y2) // C) + 1):
+                        self._grade.setdefault((cx, cy), []).append(i)
+        px, py = xy(lat, lon)
+        cx, cy = int(px // C), int(py // C)
+        alcance = int(raio // C) + 1
+        melhor = (float("inf"), None)
+        for i in {i for dx in range(-alcance, alcance + 1) for dy in range(-alcance, alcance + 1)
+                  for i in self._grade.get((cx + dx, cy + dy), ())}:
+            r = self._segmento(i, px, py)
+            if r[0] < melhor[0]:
+                melhor = r
+        return melhor if melhor[0] <= raio else (float("inf"), None)

@@ -58,7 +58,7 @@ const Visao = {
       { r: "Em viagem", c: "var(--st-viagem)", v: op.length ? pct(viagem / op.length) : "n/d", d: `${viagem} ônibus`, meta: op.length ? viagem / op.length : 0, ir: "frota" },
       { r: "Sem sinal", c: "var(--st-sinal)", v: fmtNum(conta("sem_sinal")), d: "GPS > 2 min", ir: "frota" },
       { r: "Fora do traçado", c: "var(--serio)", v: fmtNum(conta("fora_tracado")), d: "em viagem · longe da rota", ir: "frota" },
-      { r: "Sem traçado", c: "var(--st-tracado)", v: fmtNum(conta("sem_tracado")), d: "fora da previsão", ir: "frota" },
+      { r: "Fora de viagem", c: "var(--st-tracado)", v: fmtNum(conta("sem_tracado")), d: "longe dos trajetos da linha", ir: "frota" },
     ].map(kpi).join("");
     $("#v-kpis-alertas").innerHTML = [
       { r: "Abertos", c: "var(--critico)", v: fmtNum(ab.length), d: Object.entries(NIVEIS).map(([k, n]) => `${n.rotulo} <b>${ab.filter((a) => nivelDe(a.triagem.prioridade) === k).length}</b>`).join(" · "), ir: "alertas" },

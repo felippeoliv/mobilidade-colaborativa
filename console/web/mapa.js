@@ -141,7 +141,7 @@ function legendaOnibus() {
   const item = (svg, txt) => `<span><svg width="22" height="22" viewBox="-11 -13 22 24">${svg}</svg>${txt}</span>`;
   return item(iconeOnibus(0, 0, cor, false, 0), "Ida") + item(iconeOnibus(0, 0, cor, true, 0), "Volta")
     + item(iconeOnibus(0, 0, "#e8590c", false, 0), "Fora do traçado")
-    + item(`<circle r="7.4" fill="#fbb315" stroke="#0b2540" stroke-width="1.6"/>`, "Sem traçado")
+    + item(`<circle r="7.4" fill="#fbb315" stroke="#0b2540" stroke-width="1.6"/>`, "Fora de viagem")
     + item(`<circle r="7.4" fill="#b9bec6" stroke="#0b2540" stroke-width="1.6" opacity=".8"/>`, "Sem sinal")
     + item(`<circle r="7.4" fill="#dfe2e6" stroke="#0b2540" stroke-width="1.6"/>`, "Garagem")
     + item(`<circle r="9.5" fill="rgba(220,60,61,.16)" stroke="#dc3c3d" stroke-width="1.6"/>`, "Alerta aberto")

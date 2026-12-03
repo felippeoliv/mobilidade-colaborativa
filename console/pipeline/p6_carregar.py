@@ -268,10 +268,13 @@ def rodar(linha):
             lp.append((linha, sid, seq, stop, pct))
         cur.executemany("INSERT INTO linha_pontos VALUES (%s,%s,%s,%s,%s)", lp)
 
-        cur.executemany("INSERT INTO veiculos VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)", [
+        cur.executemany("""INSERT INTO veiculos (linha, id_veiculo, consorcio, operadora, min_em_viagem, min_sem_tracado,
+              min_garagem, min_sem_sinal, viagens_completas, km, embarques, sinal_pct, tracado_pct, perfil_usuario,
+              validadores, informado_pct, informado_certo_pct) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""", [
             (linha, v["id_veiculo"], v.get("consorcio"), v.get("operadora"), mi["em_viagem"], mi["sem_tracado"],
              mi["garagem"], mi["sem_sinal"], v["viagens_completas"], v["km"], v["embarques"], v["sinal_pct"],
-             v["tracado_pct"], json.dumps(v.get("perfil_usuario") or {}, ensure_ascii=False), v.get("validadores") or [])
+             v["tracado_pct"], json.dumps(v.get("perfil_usuario") or {}, ensure_ascii=False), v.get("validadores") or [],
+             v.get("informado_pct"), v.get("informado_certo_pct"))
             for v in vs for mi in [v["minutos"]]])
         conhecidos = {v["id_veiculo"] for v in vs}
         from datetime import datetime, timezone
