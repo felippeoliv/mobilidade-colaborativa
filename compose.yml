@@ -65,6 +65,7 @@ services:
     environment:
       <<: *console-env
       MC_LAKE_VIVO: /lake/vivo
+      MC_LINHAS: ${MC_LINHAS:-}                       # linhas do ao vivo; vazio = padrão do ao_vivo.py
     volumes:
       - ./dados/lake:/lake
       - ./evento:/evento:ro
