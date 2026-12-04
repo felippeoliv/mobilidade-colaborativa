@@ -312,7 +312,13 @@ SQL_ALERTAS = """
 SELECT e.id_evento, e.linha, e.tipo, extract(epoch FROM e.detectado_em)::bigint AS detectado_em, e.id_veiculo, e.stop_id,
        p.nome AS ponto, e.descricao, e.evidencia, e.confianca, e.modelo_detector, e.destino, e.sentido,
        ST_Y(e.geom) AS lat, ST_X(e.geom) AS lon, e.veiculos, e.metricas, e.dado_sensivel, e.contexto,
-       to_jsonb(tr) - 'id_evento' AS triagem,
+       to_jsonb(tr) - 'id_evento' AS triagem, e.reincidente_de,
+       CASE WHEN e.reincidente_de IS NULL THEN NULL ELSE (SELECT to_jsonb(a) FROM (
+         SELECT (SELECT extract(epoch FROM x.detectado_em)::bigint FROM alerta_episodios x
+                 WHERE x.linha = e.linha AND x.id = substr(e.reincidente_de, length(e.linha) + 2)) AS detectado_em,
+                g.estado, g.operador, extract(epoch FROM g.quando)::bigint AS quando
+         FROM (SELECT 1) u LEFT JOIN LATERAL (SELECT estado, operador, quando FROM gestao_alertas g
+                 WHERE g.id_evento = e.reincidente_de ORDER BY g.id DESC LIMIT 1) g ON true) a) END AS anterior,
        (SELECT count(*) FROM relatos r WHERE r.id_evento = e.id_evento) AS n_relatos,
        (SELECT to_jsonb(g) FROM (SELECT estado, responsavel, acao, nota, operador, extract(epoch FROM quando)::bigint AS quando
                                  FROM gestao_alertas g WHERE g.id_evento = e.id_evento ORDER BY g.id DESC LIMIT 1) g) AS gestao,

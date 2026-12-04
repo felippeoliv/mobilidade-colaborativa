@@ -373,6 +373,7 @@ const Nucleo = {
     if (!S.semSelecao) p.set("linhas", [...S.linhas].join(","));
     if (S.sentido !== "todos") p.set("sentido", S.sentido);
     if (S.tela === "alertas" && S.sel) p.set("sel", S.sel);
+    if (S.tela === "alertas" && Alertas.f.visao === "kanban") p.set("visao", "kanban");
     history.replaceState(null, "", "?" + p.toString());
   },
   render(completo) {

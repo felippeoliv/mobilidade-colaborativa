@@ -22,7 +22,8 @@ const ATALHO_TIPO = {
 const ORD_P = { P1: 1, P2: 2, P3: 3, P4: 4 };
 
 const Alertas = {
-  f: { prio: new Set(["alta", "media", "baixa"]), categoria: "", tipo: "", estado: "abertos", estourado: false, iaAviso: false, agrupar: "linha" },
+  f: { prio: new Set(["alta", "media", "baixa"]), categoria: "", tipo: "", estado: "abertos", estourado: false, iaAviso: false, agrupar: "linha",
+       visao: new URLSearchParams(location.search).get("visao") || localStorage.getItem("mc_alertas_visao") || "lista" },
   marcados: new Set(),
 
   montar(el) {
@@ -31,6 +32,7 @@ const Alertas = {
       <div class="pilha">
         <div class="kpis" id="a-kpis"></div>
         <div class="cartao" style="padding:10px 14px"><div class="barra-filtros">
+          <span class="rotulo-filtro">Visão</span><div class="seg" id="a-visao"><button type="button" data-v="lista">Lista</button><button type="button" data-v="kanban">Kanban</button></div>
           <span class="rotulo-filtro">Prioridade</span><div class="seg" id="a-prio">${Object.entries(NIVEIS).map(([k, n]) => `<button type="button" data-p="${k}">${n.rotulo}</button>`).join("")}</div>
           <span class="rotulo-filtro">Situação</span><div class="seg" id="a-estado"><button type="button" data-e="abertos">Abertos</button><button type="button" data-e="encerrados">Encerrados</button><button type="button" data-e="todos">Todos</button></div>
           <select id="a-cat" aria-label="Categoria"><option value="">Categoria</option>${cats.map((c) => `<option>${esc(c)}</option>`).join("")}</select>
@@ -40,14 +42,16 @@ const Alertas = {
           <span class="agrup"><span class="rotulo-filtro">Agrupamento</span>
           <select id="a-agrupar" aria-label="Agrupar por"><option value="linha">Linha e sentido</option><option value="tipo">Tipo</option><option value="categoria">Categoria</option><option value="responsavel">Responsável</option><option value="">Nenhum</option></select></span>
         </div></div>
-        <div class="grade-alertas">
-          <section class="cartao">
+        <div class="grade-alertas" id="a-grade">
+          <section class="cartao" id="a-principal">
             <div class="cartao-cab"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="a-todos" aria-label="Selecionar todos"><h2>Fila de alertas</h2></label><span class="sub" id="a-sub"></span>
               <div class="dir"><a class="btn pequeno" href="/api/export/decisoes.csv?fonte=${S.fonte}">decisoes.csv</a><a class="btn pequeno" href="/api/export/eventos.csv?fonte=${S.fonte}">eventos.csv</a></div></div>
             <div class="lista-alertas" id="a-lista"></div>
+            <div class="kb" id="a-kb" hidden></div>
             <div id="a-lote"></div>
           </section>
-          <section class="cartao detalhe">
+          <section class="cartao detalhe" id="a-painel">
+            <button type="button" class="btn pequeno kb-fechar" id="a-fechar">Fechar detalhe</button>
             <div class="det-mapa"><div class="mapa" id="a-mapa"></div></div>
             <div class="det-corpo" id="a-det"></div>
           </section>
@@ -55,6 +59,10 @@ const Alertas = {
       </div>`;
     const F = this.f;
     $("#a-prio").onclick = (ev) => { const b = ev.target.closest("[data-p]"); if (!b) return; F.prio.has(b.dataset.p) && F.prio.size > 1 ? F.prio.delete(b.dataset.p) : F.prio.add(b.dataset.p); this.atualizar(); };
+    $("#a-visao").onclick = (ev) => { const b = ev.target.closest("[data-v]"); if (!b || F.visao === b.dataset.v) return; F.visao = b.dataset.v; localStorage.setItem("mc_alertas_visao", F.visao); this.atualizar(); Nucleo.url(); };
+    $("#a-fechar").onclick = () => { S.sel = null; this._detId = null; this.atualizar(); Nucleo.url(); };
+    this._esc = this._esc || ((ev) => { if (ev.key === "Escape" && S.tela === "alertas" && this.f.visao === "kanban" && S.sel && !$("#gaveta-veiculo:not([hidden])")) $("#a-fechar")?.click(); });
+    document.addEventListener("keydown", this._esc);
     $("#a-estado").onclick = (ev) => { const b = ev.target.closest("[data-e]"); if (b) { F.estado = b.dataset.e; this.atualizar(); } };
     $("#a-cat").onchange = (ev) => { F.categoria = ev.target.value; this.atualizar(); };
     $("#a-tipo").onchange = (ev) => { F.tipo = ev.target.value; this.atualizar(); };
@@ -64,6 +72,7 @@ const Alertas = {
     $("#a-cat").value = F.categoria; $("#a-tipo").value = F.tipo; $("#a-agrupar").value = F.agrupar;
     $("#a-estourado").checked = F.estourado; $("#a-ia").checked = F.iaAviso;
     $("#a-todos").onchange = (ev) => { const vis = this.lista().map((a) => a.id_evento); ev.target.checked ? vis.forEach((i) => this.marcados.add(i)) : this.marcados.clear(); this.atualizar(); };
+    this.ligarKanban();
     $("#a-lista").onclick = (ev) => {
       const ck = ev.target.closest("input[data-ck]");
       if (ck) { ck.checked ? this.marcados.add(ck.dataset.ck) : this.marcados.delete(ck.dataset.ck); this.desenharLote(); return; }
@@ -74,28 +83,38 @@ const Alertas = {
     this._detId = null;
     this.atualizar();
   },
-  desmontar() { this.mapa?.destruir(); this.mapa = null; this._detId = null; },
+  desmontar() { document.removeEventListener("keydown", this._esc); this.mapa?.destruir(); this.mapa = null; this._detId = null; },
 
   lista() {
-    const F = this.f;
+    const F = this.f, kb = F.visao === "kanban";                // no kanban a situação é a própria coluna
     return Dados.alertasFiltrados().filter((a) => {
       const e = Dados.estadoGestao(a), t = a.triagem;
-      if (F.estado === "abertos" && !ABERTOS.has(e)) return false;
-      if (F.estado === "encerrados" && ABERTOS.has(e)) return false;
+      if (!kb && F.estado === "abertos" && !ABERTOS.has(e)) return false;
+      if (!kb && F.estado === "encerrados" && ABERTOS.has(e)) return false;
       if (!F.prio.has(nivelDe(t.prioridade))) return false;
       if (F.categoria && t.categoria !== F.categoria) return false;
       if (F.tipo && a.tipo !== F.tipo) return false;
       if (F.estourado && !Dados.prazo(a).estourado) return false;
       if (F.iaAviso && t.recomendacao !== "avisar") return false;
       return true;
-    }).sort((a, b) => (ABERTOS.has(Dados.estadoGestao(b)) - ABERTOS.has(Dados.estadoGestao(a))) || (ORD_P[a.triagem.prioridade] - ORD_P[b.triagem.prioridade])
-      || ((a.detectado_em + a.triagem.sla_min * 60) - (b.detectado_em + b.triagem.sla_min * 60)));
+    }).sort(this.maisNovoPrimeiro);
   },
+  // mais novos no topo, na lista e em cada coluna do kanban; na lista os abertos vêm antes dos encerrados
+  maisNovoPrimeiro: (a, b) => (ABERTOS.has(Dados.estadoGestao(b)) - ABERTOS.has(Dados.estadoGestao(a))) || (b.detectado_em - a.detectado_em) || (a.id_evento < b.id_evento ? 1 : -1),
 
   atualizar() {
     const F = this.f;
     $$("#a-prio button").forEach((b) => b.setAttribute("aria-pressed", F.prio.has(b.dataset.p)));
     $$("#a-estado button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.e === F.estado));
+    $$("#a-visao button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === F.visao));
+    const kb = F.visao === "kanban";
+    $("#a-grade").classList.toggle("modo-kb", kb);
+    $("#a-grade").classList.toggle("com-sel", kb && !!S.sel);
+    $("#a-estado").classList.toggle("inativo", kb);
+    $("#a-estado").title = kb ? "No kanban a situação é a coluna" : "";
+    $("#a-agrupar").disabled = kb;
+    $("#a-lista").hidden = kb; $("#a-kb").hidden = !kb; $("#a-todos").disabled = kb;
+    if (kb) this.marcados.clear();
     this.kpis();
     const xs = this.lista();
     for (const id of [...this.marcados]) if (!xs.some((a) => a.id_evento === id)) this.marcados.delete(id);
@@ -110,11 +129,12 @@ const Alertas = {
       if (F.agrupar === "responsavel") return esc(S.meta.catalogo.responsaveis[k] || k);
       return esc(k);
     };
-    $("#a-lista").innerHTML = [...grupos].map(([k, as]) => {
+    if (kb) this.desenharKanban(xs);
+    else $("#a-lista").innerHTML = [...grupos].map(([k, as]) => {
       const pior = as.map((a) => a.triagem.prioridade).sort((a, b) => ORD_P[a] - ORD_P[b])[0], est = as.filter((a) => Dados.prazo(a).estourado && !Dados.prazo(a).resolvido).length;
       return (F.agrupar ? `<div class="grupo-cab"><span class="g-nome">${nomeGrupo(k, as)}</span><span class="fraco g-cont">${as.length} ${as.length === 1 ? "alerta" : "alertas"}${est ? ` · <b style="color:#b42323">${est} fora do prazo</b>` : ""}</span></div>` : "") + as.map((a) => this.item(a)).join("");
     }).join("") || `<div class="vazio">Nenhum alerta</div>`;
-    $("#a-todos").checked = xs.length > 0 && xs.every((a) => this.marcados.has(a.id_evento));
+    $("#a-todos").checked = !kb && xs.length > 0 && xs.every((a) => this.marcados.has(a.id_evento));
     this.desenharLote();
 
     const sel = S.sel && S.alertas.find((a) => a.id_evento === S.sel);
@@ -164,10 +184,65 @@ const Alertas = {
           <span class="tag ${{ novo: "amarelo", em_analise: "azul", encaminhado: "azul", resolvido: "verde", descartado: "" }[e]}">${ESTADO_GESTAO[e]}</span>
           ${t.recomendacao === "avisar" ? `<span class="tag ${a.decisao ? "" : "verde"}">${a.decisao ? "Aviso: " + ({ aceitou: "aceito", ajustou: "ajustado", rejeitou: "rejeitado" }[a.decisao.decisao_humana]) : "Aviso sugerido"}</span>` : ""}
           ${a.n_relatos ? `<span class="tag azul">${a.n_relatos} relato${a.n_relatos > 1 ? "s" : ""}</span>` : ""}
+          ${this.tagReincidente(a)}
           ${chuvaForte(a) ? `<span class="tag laranja">${ROT_CHUVA[a.contexto.chuva.nivel]}</span>` : ""}
           ${t.horizonte === "estrategico" ? '<span class="tag">Sem urgência</span>' : ""}</div></div>
-      <div class="lado"><span class="num">há ${fmtMin(idade)}</span><span class="prazo ${pz.estourado ? "estourado" : "ok"}">${ABERTOS.has(e) ? esc(pz.texto) : ""}</span><span class="fraco">${fmtHora(a.detectado_em)}</span></div>
+      <div class="lado"><span class="num">há ${fmtMin(idade)}</span><span class="prazo ${pz.estourado ? "estourado" : "ok"}">${ABERTOS.has(e) ? esc(pz.texto) : ""}</span><span class="fraco">${fmtHora(a.detectado_em)}</span>${a.gestao ? `<span class="fraco" title="Última tratativa">${this.ultimaTratativa(a)}</span>` : ""}</div>
     </div>`;
+  },
+
+  tagReincidente(a) {
+    if (!a.reincidente_de) return "";
+    const p = a.anterior, dica = p ? `Voltou depois de um tempo. O anterior, detectado ${p.detectado_em ? "às " + fmtHora(p.detectado_em) : "antes"}, ${p.estado ? "ficou " + ESTADO_GESTAO[p.estado].toLowerCase() + " por " + p.operador : "não foi tratado"}` : "Voltou depois de um tempo";
+    return `<span class="tag laranja" title="${esc(dica)}">Reincidente</span>`;
+  },
+
+  // quem tratou por último e quando, para o cartão e a lista
+  ultimaTratativa(a) { const g = a.gestao; return g ? `${esc(g.operador)} · ${fmtHora(g.quando)}` : ""; },
+
+  // ---------- kanban: uma coluna por situação da tratativa ----------
+  desenharKanban(xs) {
+    const el = $("#a-kb"), antes = { x: el.scrollLeft, ys: Object.fromEntries($$(".kb-col", el).map((c) => [c.dataset.col, $(".kb-cards", c).scrollTop])) };
+    const porEstado = Object.fromEntries(S.meta.catalogo.estados.map((e) => [e, []]));
+    for (const a of xs) (porEstado[Dados.estadoGestao(a)] || (porEstado[Dados.estadoGestao(a)] = [])).push(a);
+    el.innerHTML = Object.entries(porEstado).map(([e, as]) => `
+      <section class="kb-col" data-col="${e}" aria-label="${esc(ESTADO_GESTAO[e])}, ${as.length}">
+        <header><span class="tag ${{ novo: "amarelo", em_analise: "azul", encaminhado: "azul", resolvido: "verde", descartado: "" }[e]}">${ESTADO_GESTAO[e]}</span><b class="num">${as.length}</b></header>
+        <div class="kb-cards">${as.sort(this.maisNovoPrimeiro).map((a) => this.cartao(a, e)).join("") || '<div class="kb-vazio">Nenhum alerta</div>'}</div>
+      </section>`).join("");
+    el.scrollLeft = antes.x;
+    $$(".kb-col", el).forEach((c) => { $(".kb-cards", c).scrollTop = antes.ys[c.dataset.col] || 0; });
+  },
+
+  cartao(a, e) {
+    const t = a.triagem, tipo = Dados.tipo(a.tipo), pz = Dados.prazo(a), L = Dados.linha(a.linha), tr = this.ultimaTratativa(a);
+    const local = a.ponto || (a.veiculos?.length ? a.veiculos.join(", ") : "");
+    return `<article class="kb-card ${S.sel === a.id_evento ? "sel" : ""}" data-id="${esc(a.id_evento)}" draggable="true" tabindex="0">
+      <div class="kb-topo">${prio(t.prioridade)}<b>${esc(tipo.nome)}</b>${a.dado_sensivel ? '<span class="tag vermelho">dado sensível</span>' : ""}</div>
+      <div class="sub">${a.dado_sensivel ? "Relato protegido" : esc(a.descricao)}</div>
+      <div class="tags"><span class="tag" style="--cor:${L.cor}"><i class="ponto-l"></i>${esc(a.linha)}${a.sentido ? " · " + SENTIDO_ROT[a.sentido] : ""}</span>
+        ${local ? `<span class="tag">${esc(local)}</span>` : ""}${this.tagReincidente(a)}${a.n_relatos ? `<span class="tag azul">${a.n_relatos} relato${a.n_relatos > 1 ? "s" : ""}</span>` : ""}</div>
+      <div class="kb-rodape"><span class="num">há ${fmtMin(S.t - a.detectado_em)} · ${fmtHora(a.detectado_em)}</span>${ABERTOS.has(e) ? `<span class="prazo ${pz.estourado ? "estourado" : "ok"}">${esc(pz.texto)}</span>` : ""}</div>
+      <div class="kb-quem fraco">${tr ? "Tratado por " + tr : "Sem tratativa"}</div>
+      <label class="kb-mover">Mover para <select data-mover aria-label="Mover alerta para outra situação">${S.meta.catalogo.estados.map((x) => `<option value="${x}" ${x === e ? "selected" : ""}>${ESTADO_GESTAO[x]}</option>`).join("")}</select></label>
+    </article>`;
+  },
+
+  async mover(id, estado) {
+    const a = S.alertas.find((x) => x.id_evento === id);
+    if (!a || Dados.estadoGestao(a) === estado) return;
+    await this.gravarLote([id], { estado, responsavel: a.gestao?.responsavel || "", acao: "", nota: "" });
+  },
+
+  ligarKanban() {
+    const el = $("#a-kb");
+    el.onclick = (ev) => { if (ev.target.closest("[data-mover]")) return; const c = ev.target.closest("[data-id]"); if (c) this.selecionar(c.dataset.id); };
+    el.onkeydown = (ev) => { if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches(".kb-card")) { ev.preventDefault(); this.selecionar(ev.target.dataset.id); } };
+    el.onchange = (ev) => { const s = ev.target.closest("[data-mover]"); if (s) this.mover(s.closest("[data-id]").dataset.id, s.value); };
+    el.ondragstart = (ev) => { const c = ev.target.closest(".kb-card"); if (!c) return; ev.dataTransfer.setData("text/plain", c.dataset.id); ev.dataTransfer.effectAllowed = "move"; };
+    el.ondragover = (ev) => { const col = ev.target.closest(".kb-col"); if (!col) return; ev.preventDefault(); $$(".kb-col.alvo", el).forEach((c) => c !== col && c.classList.remove("alvo")); col.classList.add("alvo"); };
+    el.ondragleave = (ev) => { if (!el.contains(ev.relatedTarget)) $$(".kb-col.alvo", el).forEach((c) => c.classList.remove("alvo")); };
+    el.ondrop = (ev) => { const col = ev.target.closest(".kb-col"); if (!col) return; ev.preventDefault(); col.classList.remove("alvo"); this.mover(ev.dataTransfer.getData("text/plain"), col.dataset.col); };
   },
 
   resumoSemSelecao(xs) {
@@ -217,6 +292,7 @@ const Alertas = {
         <div class="sub">Detectado ${fmtHora(a.detectado_em)} · <span id="d-idade">há ${fmtMin(S.t - a.detectado_em)}</span> · prazo de resposta ${t.sla_min} min · <span id="d-prazo" class="prazo ${pz.estourado ? "estourado" : "ok"}">${ABERTOS.has(e) ? esc(pz.texto) : ESTADO_GESTAO[e]}</span></div></div>
         <span class="tag ${{ novo: "amarelo", em_analise: "azul", encaminhado: "azul", resolvido: "verde", descartado: "" }[e]}">${ESTADO_GESTAO[e]}</span></div>
       ${faixa}
+      ${a.reincidente_de ? `<div class="faixa-aviso neutro"><span>↻</span><div><b>Reincidente</b>A condição voltou depois de um tempo. ${a.anterior ? `O alerta anterior${a.anterior.detectado_em ? ", detectado às " + fmtHora(a.anterior.detectado_em) + "," : ""} ${a.anterior.estado ? "ficou " + ESTADO_GESTAO[a.anterior.estado].toLowerCase() + " por " + esc(a.anterior.operador) + " às " + fmtHora(a.anterior.quando) : "não chegou a ser tratado"}.` : ""}</div></div>` : ""}
       ${atalho && ABERTOS.has(e) && !feitos.has(atalho.acao) ? `<div class="botoes"><button class="btn ${atalho.classe}" id="d-atalho" type="button">${esc(atalho.rotulo)}</button><span class="fraco" style="font-size:12px;align-self:center">${ESTADO_GESTAO[atalho.estado]} · ${esc(S.meta.catalogo.responsaveis[atalho.responsavel])}</span></div>` : ""}
 
       <div class="secao"><h3>Ocorrência</h3><p style="margin:0 0 8px">${esc(a.descricao)}</p>
