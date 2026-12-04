@@ -383,7 +383,7 @@ table.dados td.n { text-align: right; }
 
 /* ---------------- alertas: kanban por situação da tratativa ---------------- */
 .seg.inativo { opacity: .45; }
-.kb { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(236px, 1fr); gap: 10px; padding: 12px; overflow-x: auto; align-items: start; }
+.kb { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(205px, 1fr); gap: 10px; padding: 12px; overflow-x: auto; align-items: start; }
 .kb[hidden], .lista-alertas[hidden] { display: none; }
 .kb-col { background: var(--pagina); border-radius: var(--raio); border: 1px solid var(--fio); min-width: 0; display: flex; flex-direction: column; }
 .kb-col.alvo { outline: 2px dashed var(--acento); outline-offset: -2px; }
