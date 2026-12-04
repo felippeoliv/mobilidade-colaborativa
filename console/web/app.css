@@ -417,3 +417,4 @@ table.dados td.n { text-align: right; }
   .kb { grid-auto-columns: 82vw; scroll-snap-type: x mandatory; padding: 10px; }
   .kb-col { scroll-snap-align: start; }
 }
+.kb-card .tag { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
