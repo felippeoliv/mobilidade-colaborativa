@@ -1,0 +1,52 @@
+{
+ "gramatica": "colunas",
+ "variante": "grade-cards",
+ "titulo": "COR: quem é",
+ "subtitulo": "Centro de Operações e Resiliência da Prefeitura do Rio, em números e vínculos",
+ "nota": "Fontes: cor.rio (história e chefe-executivo), Decreto Rio 53.566/2023, Diário do Rio (jan/2026). Pesquisa de 05/12/2026.",
+ "destaque": "mesmo-predio",
+ "conteudo": {
+  "itens": [
+   {
+    "id": "nome",
+    "rotulo": "Nome oficial",
+    "texto": "Centro de Operações e Resiliência; a marca segue COR-Rio"
+   },
+   {
+    "id": "vinculo",
+    "rotulo": "Vínculo",
+    "texto": "Gabinete do Prefeito (por isso a sigla GP/COR)"
+   },
+   {
+    "id": "origem",
+    "rotulo": "Origem",
+    "texto": "Dez/2010, com a IBM, após as chuvas de abril de 2010"
+   },
+   {
+    "id": "sede",
+    "rotulo": "Sede",
+    "texto": "Rua Ulisses Guimarães, 300, Cidade Nova"
+   },
+   {
+    "id": "chefia",
+    "rotulo": "Chefe-executivo",
+    "texto": "Thiago Curvello, desde agosto de 2025"
+   },
+   {
+    "id": "porte",
+    "rotulo": "Porte",
+    "texto": "Cerca de 500 pessoas e 50+ órgãos e concessionárias, 24h"
+   },
+   {
+    "id": "volume",
+    "rotulo": "Volume",
+    "texto": "Cerca de 2.000 ocorrências registradas por mês"
+   },
+   {
+    "id": "mesmo-predio",
+    "rotulo": "No mesmo prédio",
+    "texto": "CIVITAS (inteligência) e, desde out/2026, o COM Rio da SMTR"
+   }
+  ]
+ }
+}

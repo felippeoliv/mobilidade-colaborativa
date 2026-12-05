@@ -1,0 +1,12 @@
+{"gramatica": "escada", "variante": "degraus",
+ "titulo": "Os 5 estágios operacionais da cidade",
+ "subtitulo": "Valem para qualquer risco: chuva, calor, tiroteio, ataque a ônibus, greve",
+ "destaque": "e5",
+ "nota": "Decreto Rio 53.525/2023 e cor.rio/estagios-operacionais-da-cidade. Há uma escala paralela de Níveis de Calor, também de 1 a 5.",
+ "conteudo": {"direcao": "sobe", "niveis": [
+  {"id": "e1", "rotulo": "Normalidade", "valor": "Verde", "texto": "Sem mudança na rotina"},
+  {"id": "e2", "rotulo": "Mobilização", "valor": "Amarelo", "texto": "Mudança prevista nas próximas horas"},
+  {"id": "e3", "rotulo": "Atenção", "valor": "Laranja", "texto": "Impacto em parte da cidade"},
+  {"id": "e4", "rotulo": "Alerta", "valor": "Vermelho", "texto": "Impacto em grande parte da cidade"},
+  {"id": "e5", "rotulo": "Crise", "valor": "Roxo", "texto": "Supera a capacidade de resposta; exige Gabinete de Crise"}
+ ]}}

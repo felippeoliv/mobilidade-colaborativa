@@ -1,0 +1,39 @@
+{
+ "gramatica": "lista",
+ "variante": "numerada",
+ "titulo": "O que ainda não sabemos",
+ "subtitulo": "Perguntas para levar à SMTR e ao COR",
+ "nota": "Pesquisa em fontes públicas de 05/12/2026.",
+ "conteudo": {
+  "itens": [
+   {
+    "rotulo": "Texto do Decreto 58.772",
+    "texto": "Só lido pela imprensa; falta a íntegra no DO Rio"
+   },
+   {
+    "rotulo": "COM Rio e CCO do Sistema Rio",
+    "texto": "Mesmo time? Indícios sim, nenhuma fonte confirma"
+   },
+   {
+    "rotulo": "Canal ao passageiro",
+    "texto": "Por onde o COM Rio vai divulgar desvios"
+   },
+   {
+    "rotulo": "Estágio e ocorrências ao vivo",
+    "texto": "Existe API pública ou só o datario?"
+   },
+   {
+    "rotulo": "Pipelines da SMTR",
+    "texto": "O repositório público foi arquivado em ago/2026; para onde foi?"
+   },
+   {
+    "rotulo": "Plataforma do COR",
+    "texto": "O que substituiu a IBM"
+   },
+   {
+    "rotulo": "Câmeras e pluviômetros",
+    "texto": "Números divergem entre as fontes"
+   }
+  ]
+ }
+}

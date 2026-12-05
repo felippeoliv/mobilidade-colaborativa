@@ -1,0 +1,13 @@
+{"gramatica": "venn", "variante": "venn-2",
+ "titulo": "COM Rio e o nosso monitor",
+ "subtitulo": "Onde olhamos para a mesma coisa e onde cada um cobre o que o outro não cobre",
+ "destaque": "com-rio+monitor",
+ "nota": "Leitura nossa, a validar com a SMTR. Detectores do monitor: intervalo longo, lotação, ar-condicionado, direção perigosa e não parou no ponto.",
+ "conteudo": {
+  "conjuntos": [
+   {"id": "com-rio", "rotulo": "COM Rio", "texto": "Câmeras, sensores, pedido à empresa, fiscalização e IDT"},
+   {"id": "monitor", "rotulo": "Nosso monitor", "texto": "Relato do passageiro e resposta no WhatsApp"}
+  ],
+  "intersecoes": {"com-rio+monitor": "GPS, Jaé e GTFS; intervalo, lotação e ar"},
+  "anotacoes": [{"alvo": "monitor", "texto": "O canal ao passageiro ainda não está definido no COM Rio"}]
+ }}

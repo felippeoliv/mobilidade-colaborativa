@@ -1,0 +1,13 @@
+{"gramatica": "fluxo", "variante": "horizontal",
+ "titulo": "COM Rio: do dado à ação",
+ "subtitulo": "A central 24h da SMTR dentro do COR, criada em outubro de 2026 (Decreto Rio 58.772)",
+ "destaque": "detectar",
+ "nota": "33 profissionais, 10 estações, 3 painéis de LED. Provável ser o mesmo time do CCO do Sistema Rio (inferido). Integração com COR, Mobi-Rio, VLT e CIVITAS ainda em implantação.",
+ "conteudo": {"etapas": [
+  {"id": "coletar", "rotulo": "Coletar", "texto": "GPS, Jaé, programação, câmeras e sensores embarcados"},
+  {"id": "detectar", "rotulo": "Detectar", "texto": "Viagem não feita, intervalo longo, comboio, parado, desvio"},
+  {"id": "corrigir", "rotulo": "Pedir correção", "texto": "A empresa reforça a oferta ou corrige a operação"},
+  {"id": "fiscalizar", "rotulo": "Acionar fiscalização", "texto": "Equipes da SMTR; a multa segue processo próprio"},
+  {"id": "registrar", "rotulo": "Registrar", "texto": "Ocorrência auditável, que vira insumo do IDT"},
+  {"id": "divulgar", "rotulo": "Divulgar", "texto": "Desvios e interrupções ao passageiro; canal ainda não definido"}
+ ]}}

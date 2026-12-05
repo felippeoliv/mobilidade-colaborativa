@@ -1,0 +1,144 @@
+{
+ "gramatica": "arquitetura",
+ "variante": "zonas",
+ "titulo": "O que o COR tem: entradas, sala e saídas",
+ "subtitulo": "Sensores e agências alimentam a Sala de Situação, que decide o estágio e publica",
+ "destaque": "sala",
+ "nota": "Câmeras: o site do COR cita 3.800 e 6.700; a CIVITAS soma 10 mil+. Pluviômetros: de 84 a 200, conforme a fonte. Plataforma atual (sucessora da IBM): não identificada.",
+ "conteudo": {
+  "zonas": [
+   {
+    "id": "entradas",
+    "rotulo": "Entradas",
+    "nos": [
+     {
+      "id": "cameras",
+      "rotulo": "Câmeras",
+      "detalhe": "milhares, fontes divergem",
+      "texto": "IA conta veículos, lê placas e estima público",
+      "forma": "pilha"
+     },
+     {
+      "id": "alerta-rio",
+      "rotulo": "Alerta Rio",
+      "detalhe": "2 radares e pluviômetros",
+      "texto": "Sala de meteorologia dentro do COR",
+      "forma": "dados",
+      "enfase": true
+     },
+     {
+      "id": "waze-in",
+      "rotulo": "Waze for Cities",
+      "detalhe": "parceria desde 2013",
+      "texto": "Trânsito e incidentes relatados no app"
+     }
+    ]
+   },
+   {
+    "id": "sala-zona",
+    "rotulo": "Sala de Situação",
+    "nos": [
+     {
+      "id": "videowall",
+      "rotulo": "Videowall",
+      "detalhe": "100+ telas"
+     },
+     {
+      "id": "sala",
+      "rotulo": "Coordenador de Operações",
+      "texto": "Orienta os operadores das agências e define o estágio",
+      "enfase": true
+     },
+     {
+      "id": "ocorrencias",
+      "rotulo": "Ocorrências e POPs",
+      "detalhe": "cerca de 2.000 por mês",
+      "forma": "dados",
+      "enfase": true
+     }
+    ]
+   },
+   {
+    "id": "saidas",
+    "rotulo": "Saídas",
+    "nos": [
+     {
+      "id": "parceiros",
+      "rotulo": "Apps parceiros",
+      "detalhe": "Waze, Moovit, Uber",
+      "forma": "pilha"
+     },
+     {
+      "id": "canais",
+      "rotulo": "Canais próprios",
+      "detalhe": "@OperacoesRio, WhatsApp, app COR.Rio",
+      "forma": "pilha"
+     },
+     {
+      "id": "datario",
+      "rotulo": "Dados abertos",
+      "detalhe": "datario no BigQuery",
+      "forma": "dados"
+     }
+    ]
+   }
+  ],
+  "externos": [
+   {
+    "id": "agencias",
+    "rotulo": "Agências com posto",
+    "detalhe": "SMTR, CET-Rio, Defesa Civil e outras",
+    "forma": "pilha"
+   },
+   {
+    "id": "cidadao",
+    "rotulo": "Cidadão",
+    "forma": "pessoa",
+    "lado": "direita"
+   }
+  ],
+  "ligacoes": [
+   {
+    "de": "cameras",
+    "para": "videowall",
+    "rotulo": "imagens"
+   },
+   {
+    "de": "alerta-rio",
+    "para": "sala",
+    "rotulo": "chuva e radar"
+   },
+   {
+    "de": "waze-in",
+    "para": "ocorrencias",
+    "rotulo": "incidentes"
+   },
+   {
+    "de": "sala",
+    "para": "canais",
+    "rotulo": "estágio e alertas"
+   },
+   {
+    "de": "sala",
+    "para": "parceiros",
+    "rotulo": "interdições e alertas"
+   },
+   {
+    "de": "ocorrencias",
+    "para": "datario",
+    "rotulo": "histórico"
+   },
+   {
+    "de": "agencias",
+    "para": "sala-zona",
+    "rotulo": "operadores 24h",
+    "duplo": true
+   },
+   {
+    "de": "saidas",
+    "para": "cidadao",
+    "rotulo": "avisa"
+   }
+  ]
+ }
+}

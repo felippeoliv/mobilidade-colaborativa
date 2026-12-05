@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1157 502" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" data-palavras="83">
+<title>O que do COR entra no Crivo</title>
+<style>
+:root{--paper:#FAFAF7;--ink:#1C1D21;--muted:#5E6068;--faint:#9294A0;--line:#A9AAB2;--divider:#E2E2DC;--node:#FFFFFF;--fill-1:#F1F1ED;--fill-2:#E5E5E0;--fill-3:#D3D3CD;--accent:#2F5E8E;--accent-bg:#E6EDF5;--accent-ink:#234A72;--seq-1:#E3EAF2;--seq-2:#C3D2E3;--seq-3:#94B0CF;--seq-4:#5F84AF;--seq-5:#3B6290;--on-strong:#FFFFFF;--on-ink:#FFFFFF;--zona-1:#3D74C9;--zona-1-bg:#F1F5FC;--zona-1-ink:#2C5FAE;--zona-2:#C45CA9;--zona-2-bg:#FBF2F8;--zona-2-ink:#A4418C;--zona-3:#2E9A7A;--zona-3-bg:#EFF8F4;--zona-3-ink:#227A60;--alerta:#DB7F2B;--alerta-ink:#B4621A}
+#dark:target ~ #art{--paper:transparent;--ink:#ECECF1;--muted:#A7A9B4;--faint:#767884;--line:#5D5F69;--divider:#2C2C33;--node:#1D1E24;--fill-1:#202128;--fill-2:#272830;--fill-3:#32333C;--accent:#3F6FA6;--accent-bg:#1A2838;--accent-ink:#A9C6E8;--seq-1:#1A2533;--seq-2:#203247;--seq-3:#2A4363;--seq-4:#355883;--seq-5:#4470A6;--on-strong:#F4F6FA;--on-ink:#15161A;--zona-1:#5B93E8;--zona-1-bg:#1A212C;--zona-1-ink:#6FA3F0;--zona-2:#E39AD4;--zona-2-bg:#271E26;--zona-2-ink:#EDA4DE;--zona-3:#4CC2A0;--zona-3-bg:#18241F;--zona-3-ink:#62D0AE;--alerta:#E8924A;--alerta-ink:#F2A262}
+#light:target ~ #art{--paper:transparent}
+text{font-family:Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif}
+</style>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker>
+<marker id="arr-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker>
+<marker id="arr-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker>
+<marker id="arr-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker>
+</defs>
+<view id="dark" viewBox="0 0 1157 502"/>
+<view id="light" viewBox="0 0 1157 502"/>
+<g id="art">
+<rect width="1157" height="502" fill="var(--paper)"/>
+<text x="578.5" y="73.8" font-size="34" fill="var(--ink)" text-anchor="middle" font-weight="700" id="titulo">O que do COR entra no Crivo</text>
+<text x="578.5" y="109.0" font-size="18" fill="var(--muted)" text-anchor="middle" id="subtitulo">Camadas de contexto do motor e de onde viriam</text>
+<clipPath id="tabela-recorte"><rect x="47.7" y="153.0" width="1061.5" height="240.5" rx="8"/></clipPath>
+<g clip-path="url(#tabela-recorte)">
+<rect x="47.7" y="153.0" width="1061.5" height="240.5" rx="0" fill="var(--node)" stroke="none"/>
+<rect x="47.7" y="153.0" width="1061.5" height="43.7" rx="0" fill="var(--fill-2)" stroke="none"/>
+<rect x="47.7" y="196.6" width="234.1" height="196.8" rx="0" fill="var(--fill-1)" stroke="none"/>
+<rect x="854.8" y="196.6" width="254.4" height="196.8" rx="0" fill="var(--accent-bg)" stroke="none"/>
+<rect x="854.8" y="153.0" width="254.4" height="43.7" rx="0" fill="var(--accent)" stroke="none"/>
+</g>
+<line x1="47.7" y1="196.6" x2="1109.3" y2="196.6" stroke="var(--line)" stroke-width="1.5"/>
+<line x1="47.7" y1="240.6" x2="1109.3" y2="240.6" stroke="var(--divider)" stroke-width="1.5"/>
+<line x1="47.7" y1="284.6" x2="1109.3" y2="284.6" stroke="var(--divider)" stroke-width="1.5"/>
+<line x1="47.7" y1="328.6" x2="1109.3" y2="328.6" stroke="var(--divider)" stroke-width="1.5"/>
+<line x1="281.9" y1="153.0" x2="281.9" y2="393.4" stroke="var(--divider)" stroke-width="1.5"/>
+<line x1="534.8" y1="153.0" x2="534.8" y2="393.4" stroke="var(--divider)" stroke-width="1.5"/>
+<line x1="854.8" y1="153.0" x2="854.8" y2="393.4" stroke="var(--divider)" stroke-width="1.5"/>
+<rect x="47.7" y="153.0" width="1061.5" height="240.5" rx="8" fill="none" stroke="var(--divider)" stroke-width="1.5" id="tabela" data-role="box"/>
+<path d="M855.8 154.0 H1101.3 A7 7 0 0 1 1108.3 161.0 V385.4 A7 7 0 0 1 1101.3 392.4 H855.8 V154.0 Z" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" id="onde" data-role="box"/>
+<text x="65.7" y="179.1" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="canto">Camada</text>
+<text x="299.9" y="179.1" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="col-fonte">Fonte</text>
+<text x="552.8" y="179.1" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="col-hoje">Hoje no Crivo</text>
+<text x="872.8" y="179.1" font-size="16" fill="var(--on-strong)" text-anchor="start" font-weight="700" id="col-onde">Onde buscar</text>
+<text x="65.7" y="223.0" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="linha-chuva">Chuva</text>
+<text x="299.9" y="222.8" font-size="16" fill="var(--ink)" text-anchor="start" id="fonte-chuva">Alerta Rio, 33 pluviômetros</text>
+<text x="552.8" y="222.8" font-size="16" fill="var(--ink)" text-anchor="start" id="hoje-chuva">Ligada, a cada 5 min</text>
+<text x="872.8" y="222.8" font-size="16" fill="var(--accent-ink)" text-anchor="start" id="onde-chuva">Já coletada</text>
+<text x="65.7" y="267.0" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="linha-estagio-da-cidade">Estágio da cidade</text>
+<text x="299.9" y="266.8" font-size="16" fill="var(--ink)" text-anchor="start" id="fonte-estagio-da-cidade">COR, estágios 1 a 5</text>
+<text x="552.8" y="266.8" font-size="16" fill="var(--ink)" text-anchor="start" id="hoje-estagio-da-cidade">Prevista</text>
+<text x="872.8" y="266.8" font-size="16" fill="var(--accent-ink)" text-anchor="start" id="onde-estagio-da-cidade">cor.rio e canais do COR</text>
+<text x="65.7" y="311.0" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="linha-ocorrencias-na-via">Ocorrências na via</text>
+<text x="299.9" y="310.8" font-size="16" fill="var(--ink)" text-anchor="start" id="fonte-ocorrencias-na-via">COR, ocorrências e POPs</text>
+<text x="552.8" y="310.8" font-size="16" fill="var(--ink)" text-anchor="start" id="hoje-ocorrencias-na-via">Prevista</text>
+<text x="872.8" y="310.8" font-size="16" fill="var(--accent-ink)" text-anchor="start" id="onde-ocorrencias-na-via">datario: adm_cor_comando</text>
+<text x="65.7" y="365.4" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="linha-alagamento-no-tracado">Alagamento no traçado</text>
+<text x="299.9" y="354.8" font-size="16" fill="var(--ink)" text-anchor="start" id="fonte-alagamento-no-tracado">COR</text>
+<text x="552.8" y="354.8" font-size="16" fill="var(--ink)" text-anchor="start" id="hoje-alagamento-no-tracado">Ação prevista no</text>
+<text x="552.8" y="375.9" font-size="16" fill="var(--ink)" text-anchor="start">catálogo de alertas</text>
+<text x="872.8" y="354.8" font-size="16" fill="var(--accent-ink)" text-anchor="start" id="onde-alagamento-no-tracado">Ocorrências do COR</text>
+<text x="578.5" y="432.1" font-size="14" fill="var(--muted)" text-anchor="middle" font-style="italic" id="nota">Estado conforme console/pipeline/crivo.py e catalogo_alertas.py nesta</text>
+<text x="578.5" y="450.6" font-size="14" fill="var(--muted)" text-anchor="middle" font-style="italic">data. API pública de estágio e ocorrências em tempo real: não confirmada.</text>
+</g>
+</svg>

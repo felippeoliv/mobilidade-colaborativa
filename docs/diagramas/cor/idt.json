@@ -1,0 +1,14 @@
+{"gramatica": "colunas", "variante": "colunas",
+ "titulo": "IDT: a nota que pesa no pagamento",
+ "subtitulo": "Índice de Desempenho de Transporte dos contratos do Sistema Rio, apurado por lote a cada trimestre",
+ "destaque": "operacao",
+ "nota": "Fontes: Anexos I.7 e I.8 dos contratos do Sistema Rio (transportes.prefeitura.rio). Cada indicador vale de 0 (ótimo) a 20 pontos (péssimo).",
+ "conteudo": {
+  "itens": [
+   {"id": "operacao", "rotulo": "Operação e conforto", "texto": "Peso 2", "bullets": ["Cumprimento de viagens", "Pontualidade de partida", "Viagens climatizadas", "Ocupação"]},
+   {"id": "seguranca", "rotulo": "Segurança viária", "texto": "Peso 2", "bullets": ["Sinistros", "Infrações"]},
+   {"id": "satisfacao", "rotulo": "Satisfação do usuário", "texto": "Peso 1", "bullets": ["Reclamações", "Pesquisa"]},
+   {"id": "frota", "rotulo": "Manutenção da frota", "texto": "Peso 2", "bullets": ["Vistorias", "Km entre falhas"]}
+  ],
+  "sintese": "IDT ruim reduz a remuneração do trimestre seguinte em até 6%; o pagamento por km é à parte"
+ }}

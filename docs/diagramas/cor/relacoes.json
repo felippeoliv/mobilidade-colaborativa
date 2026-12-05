@@ -1,0 +1,199 @@
+{
+ "gramatica": "ontologia",
+ "variante": "perimetro",
+ "titulo": "COR e SMTR: quem é quem e o que passa entre eles",
+ "subtitulo": "Três mundos: o COR (Gabinete do Prefeito), a SMTR e quem opera ou publica",
+ "destaque": "com-rio",
+ "nota": "Fontes: Decretos Rio 53.566/2023 e 58.772/2026, Diário do Transporte (out/2026), cetrio.prefeitura.rio, queries-datario. COM Rio, CIVITAS, Mobi-Rio e VLT: integração ainda em implantação.",
+ "conteudo": {
+  "grupos": [
+   {
+    "id": "gp",
+    "rotulo": "COR"
+   },
+   {
+    "id": "smtr",
+    "rotulo": "SMTR"
+   },
+   {
+    "id": "fora",
+    "rotulo": "Operação e dados"
+   }
+  ],
+  "objetos": [
+   {
+    "id": "sala",
+    "rotulo": "Sala de Situação",
+    "exemplo": "Coordenador de Operações",
+    "propriedades": [
+     "estágio",
+     "ocorrências",
+     "POPs"
+    ],
+    "icone": "engrenagem",
+    "grupo": "gp"
+   },
+   {
+    "id": "alerta-rio",
+    "rotulo": "Alerta Rio",
+    "exemplo": "radar do Sumaré",
+    "propriedades": [
+     "chuva",
+     "radar"
+    ],
+    "icone": "relogio",
+    "grupo": "gp"
+   },
+   {
+    "id": "civitas",
+    "rotulo": "CIVITAS",
+    "exemplo": "10 mil+ dispositivos",
+    "propriedades": [
+     "câmeras",
+     "placas"
+    ],
+    "icone": "local",
+    "grupo": "gp"
+   },
+   {
+    "id": "com-rio",
+    "rotulo": "COM Rio",
+    "exemplo": "central 24h dos ônibus",
+    "propriedades": [
+     "GPS",
+     "Jaé",
+     "GTFS",
+     "IDT"
+    ],
+    "icone": "engrenagem",
+    "grupo": "smtr"
+   },
+   {
+    "id": "smtr",
+    "rotulo": "SMTR",
+    "exemplo": "planejamento e fiscalização",
+    "propriedades": [
+     "linhas",
+     "GTFS",
+     "multas"
+    ],
+    "icone": "documento",
+    "grupo": "smtr"
+   },
+   {
+    "id": "cet",
+    "rotulo": "CET-Rio",
+    "exemplo": "trânsito e interdições",
+    "propriedades": [
+     "posto no COR"
+    ],
+    "icone": "etiqueta",
+    "grupo": "smtr"
+   },
+   {
+    "id": "jae",
+    "rotulo": "Jaé",
+    "exemplo": "bilhetagem",
+    "propriedades": [
+     "embarques"
+    ],
+    "icone": "dinheiro",
+    "grupo": "smtr"
+   },
+   {
+    "id": "operadoras",
+    "rotulo": "Operadoras de ônibus",
+    "exemplo": "Sistema Rio",
+    "propriedades": [
+     "frota",
+     "GPS"
+    ],
+    "icone": "caminhao",
+    "grupo": "fora"
+   },
+   {
+    "id": "ccos",
+    "rotulo": "CCOs de BRT e VLT",
+    "exemplo": "Mobi-Rio",
+    "propriedades": [
+     "centro próprio"
+    ],
+    "icone": "caminhao",
+    "grupo": "fora"
+   },
+   {
+    "id": "datario",
+    "rotulo": "datario",
+    "exemplo": "BigQuery público",
+    "propriedades": [
+     "rj-smtr",
+     "rj-cor"
+    ],
+    "icone": "tabela",
+    "grupo": "fora"
+   }
+  ],
+  "ligacoes": [
+   {
+    "de": "smtr",
+    "para": "sala",
+    "rotulo": "posto 24h"
+   },
+   {
+    "de": "cet",
+    "para": "sala",
+    "rotulo": "posto 24h"
+   },
+   {
+    "de": "cet",
+    "para": "smtr",
+    "rotulo": "vinculada a"
+   },
+   {
+    "de": "alerta-rio",
+    "para": "sala",
+    "rotulo": "chuva"
+   },
+   {
+    "de": "sala",
+    "para": "com-rio",
+    "rotulo": "trânsito e clima"
+   },
+   {
+    "de": "com-rio",
+    "para": "smtr",
+    "rotulo": "aciona fiscalização"
+   },
+   {
+    "de": "com-rio",
+    "para": "civitas",
+    "rotulo": "repassa imagens"
+   },
+   {
+    "de": "jae",
+    "para": "com-rio",
+    "rotulo": "embarques"
+   },
+   {
+    "de": "operadoras",
+    "para": "com-rio",
+    "rotulo": "GPS e correções"
+   },
+   {
+    "de": "com-rio",
+    "para": "ccos",
+    "rotulo": "articula"
+   },
+   {
+    "de": "smtr",
+    "para": "datario",
+    "rotulo": "publica"
+   },
+   {
+    "de": "sala",
+    "para": "datario",
+    "rotulo": "publica"
+   }
+  ]
+ }
+}

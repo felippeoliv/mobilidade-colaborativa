@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 989 655" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" data-palavras="117">
+<title>Quem decide o quê no dia a dia</title>
+<style>
+:root{--paper:#FAFAF7;--ink:#1C1D21;--muted:#5E6068;--faint:#9294A0;--line:#A9AAB2;--divider:#E2E2DC;--node:#FFFFFF;--fill-1:#F1F1ED;--fill-2:#E5E5E0;--fill-3:#D3D3CD;--accent:#2F5E8E;--accent-bg:#E6EDF5;--accent-ink:#234A72;--seq-1:#E3EAF2;--seq-2:#C3D2E3;--seq-3:#94B0CF;--seq-4:#5F84AF;--seq-5:#3B6290;--on-strong:#FFFFFF;--on-ink:#FFFFFF;--zona-1:#3D74C9;--zona-1-bg:#F1F5FC;--zona-1-ink:#2C5FAE;--zona-2:#C45CA9;--zona-2-bg:#FBF2F8;--zona-2-ink:#A4418C;--zona-3:#2E9A7A;--zona-3-bg:#EFF8F4;--zona-3-ink:#227A60;--alerta:#DB7F2B;--alerta-ink:#B4621A}
+#dark:target ~ #art{--paper:transparent;--ink:#ECECF1;--muted:#A7A9B4;--faint:#767884;--line:#5D5F69;--divider:#2C2C33;--node:#1D1E24;--fill-1:#202128;--fill-2:#272830;--fill-3:#32333C;--accent:#3F6FA6;--accent-bg:#1A2838;--accent-ink:#A9C6E8;--seq-1:#1A2533;--seq-2:#203247;--seq-3:#2A4363;--seq-4:#355883;--seq-5:#4470A6;--on-strong:#F4F6FA;--on-ink:#15161A;--zona-1:#5B93E8;--zona-1-bg:#1A212C;--zona-1-ink:#6FA3F0;--zona-2:#E39AD4;--zona-2-bg:#271E26;--zona-2-ink:#EDA4DE;--zona-3:#4CC2A0;--zona-3-bg:#18241F;--zona-3-ink:#62D0AE;--alerta:#E8924A;--alerta-ink:#F2A262}
+#light:target ~ #art{--paper:transparent}
+text{font-family:Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif}
+</style>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker>
+<marker id="arr-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker>
+<marker id="arr-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker>
+<marker id="arr-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker>
+</defs>
+<view id="dark" viewBox="0 0 989 655"/>
+<view id="light" viewBox="0 0 989 655"/>
+<g id="art">
+<rect width="989" height="655" fill="var(--paper)"/>
+<text x="494.5" y="73.8" font-size="34" fill="var(--ink)" text-anchor="middle" font-weight="700" id="titulo">Quem decide o quê no dia a dia</text>
+<text x="494.5" y="109.0" font-size="18" fill="var(--muted)" text-anchor="middle" id="subtitulo">O COR centraliza e integra; cada órgão segue</text>
+<text x="494.5" y="132.8" font-size="18" fill="var(--muted)" text-anchor="middle">dono das suas equipes e das suas decisões</text>
+<clipPath id="tabela-recorte"><rect x="47.6" y="176.7" width="893.8" height="370.1" rx="8"/></clipPath>
+<g clip-path="url(#tabela-recorte)">
+<rect x="47.6" y="176.7" width="893.8" height="370.1" rx="0" fill="var(--node)" stroke="none"/>
+<rect x="47.6" y="176.7" width="893.8" height="43.7" rx="0" fill="var(--fill-2)" stroke="none"/>
+<rect x="47.6" y="220.4" width="303.2" height="326.4" rx="0" fill="var(--fill-1)" stroke="none"/>
+<rect x="350.9" y="220.4" width="320.0" height="326.4" rx="0" fill="var(--accent-bg)" stroke="none"/>
+<rect x="350.9" y="176.7" width="320.0" height="43.7" rx="0" fill="var(--accent)" stroke="none"/>
+</g>
+<line x1="47.6" y1="220.4" x2="941.4" y2="220.4" stroke="var(--line)" stroke-width="1.5"/>
+<line x1="47.6" y1="264.4" x2="941.4" y2="264.4" stroke="var(--divider)" stroke-width="1.5"/>
+<line x1="47.6" y1="329.2" x2="941.4" y2="329.2" stroke="var(--divider)" stroke-width="1.5"/>
+<line x1="47.6" y1="373.2" x2="941.4" y2="373.2" stroke="var(--divider)" stroke-width="1.5"/>
+<line x1="47.6" y1="438.0" x2="941.4" y2="438.0" stroke="var(--divider)" stroke-width="1.5"/>
+<line x1="47.6" y1="502.8" x2="941.4" y2="502.8" stroke="var(--divider)" stroke-width="1.5"/>
+<line x1="350.9" y1="176.7" x2="350.9" y2="546.8" stroke="var(--divider)" stroke-width="1.5"/>
+<line x1="670.9" y1="176.7" x2="670.9" y2="546.8" stroke="var(--divider)" stroke-width="1.5"/>
+<rect x="47.6" y="176.7" width="893.8" height="370.1" rx="8" fill="none" stroke="var(--divider)" stroke-width="1.5" id="tabela" data-role="box"/>
+<path d="M351.9 177.7 H669.9 V545.8 H351.9 V177.7 Z" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" id="quem" data-role="box"/>
+<text x="65.6" y="202.9" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="canto">Decisão</text>
+<text x="368.9" y="202.9" font-size="16" fill="var(--on-strong)" text-anchor="start" font-weight="700" id="col-quem">Quem decide</text>
+<text x="688.9" y="202.9" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="col-base">Base</text>
+<text x="65.6" y="246.7" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="linha-estagio-da-cidade-1-a-5">Estágio da cidade (1 a 5)</text>
+<text x="368.9" y="246.6" font-size="16" fill="var(--accent-ink)" text-anchor="start" id="quem-estagio-da-cidade-1-a-5">COR, na Sala de Situação</text>
+<text x="688.9" y="246.6" font-size="16" fill="var(--ink)" text-anchor="start" id="base-estagio-da-cidade-1-a-5">Decreto 53.525/2023</text>
+<text x="65.6" y="301.1" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="linha-resposta-a-uma-ocorrencia">Resposta a uma ocorrência</text>
+<text x="368.9" y="290.6" font-size="16" fill="var(--accent-ink)" text-anchor="start" id="quem-resposta-a-uma-ocorrencia">COR coordena; cada órgão</text>
+<text x="368.9" y="311.7" font-size="16" fill="var(--accent-ink)" text-anchor="start">comanda suas equipes</text>
+<text x="688.9" y="290.6" font-size="16" fill="var(--ink)" text-anchor="start" id="base-resposta-a-uma-ocorrencia">Decreto 53.566/2023</text>
+<text x="65.6" y="355.5" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="linha-correcao-ou-reforco-nos-onibus">Correção ou reforço nos ônibus</text>
+<text x="368.9" y="355.4" font-size="16" fill="var(--accent-ink)" text-anchor="start" id="quem-correcao-ou-reforco-nos-onibus">COM Rio (SMTR) pede à empresa</text>
+<text x="688.9" y="355.4" font-size="16" fill="var(--ink)" text-anchor="start" id="base-correcao-ou-reforco-nos-onibus">Decreto 58.772/2026</text>
+<text x="65.6" y="409.9" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="linha-multa-e-penalidade">Multa e penalidade</text>
+<text x="368.9" y="399.4" font-size="16" fill="var(--accent-ink)" text-anchor="start" id="quem-multa-e-penalidade">Fiscalização da SMTR, em</text>
+<text x="368.9" y="420.5" font-size="16" fill="var(--accent-ink)" text-anchor="start">processo administrativo</text>
+<text x="688.9" y="399.4" font-size="16" fill="var(--ink)" text-anchor="start" id="base-multa-e-penalidade">Decreto 58.772/2026</text>
+<text x="65.6" y="474.7" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="linha-operacao-de-brt-e-vlt">Operação de BRT e VLT</text>
+<text x="368.9" y="464.2" font-size="16" fill="var(--accent-ink)" text-anchor="start" id="quem-operacao-de-brt-e-vlt">CCOs próprios, articulados</text>
+<text x="368.9" y="485.3" font-size="16" fill="var(--accent-ink)" text-anchor="start">com o COM Rio</text>
+<text x="688.9" y="464.2" font-size="16" fill="var(--ink)" text-anchor="start" id="base-operacao-de-brt-e-vlt">Decreto 58.772/2026</text>
+<text x="65.6" y="529.1" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="700" id="linha-interdicao-de-transito">Interdição de trânsito</text>
+<text x="368.9" y="529.0" font-size="16" fill="var(--accent-ink)" text-anchor="start" id="quem-interdicao-de-transito">CET-Rio, vinculada à SMTR</text>
+<text x="688.9" y="529.0" font-size="16" fill="var(--ink)" text-anchor="start" id="base-interdicao-de-transito">Carta de serviços da CET-Rio</text>
+<text x="494.5" y="585.4" font-size="14" fill="var(--muted)" text-anchor="middle" font-style="italic" id="nota">CET-Rio nas interdições: atribuição usual da empresa, não citada nos decretos</text>
+<text x="494.5" y="603.9" font-size="14" fill="var(--muted)" text-anchor="middle" font-style="italic">lidos. Decreto 58.772 lido pela imprensa; texto integral não localizado.</text>
+</g>
+</svg>

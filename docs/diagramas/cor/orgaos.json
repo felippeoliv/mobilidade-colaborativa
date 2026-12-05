@@ -1,0 +1,119 @@
+{
+ "gramatica": "colunas",
+ "variante": "chips",
+ "titulo": "Quem tem posto 24h na Sala de Situação",
+ "subtitulo": "Órgãos obrigados pelo Decreto Rio 53.566/2023; os operadores seguem o Coordenador de Operações do COR",
+ "destaque": "smtr",
+ "nota": "Agrupamento nosso, para leitura. O decreto também abrange agências externas e concessionárias. \"CMCT Rio\" no decreto: provável CMTC-Rio (Mobi-Rio, BRT).",
+ "conteudo": {
+  "grupos": [
+   {
+    "rotulo": "Coordenação",
+    "itens": [
+     "cor"
+    ]
+   },
+   {
+    "rotulo": "Mobilidade",
+    "itens": [
+     "smtr",
+     "cet",
+     "cmtc"
+    ]
+   },
+   {
+    "rotulo": "Clima e risco",
+    "itens": [
+     "defesa",
+     "rioaguas",
+     "georio"
+    ]
+   },
+   {
+    "rotulo": "Infraestrutura e limpeza",
+    "itens": [
+     "smi",
+     "rioluz",
+     "seconserva",
+     "comlurb",
+     "parques"
+    ]
+   },
+   {
+    "rotulo": "Ordem pública",
+    "itens": [
+     "seop",
+     "gm"
+    ]
+   },
+   {
+    "rotulo": "Serviços à população",
+    "itens": [
+     "sociais"
+    ]
+   }
+  ],
+  "itens": [
+   {
+    "id": "cor",
+    "rotulo": "GP/COR"
+   },
+   {
+    "id": "smtr",
+    "rotulo": "SMTR"
+   },
+   {
+    "id": "cet",
+    "rotulo": "CET-Rio"
+   },
+   {
+    "id": "cmtc",
+    "rotulo": "CMTC-Rio (Mobi-Rio)"
+   },
+   {
+    "id": "defesa",
+    "rotulo": "Defesa Civil"
+   },
+   {
+    "id": "rioaguas",
+    "rotulo": "Rio-Águas"
+   },
+   {
+    "id": "georio",
+    "rotulo": "GEO-Rio"
+   },
+   {
+    "id": "smi",
+    "rotulo": "SMI"
+   },
+   {
+    "id": "rioluz",
+    "rotulo": "Rioluz"
+   },
+   {
+    "id": "seconserva",
+    "rotulo": "Seconserva"
+   },
+   {
+    "id": "comlurb",
+    "rotulo": "Comlurb"
+   },
+   {
+    "id": "parques",
+    "rotulo": "Parques e Jardins"
+   },
+   {
+    "id": "seop",
+    "rotulo": "SEOP"
+   },
+   {
+    "id": "gm",
+    "rotulo": "Guarda Municipal"
+   },
+   {
+    "id": "sociais",
+    "rotulo": "SME, SMAS e SMS"
+   }
+  ]
+ }
+}

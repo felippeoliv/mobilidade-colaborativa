@@ -1,0 +1,14 @@
+{"gramatica": "tabela", "variante": "com-cabecalho-lateral",
+ "titulo": "O que do COR entra no Crivo",
+ "subtitulo": "Camadas de contexto do motor e de onde viriam",
+ "destaque": "onde",
+ "nota": "Estado conforme console/pipeline/crivo.py e catalogo_alertas.py nesta data. API pública de estágio e ocorrências em tempo real: não confirmada.",
+ "conteudo": {
+  "canto": "Camada",
+  "colunas": [{"id": "fonte", "rotulo": "Fonte"}, {"id": "hoje", "rotulo": "Hoje no Crivo"}, {"id": "onde", "rotulo": "Onde buscar"}],
+  "linhas": [
+   {"rotulo": "Chuva", "celulas": ["Alerta Rio, 33 pluviômetros", "Ligada, a cada 5 min", "Já coletada"]},
+   {"rotulo": "Estágio da cidade", "celulas": ["COR, estágios 1 a 5", "Prevista", "cor.rio e canais do COR"]},
+   {"rotulo": "Ocorrências na via", "celulas": ["COR, ocorrências e POPs", "Prevista", "datario: adm_cor_comando"]},
+   {"rotulo": "Alagamento no traçado", "celulas": ["COR", "Ação prevista no catálogo de alertas", "Ocorrências do COR"]}
+  ]}}

@@ -1,0 +1,15 @@
+{"gramatica": "tabela", "variante": "com-cabecalho-lateral",
+ "titulo": "COR e SMTR no data lake público",
+ "subtitulo": "Tabelas do projeto datario no BigQuery, republicadas pelo Escritório de Dados",
+ "nota": "Fonte: github.com/prefeitura-rio/queries-datario. Origem do clima: inferida do pipeline prefeitura-rio/pipelines_rj_cor (meteorologia).",
+ "conteudo": {
+  "canto": "Tabela no datario",
+  "colunas": [{"id": "origem", "rotulo": "Vem de"}, {"id": "conteudo", "rotulo": "O que tem"}],
+  "linhas": [
+   {"rotulo": "gps_onibus e gps_brt", "celulas": ["rj-smtr (gps_sppo e BRT)", "Posições GPS dos ônibus e do BRT"]},
+   {"rotulo": "viagem_onibus", "celulas": ["rj-smtr", "Viagens realizadas pelos ônibus"]},
+   {"rotulo": "viagem_planejada_onibus", "celulas": ["rj-smtr", "Viagens previstas na programação"]},
+   {"rotulo": "subsidio_onibus", "celulas": ["rj-smtr", "Apuração do subsídio pago às operadoras"]},
+   {"rotulo": "adm_cor_comando.ocorrencias", "celulas": ["rj-cor", "Ocorrências com gravidade e órgãos acionados"]},
+   {"rotulo": "clima_pluviometro e fluviometro", "celulas": ["rj-cor (meteorologia)", "Chuva e nível de rios por estação"]}
+  ]}}

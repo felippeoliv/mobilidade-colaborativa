@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 979 661" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" data-palavras="76">
+<title>COM Rio e o nosso monitor</title>
+<style>
+:root{--paper:#FAFAF7;--ink:#1C1D21;--muted:#5E6068;--faint:#9294A0;--line:#A9AAB2;--divider:#E2E2DC;--node:#FFFFFF;--fill-1:#F1F1ED;--fill-2:#E5E5E0;--fill-3:#D3D3CD;--accent:#2F5E8E;--accent-bg:#E6EDF5;--accent-ink:#234A72;--seq-1:#E3EAF2;--seq-2:#C3D2E3;--seq-3:#94B0CF;--seq-4:#5F84AF;--seq-5:#3B6290;--on-strong:#FFFFFF;--on-ink:#FFFFFF;--zona-1:#3D74C9;--zona-1-bg:#F1F5FC;--zona-1-ink:#2C5FAE;--zona-2:#C45CA9;--zona-2-bg:#FBF2F8;--zona-2-ink:#A4418C;--zona-3:#2E9A7A;--zona-3-bg:#EFF8F4;--zona-3-ink:#227A60;--alerta:#DB7F2B;--alerta-ink:#B4621A}
+#dark:target ~ #art{--paper:transparent;--ink:#ECECF1;--muted:#A7A9B4;--faint:#767884;--line:#5D5F69;--divider:#2C2C33;--node:#1D1E24;--fill-1:#202128;--fill-2:#272830;--fill-3:#32333C;--accent:#3F6FA6;--accent-bg:#1A2838;--accent-ink:#A9C6E8;--seq-1:#1A2533;--seq-2:#203247;--seq-3:#2A4363;--seq-4:#355883;--seq-5:#4470A6;--on-strong:#F4F6FA;--on-ink:#15161A;--zona-1:#5B93E8;--zona-1-bg:#1A212C;--zona-1-ink:#6FA3F0;--zona-2:#E39AD4;--zona-2-bg:#271E26;--zona-2-ink:#EDA4DE;--zona-3:#4CC2A0;--zona-3-bg:#18241F;--zona-3-ink:#62D0AE;--alerta:#E8924A;--alerta-ink:#F2A262}
+#light:target ~ #art{--paper:transparent}
+text{font-family:Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif}
+</style>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker>
+<marker id="arr-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker>
+<marker id="arr-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker>
+<marker id="arr-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker>
+</defs>
+<view id="dark" viewBox="0 0 979 661"/>
+<view id="light" viewBox="0 0 979 661"/>
+<g id="art">
+<rect width="979" height="661" fill="var(--paper)"/>
+<text x="489.5" y="73.8" font-size="34" fill="var(--ink)" text-anchor="middle" font-weight="700" id="titulo">COM Rio e o nosso monitor</text>
+<text x="489.5" y="109.0" font-size="18" fill="var(--muted)" text-anchor="middle" id="subtitulo">Onde olhamos para a mesma coisa e onde</text>
+<text x="489.5" y="132.8" font-size="18" fill="var(--muted)" text-anchor="middle">cada um cobre o que o outro não cobre</text>
+<ellipse cx="244.2" cy="364.7" rx="188.0" ry="188.0" fill="var(--fill-3)" stroke="var(--line)" stroke-width="1.5" fill-opacity="0.5" id="com-rio" data-role="conjunto"/>
+<ellipse cx="422.8" cy="364.7" rx="188.0" ry="188.0" fill="var(--fill-3)" stroke="var(--line)" stroke-width="1.5" fill-opacity="0.5" id="monitor" data-role="conjunto"/>
+<polygon points="432.2,364.5 432.2,368.0 432.1,371.5 431.9,374.9 431.7,378.4 431.4,381.8 431.1,385.3 430.6,388.8 430.2,392.3 429.6,395.8 429.0,399.4 428.3,402.9 427.5,406.5 426.6,410.1 425.7,413.7 424.7,417.3 423.6,421.0 422.4,424.6 421.1,428.3 419.7,432.1 418.2,435.8 416.7,439.6 415.0,443.4 413.1,447.2 411.2,451.0 409.2,454.9 407.0,458.8 404.6,462.7 402.2,466.6 399.6,470.6 396.8,474.5 393.9,478.5 390.8,482.4 387.6,486.3 384.1,490.3 380.5,494.2 376.7,498.1 372.7,501.9 368.5,505.7 364.1,509.5 359.5,513.2 354.7,516.8 349.7,520.3 344.5,523.8 339.0,527.1 333.3,530.1 327.7,526.9 322.2,523.5 317.0,520.1 312.0,516.6 307.2,512.9 302.6,509.2 298.2,505.5 294.0,501.7 290.0,497.8 286.2,493.9 282.6,490.0 279.2,486.1 276.0,482.1 272.9,478.2 270.0,474.2 267.2,470.3 264.6,466.4 262.2,462.4 259.9,458.5 257.7,454.7 255.7,450.8 253.7,447.0 251.9,443.1 250.2,439.4 248.7,435.6 247.2,431.8 245.8,428.1 244.5,424.4 243.4,420.8 242.3,417.1 241.2,413.5 240.3,409.9 239.5,406.3 238.7,402.8 238.0,399.2 237.4,395.7 236.8,392.2 236.3,388.7 235.9,385.3 235.6,381.8 235.3,378.3 235.1,374.9 234.9,371.4 234.8,368.0 234.8,364.5 234.8,361.1 234.9,357.7 235.1,354.2 235.3,350.8 235.6,347.3 236.0,343.9 236.4,340.4 236.9,336.9 237.4,333.4 238.1,329.9 238.8,326.3 239.5,322.8 240.4,319.2 241.3,315.6 242.3,312.0 243.4,308.4 244.6,304.7 245.9,301.0 247.3,297.3 248.8,293.6 250.4,289.8 252.0,286.1 253.9,282.2 255.8,278.4 257.8,274.6 260.0,270.7 262.3,266.8 264.8,262.9 267.4,259.0 270.1,255.0 273.0,251.1 276.1,247.2 279.3,243.2 282.7,239.3 286.3,235.4 290.1,231.5 294.1,227.7 298.3,223.9 302.6,220.1 307.2,216.5 312.0,212.8 317.0,209.3 322.2,205.9 327.7,202.6 333.3,199.4 339.0,202.4 344.4,205.7 349.7,209.1 354.7,212.6 359.5,216.2 364.1,219.9 368.5,223.6 372.6,227.4 376.6,231.3 380.4,235.2 384.0,239.1 387.5,243.0 390.7,246.9 393.8,250.8 396.7,254.8 399.5,258.7 402.1,262.6 404.5,266.5 406.9,270.4 409.0,274.3 411.1,278.2 413.0,282.0 414.8,285.8 416.5,289.6 418.1,293.4 419.6,297.1 421.0,300.8 422.3,304.5 423.5,308.2 424.6,311.8 425.6,315.5 426.6,319.1 427.4,322.6 428.2,326.2 428.9,329.8 429.6,333.3 430.1,336.8 430.6,340.3 431.0,343.8 431.4,347.3 431.7,350.7 431.9,354.2 432.1,357.6 432.2,361.1" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" id="regiao-com-rio-monitor" data-role="regiao"/>
+<text x="333.3" y="345.6" font-size="18" fill="var(--accent-ink)" text-anchor="middle" font-weight="700" id="inter-com-rio-monitor-rotulo">GPS, Jaé e</text>
+<text x="333.3" y="369.4" font-size="18" fill="var(--accent-ink)" text-anchor="middle" font-weight="700">GTFS; intervalo,</text>
+<text x="333.3" y="393.2" font-size="18" fill="var(--accent-ink)" text-anchor="middle" font-weight="700">lotação e ar</text>
+<text x="148.1" y="341.8" font-size="22" fill="var(--ink)" text-anchor="middle" font-weight="700" id="com-rio-rotulo">COM Rio</text>
+<text x="148.1" y="364.0" font-size="15" fill="var(--muted)" text-anchor="middle">Câmeras, sensores,</text>
+<text x="148.1" y="383.8" font-size="15" fill="var(--muted)" text-anchor="middle">pedido à empresa,</text>
+<text x="148.1" y="403.6" font-size="15" fill="var(--muted)" text-anchor="middle">fiscalização e IDT</text>
+<text x="514.4" y="317.3" font-size="22" fill="var(--ink)" text-anchor="middle" font-weight="700" id="monitor-rotulo">Nosso</text>
+<text x="514.4" y="346.4" font-size="22" fill="var(--ink)" text-anchor="middle" font-weight="700">monitor</text>
+<text x="514.4" y="368.6" font-size="15" fill="var(--muted)" text-anchor="middle">Relato do</text>
+<text x="514.4" y="388.4" font-size="15" fill="var(--muted)" text-anchor="middle">passageiro e</text>
+<text x="514.4" y="408.2" font-size="15" fill="var(--muted)" text-anchor="middle">resposta no</text>
+<text x="514.4" y="428.0" font-size="15" fill="var(--muted)" text-anchor="middle">WhatsApp</text>
+<rect x="682.8" y="323.0" width="240.0" height="82.3" rx="8" fill="var(--node)" stroke="var(--divider)" stroke-width="1.5" id="anotacao-1" data-role="box"/>
+<text x="802.8" y="348.4" font-size="15" fill="var(--muted)" text-anchor="middle">O canal ao passageiro</text>
+<text x="802.8" y="368.2" font-size="15" fill="var(--muted)" text-anchor="middle">ainda não está</text>
+<text x="802.8" y="388.0" font-size="15" fill="var(--muted)" text-anchor="middle">definido no COM Rio</text>
+<line x1="682.8" y1="345.0" x2="594.8" y2="344.7" stroke="var(--muted)" stroke-width="1.5" id="anotacao-1-linha"/>
+<circle cx="594.8" cy="344.7" r="4.0" fill="var(--muted)" stroke="none"/>
+<text x="489.5" y="591.4" font-size="14" fill="var(--muted)" text-anchor="middle" font-style="italic" id="nota">Leitura nossa, a validar com a SMTR. Detectores do monitor: intervalo</text>
+<text x="489.5" y="609.8" font-size="14" fill="var(--muted)" text-anchor="middle" font-style="italic">longo, lotação, ar-condicionado, direção perigosa e não parou no ponto.</text>
+</g>
+</svg>

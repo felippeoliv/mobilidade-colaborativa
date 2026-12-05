@@ -1,0 +1,16 @@
+{"gramatica": "tabela", "variante": "com-cabecalho-lateral",
+ "titulo": "Quem decide o quê no dia a dia",
+ "subtitulo": "O COR centraliza e integra; cada órgão segue dono das suas equipes e das suas decisões",
+ "destaque": "quem",
+ "nota": "CET-Rio nas interdições: atribuição usual da empresa, não citada nos decretos lidos. Decreto 58.772 lido pela imprensa; texto integral não localizado.",
+ "conteudo": {
+  "canto": "Decisão",
+  "colunas": [{"id": "quem", "rotulo": "Quem decide"}, {"id": "base", "rotulo": "Base"}],
+  "linhas": [
+   {"rotulo": "Estágio da cidade (1 a 5)", "celulas": ["COR, na Sala de Situação", "Decreto 53.525/2023"]},
+   {"rotulo": "Resposta a uma ocorrência", "celulas": ["COR coordena; cada órgão comanda suas equipes", "Decreto 53.566/2023"]},
+   {"rotulo": "Correção ou reforço nos ônibus", "celulas": ["COM Rio (SMTR) pede à empresa", "Decreto 58.772/2026"]},
+   {"rotulo": "Multa e penalidade", "celulas": ["Fiscalização da SMTR, em processo administrativo", "Decreto 58.772/2026"]},
+   {"rotulo": "Operação de BRT e VLT", "celulas": ["CCOs próprios, articulados com o COM Rio", "Decreto 58.772/2026"]},
+   {"rotulo": "Interdição de trânsito", "celulas": ["CET-Rio, vinculada à SMTR", "Carta de serviços da CET-Rio"]}
+  ]}}

@@ -1,0 +1,14 @@
+{"gramatica": "linha-do-tempo", "variante": "marcos",
+ "titulo": "Do COR de 2010 ao COM Rio de 2026",
+ "subtitulo": "Marcos que explicam o que o COR é hoje",
+ "destaque": "com-rio",
+ "nota": "Fontes: cor.rio, Decretos Rio 53.525 e 53.566/2023 e 58.772/2026, Band, Mobile Time, Diário do Rio, Diário do Transporte.",
+ "conteudo": {"marcos": [
+  {"data": "Dez 2010", "rotulo": "COR inaugurado", "texto": "Com a IBM, após as chuvas de abril"},
+  {"data": "2013", "rotulo": "Parceria com o Waze", "texto": "Interdições lançadas direto no app"},
+  {"data": "Nov 2023", "rotulo": "Estágios de 1 a 5", "texto": "E decreto de governança do COR"},
+  {"data": "Ago 2025", "rotulo": "Nova chefia", "texto": "Thiago Curvello assume o COR"},
+  {"data": "Jan 2026", "rotulo": "CIVITAS no COR", "texto": "Inteligência ocupa um andar do prédio"},
+  {"data": "Fev 2026", "rotulo": "Parceria com a Moovit", "texto": "Alertas do COR no app do passageiro"},
+  {"id": "com-rio", "data": "Out 2026", "rotulo": "COM Rio da SMTR", "texto": "Central dos ônibus dentro do COR"}
+ ]}}
