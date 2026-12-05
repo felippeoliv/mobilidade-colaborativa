@@ -13,7 +13,7 @@ const CHAVE_CARTAO = "valeu_cartao_demo";
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const brl = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-const hora = (t) => new Date(t * 1000).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+const hora = (t) => new Date(t * 1000).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
 const km = (m) => (m >= 1000 ? (m / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " km" : Math.round(m / 10) * 10 + " m");
 
 /* ---------------------------------------------------------------- estado guardado */
@@ -44,7 +44,7 @@ function faixaRede(falhou) {
   if (!falhou && navigator.onLine) { el.hidden = true; return; }
   el.hidden = false;
   el.textContent = est.ultimoOk
-    ? `Sem internet agora. Mostrando o que tínhamos às ${new Date(est.ultimoOk).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}. Tentamos de novo sozinhos.`
+    ? `Sem internet agora. Mostrando o que tínhamos às ${new Date(est.ultimoOk).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" })}. Tentamos de novo sozinhos.`
     : "Sem internet agora. Assim que voltar, a gente atualiza.";
 }
 addEventListener("online", () => { faixaRede(); atualizar(); });
@@ -263,7 +263,7 @@ async function atualizarPrevisao() {
     return;
   }
   const [p, ...resto] = lista;
-  const atualizado = `Atualizado às ${new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}.`;
+  const atualizado = `Atualizado às ${new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" })}.`;
   if (r.atrasado) {          // posição velha: não promete minuto, conta onde o ônibus estava
     el.className = "eta alerta";
     el.innerHTML = `${atraso}<p class="eta-rot">Sem posição recente dos ônibus</p>
@@ -447,7 +447,7 @@ let cartao = (() => { try { return JSON.parse(localStorage.getItem(CHAVE_CARTAO)
 let valorPix = 20;
 function desenharCartao() {
   $("#saldo").textContent = brl(cartao.saldo);
-  $("#extrato").innerHTML = cartao.extrato.slice(0, 6).map((x) => `<li><span>${esc(x.txt)}<small>${esc(x.det)} · ${new Date(x.t).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</small></span>
+  $("#extrato").innerHTML = cartao.extrato.slice(0, 6).map((x) => `<li><span>${esc(x.txt)}<small>${esc(x.det)} · ${new Date(x.t).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" })}</small></span>
     <span class="${x.v ? "mais" : ""}">${x.v ? "+ " + brl(x.v) : "—"}</span></li>`).join("");
   localStorage.setItem(CHAVE_CARTAO, JSON.stringify(cartao));
 }
