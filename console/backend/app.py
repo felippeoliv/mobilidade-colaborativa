@@ -674,6 +674,16 @@ def pagina_login():
     return FileResponse(os.path.join(WEB, "login.html"), headers={"Cache-Control": "no-cache"})
 
 
+@app.get("/passageiro")
+def passageiro_sem_barra():
+    return RedirectResponse("/passageiro/", status_code=308)
+
+
+@app.get("/passageiro/")
+def passageiro():
+    return FileResponse(os.path.join(WEB, "passageiro", "index.html"), headers={"Cache-Control": "no-cache"})
+
+
 @app.get("/")
 def index():
     return FileResponse(os.path.join(WEB, "index.html"), headers={"Cache-Control": "no-cache"})
