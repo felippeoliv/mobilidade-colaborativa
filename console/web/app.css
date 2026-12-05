@@ -418,3 +418,41 @@ table.dados td.n { text-align: right; }
   .kb-col { scroll-snap-align: start; }
 }
 .kb-card .tag { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------------- Fiscalização (fiscalizacao.js) ---------------- */
+.fz-aviso { background: #fff8e6; border: 1px solid #f3d78a; color: #5c4400; border-radius: var(--raio); padding: 10px 14px; font-size: 13px; line-height: 1.5; }
+.fz-aviso .link { margin-left: 6px; color: #7a5a00; }
+.fz-regras { background: var(--sup); border: 1px solid var(--fio); border-radius: var(--raio); padding: 12px 16px; font-size: 13px; color: var(--tinta-2); }
+.fz-regras ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 5px; }
+.fz-regras b { color: var(--tinta); }
+.fz .kpi[data-ajuda] { cursor: help; }
+.fz-i { margin-left: auto; color: var(--tinta-3); flex: none; }
+.fz-kpis-2 .kpi .v { font-size: 21px; }
+.fz-grade { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(420px, 1fr); gap: 16px; align-items: stretch; }
+.fz-grade > .cartao { display: flex; flex-direction: column; }
+.fz-mapa-wrap { height: 440px; }
+.fz th[data-ajuda], .fz .sub[data-ajuda] { cursor: help; text-decoration: underline dotted var(--tinta-3); text-underline-offset: 3px; }
+.fz-tabela tr.fz-op td { background: var(--sup-2); border-top: 1px solid var(--fio-2); }
+.fz-tabela tr.fz-lin td { font-size: 12.5px; }
+.fz-recuo { display: inline-flex; gap: 8px; align-items: center; padding-left: 14px; }
+.fz-paradas-wrap { max-height: 420px; overflow-y: auto; }
+.fz-mini { font-size: 11.5px; }
+.fz-corta { max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fz-nome { font-size: 12px; white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis; display: inline-block; vertical-align: middle; }
+table.dados.fz-ranking td, table.dados.fz-ranking th { padding-left: 8px; padding-right: 8px; }
+table.dados.fz-tabela th, table.dados.fz-ranking th { white-space: normal; vertical-align: bottom; line-height: 1.3; }
+table.dados.fz-tabela th.n, table.dados.fz-ranking th.n { text-align: right; }
+table.dados.fz-tabela td, table.dados.fz-tabela th { padding-left: 10px; padding-right: 10px; }
+.fz-ranking td:nth-child(3) { white-space: nowrap; min-width: 130px; }
+.fz-barra { display: inline-block; width: 44px; height: 8px; background: var(--pagina); border-radius: 4px; overflow: hidden; vertical-align: middle; margin-right: 8px; }
+.fz-barra i { display: block; height: 100%; background: var(--critico); border-radius: 4px; }
+.fz-tl { position: relative; height: 26px; background: var(--st-fora); border-radius: 6px; overflow: hidden; border: 1px solid var(--fio); }
+.fz-tl i { position: absolute; top: 0; bottom: 0; cursor: help; }
+.fz-tl-sem_sinal, .fz-tl-legenda .fz-tl-sem_sinal { background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.55) 0 3px, transparent 3px 6px) !important; }
+.fz-tl-eixo { display: flex; justify-content: space-between; font-size: 11.5px; margin-top: 3px; }
+.fz-tl-legenda { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--tinta-2); margin-top: 8px; }
+.fz-tl-legenda span { display: inline-flex; align-items: center; gap: 6px; cursor: help; }
+.fz-tl-legenda i { width: 14px; height: 10px; border-radius: 3px; display: inline-block; }
+.fz-evento { font-size: 12.5px; padding: 6px 0; border-bottom: 1px solid var(--fio); }
+@media (max-width: 1300px) { .fz-nome { display: none; } }
+@media (max-width: 1200px) { .fz-grade { grid-template-columns: 1fr; } .fz-mapa-wrap { height: 380px; } }
