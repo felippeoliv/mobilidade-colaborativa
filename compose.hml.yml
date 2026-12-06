@@ -40,8 +40,10 @@ services:
       MC_LLM_CHAVE: ${MC_LLM_CHAVE:-}
       MC_LLM_API: ${MC_LLM_API:-}
       MC_DADOS_ORG: /evento/mobilidade
+      MC_LAKE_DEMANDA: /lake/demanda           # linhas sob demanda: GPS consultado e pedidos do app (base para o coletor)
     volumes:
       - ./evento:/evento:ro
+      - ./dados/lake:/lake
     mem_limit: 256m
     labels:
       - traefik.enable=true

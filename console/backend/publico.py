@@ -9,13 +9,19 @@ usuário, operador ou token: os avisos passam por `filtrar_avisos`, que copia s�
   GET /api/publico/onibus/{linha}                  onde estão agora os ônibus em viagem da linha
   GET /api/publico/avisos[?linha=]                 avisos publicados pelo operador nas últimas 2 h
 
+Linhas: as do coletor contínuo (tabela linhas do schema vivo) saem do banco, como sempre; qualquer outra linha do GTFS
+sai de backend/sob_demanda.py, que consulta a SMTR na hora com cache por minuto (campo "continua" em /linhas diz qual é).
+
 A lógica fica em funções puras (validar_*, calcular_previsao, filtrar_avisos, onibus_atuais, pontos_por_sentido),
 testadas sem banco em qa/test_publico.py. O SQL fica só nas rotas, sempre com parâmetros.
 """
 import math, re
+from collections import defaultdict
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, HTTPException, Response
+
+from backend import sob_demanda
 
 router = APIRouter(prefix="/api/publico")
 
@@ -28,10 +34,16 @@ ATRASADO_MIN = 5            # dado com mais de 5 min: o app avisa "dado atrasado
 RECENTE_S = 180             # ônibus sem posição há mais de 3 min não conta
 
 
-def configurar(conexao):
-    """Recebe do app o gerenciador de conexão (já no schema da fonte da requisição). Evita import circular."""
+demanda = sob_demanda.Demanda()
+
+
+def configurar(conexao, carregar_catalogo=True):
+    """Recebe do app o gerenciador de conexão (já no schema da fonte da requisição). Evita import circular.
+    Começa a ler o catálogo do GTFS em segundo plano (uns segundos), para a primeira lista de linhas já sair completa."""
     global _conexao
     _conexao = conexao
+    if carregar_catalogo:
+        demanda.carregar_em_segundo_plano()
 
 
 # ---------------------------------------------------------------- validação
@@ -200,18 +212,67 @@ def _agora():
     return datetime.now(timezone.utc)
 
 
-def _existe_linha(linha):
-    if not _q("SELECT 1 AS ok FROM linhas WHERE linha = %s", (linha,)):
+def _continua(linha):
+    """A linha está no coletor contínuo (schema vivo)? As outras são servidas sob demanda."""
+    return bool(_q("SELECT 1 AS ok FROM linhas WHERE linha = %s", (linha,)))
+
+
+def _sob_demanda(linha):
+    """Linha fora do coletor: precisa existir no catálogo do GTFS."""
+    if not demanda.linha(linha):
         raise HTTPException(404, "linha não encontrada")
+
+
+def linhas_do_catalogo(cat, ja):
+    """Linhas do GTFS que não estão no coletor, no mesmo formato de /linhas (sentidos sem repetir destino)."""
+    out = []
+    for ln, l in (cat or {}).get("linhas", {}).items():
+        if ln in ja:
+            continue
+        sent = sorted({(t["sentido"], t["destino"]) for t in l["tracados"].values()})
+        out.append({"linha": ln, "nome": l["nome"], "cor": l["cor"], "continua": False,
+                    "sentidos": [{"sentido": a, "destino": b} for a, b in sent]})
+    return out
+
+
+def _ordem_linha(ln):
+    """Ordena 100 antes de 1000 e SP805 perto de 805: número primeiro, prefixo depois."""
+    m = re.match(r"^([A-Z]*)(\d*)(.*)$", ln)
+    return (int(m.group(2)) if m.group(2) else 10 ** 6, m.group(1), m.group(3), ln)
+
+
+def pontos_perto_catalogo(cat, la, lo, raio):
+    """Pontos do GTFS a até *raio* metros, com as linhas e sentidos que passam neles (para as linhas sob demanda)."""
+    if not cat:
+        return []
+    if "por_ponto" not in cat:                                   # índice ponto -> linhas, montado uma vez
+        idx = defaultdict(set)
+        for ln, l in cat["linhas"].items():
+            for sid, t in l["tracados"].items():
+                for stop, _ in cat["seq"].get(sid, ()):
+                    idx[stop].add((ln, t["sentido"], t["destino"]))
+        cat["por_ponto"] = idx
+    dlat = raio / 111000
+    out = []
+    for stop, (nome, a, b) in cat["pontos"].items():
+        if abs(a - la) > dlat or abs(b - lo) > dlat * 1.1:
+            continue
+        d = distancia_m(la, lo, a, b)
+        if d <= raio:
+            out.append({"stop_id": stop, "nome": nome, "lat": a, "lon": b, "dist_m": d,
+                        "linhas": [{"linha": x, "sentido": y, "destino": z} for x, y, z in cat["por_ponto"].get(stop, ())]})
+    return out
 
 
 @router.get("/linhas")
 def linhas(response: Response):
     response.headers["Cache-Control"] = CACHE
-    return _q("""SELECT l.linha, l.nome, l.cor,
+    rows = _q("""SELECT l.linha, l.nome, l.cor, true AS continua,
                         coalesce((SELECT json_agg(json_build_object('sentido', s.sentido, 'destino', s.destino) ORDER BY s.sentido)
                                   FROM (SELECT DISTINCT t.sentido, t.destino FROM tracados t WHERE t.linha = l.linha) s), '[]') AS sentidos
                  FROM linhas l ORDER BY l.linha""")
+    todas = list(rows) + linhas_do_catalogo(demanda.carregar(), {r["linha"] for r in rows})
+    return sorted(todas, key=lambda r: _ordem_linha(r["linha"]))
 
 
 @router.get("/linha/{linha}")
@@ -219,7 +280,7 @@ def linha(linha: str, response: Response):
     ln = _ou_400(validar_linha, linha)
     cab = _q("SELECT linha, nome, cor FROM linhas WHERE linha = %s", (ln,))
     if not cab:
-        raise HTTPException(404, "linha não encontrada")
+        return _linha_sob_demanda(ln, response)
     feats = _q("""SELECT shape_id, sentido, destino, round(comprimento_m) AS comprimento_m,
                          ST_AsGeoJSON(ST_SimplifyPreserveTopology(geom, 0.00005), 5)::json AS geom
                   FROM tracados WHERE linha = %s ORDER BY sentido, shape_id""", (ln,))
@@ -227,10 +288,25 @@ def linha(linha: str, response: Response):
                 FROM linha_pontos lp JOIN tracados t USING (shape_id) JOIN pontos p USING (stop_id)
                 WHERE lp.linha = %s ORDER BY t.sentido, lp.shape_id, lp.seq""", (ln,))
     response.headers["Cache-Control"] = CACHE
-    return {**cab[0],
+    return {**cab[0], "continua": True,
             "tracados": {"type": "FeatureCollection", "features": [
                 {"type": "Feature", "geometry": f.pop("geom"), "properties": f} for f in feats]},
             "pontos": pontos_por_sentido(pts)}
+
+
+def _linha_sob_demanda(ln, response):
+    _sob_demanda(ln)
+    l, des = demanda.linha(ln), demanda.desenhos(ln)
+    demanda.registrar("linha", ln)
+    feats = [{"type": "Feature",
+              "geometry": {"type": "LineString", "coordinates": [[round(b, 5), round(a, 5)] for a, b in des[sid].pts]},
+              "properties": {"shape_id": sid, "sentido": t["sentido"], "destino": t["destino"],
+                             "comprimento_m": round(des[sid].comprimento)}}
+             for sid, t in sorted(l["tracados"].items(), key=lambda x: (x[1]["sentido"], x[0])) if sid in des]
+    response.headers["Cache-Control"] = "public, max-age=3600"
+    return {"linha": ln, "nome": l["nome"], "cor": l["cor"], "continua": False,
+            "tracados": {"type": "FeatureCollection", "features": feats},
+            "pontos": pontos_por_sentido(demanda.pontos_da_linha(ln))}
 
 
 @router.get("/pontos/perto")
@@ -243,16 +319,29 @@ def pontos_perto(response: Response, lat: str = "", lon: str = "", raio: str = "
                  FROM pontos p JOIN linha_pontos lp USING (stop_id) JOIN tracados t ON t.shape_id = lp.shape_id
                  WHERE ST_DWithin(p.geom::geography, ST_SetSRID(ST_MakePoint(%s, %s), 4326)::geography, %s)
                  GROUP BY p.stop_id, p.nome, p.geom ORDER BY dist_m LIMIT 30""", (lo, la, lo, la, r))
-    for x in rows:
+    por = {x["stop_id"]: x for x in rows}
+    for x in pontos_perto_catalogo(demanda.carregar(), la, lo, r):         # as linhas sob demanda nos mesmos pontos
+        y = por.setdefault(x["stop_id"], {**x, "linhas": []})
+        y["linhas"] = list(y["linhas"] or []) + x["linhas"]
+    out = sorted(por.values(), key=lambda x: x["dist_m"])[:30]
+    for x in out:
         x["dist_m"] = round(x["dist_m"])
-        x["linhas"] = sorted(x["linhas"] or [], key=lambda y: (y["linha"], y["sentido"] or ""))
+        vistos, ls = set(), []
+        for y in sorted(x["linhas"] or [], key=lambda y: (_ordem_linha(y["linha"]), y["sentido"] or "", y["destino"] or "")):
+            k = (y["linha"], y["sentido"], y["destino"])
+            if k not in vistos:
+                vistos.add(k)
+                ls.append(y)
+        x["linhas"] = ls
     response.headers["Cache-Control"] = CACHE
-    return {"raio_m": r, "pontos": rows}
+    return {"raio_m": r, "pontos": out}
 
 
 @router.get("/previsao")
 def previsao(response: Response, ponto: str = "", linha: str = ""):
     pt, ln = _ou_400(validar_ponto, ponto), _ou_400(validar_linha, linha)
+    if not _continua(ln):
+        return _previsao_sob_demanda(pt, ln, response)
     with _conexao() as c:
         alvo = c.execute("""SELECT lp.shape_id, min(lp.pct) AS pct, t.comprimento_m, t.destino, t.sentido
                             FROM linha_pontos lp JOIN tracados t USING (shape_id)
@@ -272,21 +361,48 @@ def previsao(response: Response, ponto: str = "", linha: str = ""):
                              (ln, ult)).fetchall()
     r = calcular_previsao(alvo, regs, ult, vel, _agora())
     response.headers["Cache-Control"] = CACHE
-    return {"linha": ln, "ponto": {"stop_id": pt, "nome": nome["nome"] if nome else None}, **r}
+    return {"linha": ln, "ponto": {"stop_id": pt, "nome": nome["nome"] if nome else None}, "continua": True, **r}
+
+
+def alvo_do_ponto(pontos, desenhos, stop_id):
+    """Traçados da linha que passam no ponto, no formato de calcular_previsao (o primeiro registro de cada traçado)."""
+    alvo = {}
+    for p in pontos:
+        if p["stop_id"] == stop_id and p["pct"] is not None and p["shape_id"] in desenhos and p["shape_id"] not in alvo:
+            alvo[p["shape_id"]] = {"shape_id": p["shape_id"], "pct": p["pct"], "destino": p["destino"],
+                                   "sentido": p["sentido"], "comprimento_m": desenhos[p["shape_id"]].comprimento}
+    return list(alvo.values())
+
+
+def _previsao_sob_demanda(pt, ln, response):
+    _sob_demanda(ln)
+    pts = demanda.pontos_da_linha(ln)
+    alvo = alvo_do_ponto(pts, demanda.desenhos(ln), pt)
+    if not alvo:
+        raise HTTPException(404, "esse ponto não é da linha")
+    demanda.registrar("previsao", ln, pt)
+    regs, ult, vel = demanda.estado(ln)
+    r = calcular_previsao(alvo, regs, ult, vel, _agora())
+    response.headers["Cache-Control"] = CACHE
+    nome = next((p["nome"] for p in pts if p["stop_id"] == pt), None)
+    return {"linha": ln, "ponto": {"stop_id": pt, "nome": nome}, "continua": False, **r}
 
 
 @router.get("/onibus/{linha}")
 def onibus(linha: str, response: Response):
     ln = _ou_400(validar_linha, linha)
-    _existe_linha(ln)
+    response.headers["Cache-Control"] = CACHE
+    if not _continua(ln):
+        _sob_demanda(ln)
+        regs, ult, _ = demanda.estado(ln)
+        return {"linha": ln, "continua": False, **onibus_atuais(regs, ult, _agora())}
     with _conexao() as c:
         ult = (c.execute("SELECT max(minuto) AS m FROM estado_minuto WHERE linha = %s", (ln,)).fetchone() or {}).get("m")
         regs = c.execute("""SELECT DISTINCT ON (e.id_veiculo) e.id_veiculo, e.minuto, e.estado, e.sentido, e.lat, e.lon, t.destino
                             FROM estado_minuto e LEFT JOIN tracados t ON t.shape_id = e.shape_id
                             WHERE e.linha = %s AND e.minuto > %s - interval '4 min' AND e.estado <> 'sem_sinal'
                             ORDER BY e.id_veiculo, e.minuto DESC""", (ln, ult)).fetchall() if ult else []
-    response.headers["Cache-Control"] = CACHE
-    return {"linha": ln, **onibus_atuais(regs, ult, _agora())}
+    return {"linha": ln, "continua": True, **onibus_atuais(regs, ult, _agora())}
 
 
 @router.get("/avisos")

@@ -96,6 +96,10 @@ button, select, input { font: inherit; color: inherit; }
 .seg button small { display: block; font-weight: 500; font-size: 13px; opacity: .85; }
 
 .campo { display: block; margin-top: 14px; }
+.campo input { width: 100%; min-height: 52px; padding: 10px 12px; border-radius: var(--r); border: 2px solid var(--tinta);
+  background: var(--branco); font-size: 18px; font-family: inherit; color: inherit; }
+.busca { margin: 4px 0 6px; }
+.lista-rot-sub { font-weight: 700; color: var(--tinta); font-size: 15px; margin: 14px 0 8px; }
 .campo select { width: 100%; min-height: 52px; padding: 10px 12px; border-radius: var(--r); border: 2px solid var(--tinta);
   background: var(--branco); font-size: 17px; }
 

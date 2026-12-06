@@ -31,7 +31,12 @@
     <section id="aba-onibus" class="aba" role="tabpanel" aria-labelledby="tab-onibus">
       <div id="escolha-linha" class="bloco">
         <h1 class="titulo">Qual ônibus você vai pegar?</h1>
-        <p class="ajuda">Toque na sua linha.</p>
+        <label class="campo busca" for="busca-linha">
+          <span>Número ou nome da linha</span>
+          <input id="busca-linha" type="search" inputmode="search" autocomplete="off" autocapitalize="characters" spellcheck="false"
+            enterkeyhint="search" placeholder="Ex.: 474 ou Copacabana" aria-describedby="lista-rot">
+        </label>
+        <p id="lista-rot" class="ajuda" aria-live="polite"></p>
         <div id="lista-linhas" class="lista-linhas" role="list"></div>
         <div class="ou"><span>ou</span></div>
         <button id="btn-perto" class="btn btn-claro" type="button">

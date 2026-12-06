@@ -1,7 +1,7 @@
 /* Service worker do app do passageiro: abre sem internet (casca em cache) e, sem rede, devolve a última resposta da API.
    A API é sempre buscada na rede primeiro: horário de ônibus velho só aparece quando não há sinal (o app avisa). */
 "use strict";
-const VERSAO = "passageiro-v1";
+const VERSAO = "passageiro-v2";
 const CASCA = ["./", "index.html", "app.js", "app.css", "manifest.webmanifest", "icones/icone.svg", "icones/icone-192.png", "icones/icone-180.png"];
 
 self.addEventListener("install", (e) => {

@@ -10,7 +10,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-from backend import publico  # noqa: E402
+from backend import publico, sob_demanda  # noqa: E402
 
 T0 = datetime(2026, 12, 5, 15, 0, tzinfo=timezone.utc)
 
@@ -212,7 +212,8 @@ def cliente(respostas):
     @contextmanager
     def conexao():
         yield falsa
-    publico.configurar(conexao)
+    publico.demanda = sob_demanda.Demanda(gtfs="/nao/existe")      # sem catálogo: só as linhas do banco falso
+    publico.configurar(conexao, carregar_catalogo=False)
     app = FastAPI()
     app.include_router(publico.router)
     return TestClient(app), falsa
@@ -251,7 +252,8 @@ def test_rota_avisos_sem_contato():
 def test_rota_previsao():
     agora = datetime.now(timezone.utc)                     # dado "de agora": idade ~0, eta = 2000 m / 250 m/min = 8
     regs = [{"id_veiculo": "A1", "minuto": agora - timedelta(minutes=1), "estado": "em_viagem", "shape_id": "S_IDA", "pct": 0.30}]
-    c, _ = cliente({"FROM linha_pontos lp JOIN tracados": ALVO, "max(minuto)": [{"m": agora}], "avg(velocidade_kmh)": [{"v": 15}],
+    c, _ = cliente({"AS ok FROM linhas": [{"ok": 1}],
+                    "FROM linha_pontos lp JOIN tracados": ALVO, "max(minuto)": [{"m": agora}], "avg(velocidade_kmh)": [{"v": 15}],
                     "FROM estado_minuto": regs, "FROM pontos": [{"nome": "Praça XV"}]})
     r = c.get("/api/publico/previsao", params={"ponto": "P1", "linha": "565"})
     assert r.status_code == 200

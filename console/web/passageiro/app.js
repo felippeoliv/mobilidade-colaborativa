@@ -9,6 +9,8 @@ const ESTILO = "https://tiles.openfreemap.org/styles/positron";
 const ESTILO_LISO = { version: 8, sources: {}, layers: [{ id: "fundo", type: "background", paint: { "background-color": "#eceef1" } }] };
 const CHAVE = "valeu_passageiro";
 const CHAVE_CARTAO = "valeu_cartao_demo";
+const CHAVE_RECENTES = "valeu_linhas_recentes";
+const MAX_RESULTADOS = 40;
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -94,15 +96,59 @@ async function carregarLinhas() {
     return;
   }
   if (!est.linhas.length) { el.innerHTML = `<div class="vazio-box"><b>Nenhuma linha por aqui ainda.</b>Volte daqui a pouco.</div>`; return; }
-  el.innerHTML = est.linhas.map((l) => `
-    <button class="linha-btn" type="button" role="listitem" data-linha="${esc(l.linha)}" aria-label="Linha ${esc(l.linha)}, ${esc(l.nome)}">
-      ${numLinha(l.linha, l.cor)}
-      <span class="txt"><b>${esc(l.nome)}</b><span>${(l.sentidos || []).map((s) => esc(s.destino)).filter(Boolean).join(" ⇄ ")}</span></span>
-    </button>`).join("");
-  el.querySelectorAll(".linha-btn").forEach((b) => b.addEventListener("click", () => escolherLinha(b.dataset.linha)));
+  desenharLista();
   if (est.linha && infoLinha(est.linha)) escolherLinha(est.linha, { manter: true });
   else mostrarEscolha();
 }
+
+/* busca: número primeiro (474 acha 474, 4740, SP474...), depois nome e destinos, sem ligar para acento e maiúscula */
+const sem = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+function buscarLinhas(q) {
+  const t = sem(q).trim();
+  if (!t) return [];
+  const pontos = [];
+  for (const l of est.linhas) {
+    const n = sem(l.linha), nome = sem(l.nome + " " + (l.sentidos || []).map((s) => s.destino).join(" "));
+    const p = n === t ? 0 : n.startsWith(t) ? 1 : n.replace(/^[a-z]+/, "") === t ? 2 : n.includes(t) ? 3
+      : t.split(/\s+/).every((w) => nome.includes(w)) ? 4 : -1;
+    if (p >= 0) pontos.push([p, l]);
+  }
+  return pontos.sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+}
+const recentes = () => { try { return JSON.parse(localStorage.getItem(CHAVE_RECENTES)) || []; } catch { return []; } };
+function lembrarLinha(l) { localStorage.setItem(CHAVE_RECENTES, JSON.stringify([l, ...recentes().filter((x) => x !== l)].slice(0, 5))); }
+
+function botaoLinha(l) {
+  return `<button class="linha-btn" type="button" role="listitem" data-linha="${esc(l.linha)}" aria-label="Linha ${esc(l.linha)}, ${esc(l.nome)}">
+      ${numLinha(l.linha, l.cor)}
+      <span class="txt"><b>${esc(l.nome)}</b><span>${[...new Set((l.sentidos || []).map((s) => s.destino).filter(Boolean))].map(esc).join(" ⇄ ")}</span></span>
+    </button>`;
+}
+function desenharLista() {
+  const el = $("#lista-linhas"), rot = $("#lista-rot"), q = $("#busca-linha").value;
+  let html;
+  if (q.trim()) {
+    const achadas = buscarLinhas(q);
+    rot.textContent = !achadas.length ? `Nenhuma linha com “${q.trim()}”. Confira o número no ônibus ou no ponto.`
+      : achadas.length > MAX_RESULTADOS ? `${achadas.length} linhas. Mostrando as ${MAX_RESULTADOS} primeiras: digite mais para afunilar.`
+        : `${achadas.length} ${achadas.length === 1 ? "linha" : "linhas"}.`;
+    html = achadas.slice(0, MAX_RESULTADOS).map(botaoLinha).join("");
+  } else {
+    const minhas = recentes().map(infoLinha).filter(Boolean);
+    const fixas = est.linhas.filter((l) => l.continua && !minhas.includes(l));
+    rot.textContent = `Todas as ${est.linhas.length} linhas de ônibus do Rio. Digite o número para achar a sua.`;
+    html = (minhas.length ? `<p class="lista-rot-sub">Suas últimas linhas</p>` + minhas.map(botaoLinha).join("") : "")
+      + (fixas.length ? `<p class="lista-rot-sub">Linhas que acompanhamos o tempo todo</p>` + fixas.map(botaoLinha).join("") : "");
+  }
+  el.innerHTML = html;
+  el.querySelectorAll(".linha-btn").forEach((b) => b.addEventListener("click", () => escolherLinha(b.dataset.linha)));
+}
+$("#busca-linha").addEventListener("input", desenharLista);
+$("#busca-linha").addEventListener("keydown", (e) => {
+  if (e.key !== "Enter") return;
+  const [primeira] = buscarLinhas(e.target.value);
+  if (primeira) { e.target.blur(); escolherLinha(primeira.linha); }
+});
 
 function mostrarEscolha() {
   $("#escolha-linha").hidden = false;
@@ -113,6 +159,7 @@ async function escolherLinha(linha, { manter = false } = {}) {
   if (!manter) { est.sentido = null; est.ponto = null; }     // linha nova pela lista: escolhe sentido e ponto de novo
   est.linha = linha;
   guardar();
+  lembrarLinha(linha);
   const l = infoLinha(linha);
   $("#escolha-linha").hidden = true;
   $("#painel-linha").hidden = false;
@@ -165,7 +212,7 @@ function desenharPontos() {
     ps.map((p, i) => `<option value="${esc(p.stop_id)}" ${p.stop_id === est.ponto ? "selected" : ""}>${i + 1}. ${esc(p.nome)}</option>`).join("");
 }
 $("#sel-ponto").addEventListener("change", (e) => { est.ponto = e.target.value || null; guardar(); mapa.marcarPonto(); atualizar(); });
-$("#btn-trocar").addEventListener("click", () => { mostrarEscolha(); $("#perto").innerHTML = ""; scrollTo(0, 0); });
+$("#btn-trocar").addEventListener("click", () => { mostrarEscolha(); $("#perto").innerHTML = ""; $("#busca-linha").value = ""; desenharLista(); scrollTo(0, 0); });
 
 /* ---------------------------------------------------------------- localização */
 function ondeEstou() {
@@ -193,7 +240,7 @@ $("#btn-perto").addEventListener("click", async () => {
   try {
     const r = await api(`/pontos/perto?lat=${pos.lat.toFixed(5)}&lon=${pos.lon.toFixed(5)}`);
     if (!r.pontos.length) {
-      el.innerHTML = `<div class="vazio-box"><b>Nenhum ponto das nossas linhas aqui perto.</b>Procuramos num raio de ${r.raio_m} m. Escolha a linha na lista acima.</div>`;
+      el.innerHTML = `<div class="vazio-box"><b>Nenhum ponto de ônibus aqui perto.</b>Procuramos num raio de ${r.raio_m} m. Procure a linha pelo número, acima.</div>`;
       return;
     }
     el.innerHTML = `<h2 class="sub">Pontos perto de você</h2>` + r.pontos.slice(0, 6).map((p) => `
