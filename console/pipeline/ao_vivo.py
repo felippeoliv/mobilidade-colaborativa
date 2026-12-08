@@ -26,7 +26,7 @@ feedbacks do bot de WhatsApp (public.feedbacks), que a etapa 4 confere no GPS e 
   python pipeline/ao_vivo.py                 # contínuo (serviço "coletor" do deploy)
   python pipeline/ao_vivo.py --uma-volta     # uma volta e sai
 
-Variáveis: MC_LINHAS (483,557,629,863,867), MC_JANELA_MIN (180), MC_LAKE_VIVO (console/lake/vivo),
+Variáveis: MC_LINHAS (880,862,863,565,692), MC_JANELA_MIN (180), MC_LAKE_VIVO (console/lake/vivo),
 MC_DADOS_ORG (GTFS completo e scripts da organização), DATABASE_URL, MC_HISTORICO (0 desliga o histórico),
 MC_HIST_MATURACAO_MIN (10).
 """
@@ -43,7 +43,7 @@ CAMPOS = ["id_veiculo", "modo", "servico", "sentido", "latitude", "longitude", "
           "shape_id", "direction_id", "datetime"]
 CAMPOS_GPS = ["minuto_utc", "datetime", "id_veiculo", "servico", "sentido", "latitude", "longitude", "velocidade",
               "shape_id", "trip_id"]                                        # o mesmo bruto/gps.csv da etapa 1
-LINHAS = [x.strip() for x in os.environ.get("MC_LINHAS", "483,557,629,863,867").split(",") if x.strip()]
+LINHAS = [x.strip() for x in (os.environ.get("MC_LINHAS") or "880,862,863,565,692").split(",") if x.strip()]
 JANELA_MIN = int(os.environ.get("MC_JANELA_MIN", "180"))
 VIVO = os.environ.get("MC_LAKE_VIVO") or os.path.join(RAIZ, "lake", "vivo")
 GTFS_VIVO = os.path.join(VIVO, "gtfs", "gtfs.zip")
@@ -321,6 +321,27 @@ def decisoes_por_tipo():
 
 
 # ---------------------------------------------------------------- uma volta
+def tracado_por_movimento(trilha, gtfs_json):
+    """Troca o shape_id de cada registro da trilha pelo traçado atribuído pelo movimento ao veículo naquele minuto."""
+    from comum import Tracado
+    from tracado import atribuir
+    tracados = {sid: Tracado(tr["pontos"]) for sid, tr in gtfs_json["tracados"].items()}
+    if not tracados:
+        return trilha
+    nova = {}
+    for v, regs in trilha.items():
+        por_min, informados = {}, defaultdict(list)
+        for r in sorted(regs):                                # o último registro de cada minuto de recebimento
+            por_min[r[6]] = r
+            if r[3]:
+                informados[r[6]].append(r[3])
+        ps = [{"minuto": m, "lat": float(r[1]), "lon": float(r[2]), "shapes_informados": informados[m]}
+              for m, r in sorted(por_min.items())]
+        atribuido = {p["minuto"]: p["shape_id"] for p in atribuir(ps, tracados)}
+        nova[v] = [(t, lat, lon, atribuido.get(m, ""), servico, modo, m) for t, lat, lon, _, servico, modo, m in regs]
+    return nova
+
+
 def montar_bruto(lake, gtfs_json, ch, g, ini, fim, feedbacks=(), ctx=None, retro=None):
     bruto = pasta(lake.dir, "bruto")
     for nome, obj in (("contexto.json", ctx), ("retro.json", retro)):
@@ -343,6 +364,9 @@ def montar_bruto(lake, gtfs_json, ch, g, ini, fim, feedbacks=(), ctx=None, retro
     grava_csv(os.path.join(bruto, "gps.csv"), gps, CAMPOS_GPS)
     grava_json(os.path.join(bruto, "gtfs.json"), gtfs_json)
 
+    # as chegadas aos pontos usam o traçado pelo movimento (pipeline/tracado.py), não o shape_id informado: um
+    # fornecedor não manda o campo e o outro erra o sentido, o que punha a chegada nos pontos do sentido errado
+    trilha = tracado_por_movimento(trilha, gtfs_json)
     chegadas, _ = ch.chegadas(trilha, *g)
     chegadas.sort(key=lambda r: (r[2], r[0], r[9]))
     with open(os.path.join(bruto, "chegadas.csv"), "w", newline="", encoding="utf-8") as f:
@@ -437,6 +461,10 @@ def preparar_banco():
     import p6_carregar
     with psycopg.connect(p6_carregar._env()) as con:
         p6_carregar.garantir_esquema(con)
+        # linha que saiu de MC_LINHAS sai da tela ao vivo (o resto cai junto por cascata); o histórico fica
+        fora = con.execute("DELETE FROM vivo.linhas WHERE NOT (linha = ANY(%s)) RETURNING linha", (LINHAS,)).fetchall()
+        if fora:
+            log(f"fora do ao vivo: {', '.join(sorted(r[0] for r in fora))}")
 
 
 def main():

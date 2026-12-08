@@ -56,6 +56,7 @@ from backend.seguranca import conferir, hash_token, novo_token
 from backend.fontes import FONTES, PADRAO, aplicar_esquema, search_path
 from backend import feedbacks as fb
 from backend import gtfs_rt, ontologia
+from backend import publico, fiscalizacao
 import hmac, importlib.util
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -91,8 +92,8 @@ def conexao():
 
 COOKIE = "mc_sessao"
 SESSAO_HORAS = 12
-LIVRES = {"/login", "/login.html", "/api/login", "/api/saude", "/app.css", "/gtfs-rt", "/mcp"}   # /mcp confere o próprio token
-PREFIXOS_LIVRES = ("/fontes/", "/marca/", "/gtfs-rt/")
+LIVRES = {"/login", "/login.html", "/api/login", "/api/saude", "/app.css", "/gtfs-rt", "/mcp", "/passageiro"}   # /mcp confere o próprio token
+PREFIXOS_LIVRES = ("/fontes/", "/marca/", "/gtfs-rt/", "/passageiro/", "/api/publico/")   # app do passageiro: público, só leitura
 
 
 def usuario_da_sessao(request: Request):
@@ -109,6 +110,8 @@ async def exige_login(request: Request, call_next):
     path = request.url.path
     f = request.headers.get("x-fonte") or request.query_params.get("fonte")
     FONTE.set(f if f in FONTES else PADRAO)
+    if path.startswith("/api/publico/"):
+        FONTE.set("vivo")                                               # app do passageiro: sempre o ao vivo
     if path in LIVRES or path.startswith(PREFIXOS_LIVRES):
         resp = await call_next(request)
         if path.endswith((".js", ".css", ".html")) or path == "/login":
@@ -312,7 +315,13 @@ SQL_ALERTAS = """
 SELECT e.id_evento, e.linha, e.tipo, extract(epoch FROM e.detectado_em)::bigint AS detectado_em, e.id_veiculo, e.stop_id,
        p.nome AS ponto, e.descricao, e.evidencia, e.confianca, e.modelo_detector, e.destino, e.sentido,
        ST_Y(e.geom) AS lat, ST_X(e.geom) AS lon, e.veiculos, e.metricas, e.dado_sensivel, e.contexto,
-       to_jsonb(tr) - 'id_evento' AS triagem,
+       to_jsonb(tr) - 'id_evento' AS triagem, e.reincidente_de,
+       CASE WHEN e.reincidente_de IS NULL THEN NULL ELSE (SELECT to_jsonb(a) FROM (
+         SELECT (SELECT extract(epoch FROM x.detectado_em)::bigint FROM alerta_episodios x
+                 WHERE x.linha = e.linha AND x.id = substr(e.reincidente_de, length(e.linha) + 2)) AS detectado_em,
+                g.estado, g.operador, extract(epoch FROM g.quando)::bigint AS quando
+         FROM (SELECT 1) u LEFT JOIN LATERAL (SELECT estado, operador, quando FROM gestao_alertas g
+                 WHERE g.id_evento = e.reincidente_de ORDER BY g.id DESC LIMIT 1) g ON true) a) END AS anterior,
        (SELECT count(*) FROM relatos r WHERE r.id_evento = e.id_evento) AS n_relatos,
        (SELECT to_jsonb(g) FROM (SELECT estado, responsavel, acao, nota, operador, extract(epoch FROM quando)::bigint AS quando
                                  FROM gestao_alertas g WHERE g.id_evento = e.id_evento ORDER BY g.id DESC LIMIT 1) g) AS gestao,
@@ -653,10 +662,26 @@ def api_crivo():
             "decisoes": dec, "agentes": {"mcp": bool(os.environ.get("MCP_TOKEN")), "url": "/mcp", "entidades": len(ontologia.ENTIDADES)}}
 
 
+publico.configurar(conexao)
+fiscalizacao.configurar(conexao)
+app.include_router(publico.router)
+app.include_router(fiscalizacao.router)
+
+
 # ---------------------------------------------------------------- front
 @app.get("/login")
 def pagina_login():
     return FileResponse(os.path.join(WEB, "login.html"), headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/passageiro")
+def passageiro_sem_barra():
+    return RedirectResponse("/passageiro/", status_code=308)
+
+
+@app.get("/passageiro/")
+def passageiro():
+    return FileResponse(os.path.join(WEB, "passageiro", "index.html"), headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/")

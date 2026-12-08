@@ -24,7 +24,7 @@ const Frota = {
           <div class="cartao-cab"><h2>Veículos</h2><span class="sub" id="f-tab-sub"></span>
             <div class="dir">
               <div class="seg" id="f-estado">${["todos", "em_viagem", "fora_tracado", "sem_tracado", "sem_sinal", "garagem"].map((e) =>
-                `<button type="button" data-e="${e}" aria-pressed="${this.filtroEstado === e}">${e === "todos" ? "Todos" : ESTADOS_VEIC[e].rotulo}</button>`).join("")}</div>
+                `<button type="button" data-e="${e}" aria-pressed="${this.filtroEstado === e}" title="${e === "todos" ? "Todos os ônibus" : esc(ESTADOS_VEIC[e].ajuda)}">${e === "todos" ? "Todos" : ESTADOS_VEIC[e].rotulo}</button>`).join("")}</div>
               <label class="suave" style="display:flex;gap:6px;align-items:center;font-size:12.5px"><input type="checkbox" id="f-so-alerta" ${this.soAlerta ? "checked" : ""}>Alerta aberto</label>
               <input type="search" id="f-busca" placeholder="Veículo" value="${esc(this.busca)}" style="width:140px">
             </div></div>
@@ -48,13 +48,20 @@ const Frota = {
       this.mapa.enquadrarLinhas(new Set([this.foco || [...S.linhas]].flat()));
       this.atualizar();
     });
-    $("#f-estado").onclick = (ev) => { const b = ev.target.closest("[data-e]"); if (!b) return; this.filtroEstado = b.dataset.e; $$("#f-estado button").forEach((x) => x.setAttribute("aria-pressed", x === b)); this.atualizar(); };
+    $("#f-estado").onclick = (ev) => { const b = ev.target.closest("[data-e]"); if (b) this.filtrar(b.dataset.e); };
     $("#f-so-alerta").onchange = (ev) => { this.soAlerta = ev.target.checked; this.atualizar(); };
     $("#f-busca").oninput = (ev) => { this.busca = ev.target.value.trim().toUpperCase(); this.atualizar(); };
     $("thead", el).onclick = (ev) => { const th = ev.target.closest("[data-ord]"); if (!th) return; const c = th.dataset.ord; this.ordem = { col: c, dir: this.ordem.col === c ? -this.ordem.dir : 1 }; this.atualizar(); };
     $("#f-tbody").onclick = (ev) => { const tr = ev.target.closest("[data-veic]"); if (tr) { const [l, id] = tr.dataset.veic.split("|"); this.abrirVeiculo(l, id); } };
   },
   desmontar() { this.mapa?.destruir(); this.mapa = null; this.foco = null; },
+
+  /** um filtro de estado só, para o mapa e a tabela (cartões do topo, botões da tabela e "mostrar todos") */
+  filtrar(e) {
+    this.filtroEstado = e;
+    $$("#f-estado button").forEach((x) => x.setAttribute("aria-pressed", x.dataset.e === e));
+    this.atualizar();
+  },
 
   /** sem linha selecionada: escolha da linha a analisar */
   montarEscolha(el) {
@@ -78,18 +85,23 @@ const Frota = {
     const total = vs.filter((v) => v.agora.estado !== "fora").length;
     const porS = (s) => viagem.filter((v) => v.agora.sentido === s).length;
     $("#f-kpis").innerHTML = [
-      { r: "Em viagem", c: "var(--st-viagem)", v: viagem.length, d: S.sentido === "todos" ? `ida ${porS("ida")} · volta ${porS("volta")}${porS("circular") ? ` · circular ${porS("circular")}` : ""}` : `${total} em operação`, meta: total ? viagem.length / total : 0 },
-      { r: "Fora do traçado", c: "var(--serio)", v: conta("fora_tracado"), d: `em viagem · > ${S.mov.fora_tracado_m || 300} m da rota` },
-      { r: "Sem traçado", c: "var(--st-tracado)", v: conta("sem_tracado"), d: "fora da previsão" },
-      { r: "Sem sinal", c: "var(--st-sinal)", v: conta("sem_sinal"), d: "GPS > 2 min" },
-      { r: "Garagem", c: "var(--st-garagem)", v: conta("garagem"), d: "fora do trajeto" },
+      { r: "Em viagem", e: "em_viagem", c: "var(--st-viagem)", v: viagem.length, d: S.sentido === "todos" ? `ida ${porS("ida")} · volta ${porS("volta")}${porS("circular") ? ` · circular ${porS("circular")}` : ""}` : `${total} em operação`, meta: total ? viagem.length / total : 0 },
+      { r: "Fora do traçado", c: "var(--serio)", v: conta("fora_tracado"), d: `em viagem · > ${S.mov.fora_tracado_m || 300} m da rota`, e: "fora_tracado" },
+      { r: "Fora de viagem", c: "var(--st-tracado)", v: conta("sem_tracado"), d: "longe dos trajetos da linha", e: "sem_tracado" },
+      { r: "Sem sinal", c: "var(--st-sinal)", v: conta("sem_sinal"), d: "GPS > 2 min", e: "sem_sinal" },
+      { r: "Garagem", c: "var(--st-garagem)", v: conta("garagem"), d: "fora do trajeto", e: "garagem" },
       { r: "Alertas abertos", c: "var(--critico)", v: ab.length, d: `prioridade alta · ${p1}`, clic: true },
-    ].map((k) => `<div class="kpi ${k.clic ? "clicavel" : ""}" style="--c:${k.c}" ${k.clic ? 'data-ir="alertas"' : ""}><div class="r"><i></i>${k.r}</div><div class="v num">${fmtNum(k.v)}</div><div class="d">${k.d}</div>${k.meta != null ? `<span class="meta" style="width:${k.meta * 100}%"></span>` : ""}</div>`).join("");
+    ].map((k) => `<div class="kpi ${k.clic || k.e ? "clicavel" : ""} ${k.e && this.filtroEstado === k.e ? "ativo" : ""}" style="--c:${k.c}" ${k.clic ? 'data-ir="alertas"' : ""} ${k.e ? `data-filtro="${k.e}" role="button" tabindex="0" aria-pressed="${this.filtroEstado === k.e}" title="${esc(ESTADOS_VEIC[k.e].ajuda)} Clique para mostrar só estes no mapa e na tabela."` : ""}><div class="r"><i></i>${k.r}</div><div class="v num">${fmtNum(k.v)}</div><div class="d">${k.d}</div>${k.meta != null ? `<span class="meta" style="width:${k.meta * 100}%"></span>` : ""}</div>`).join("");
     const ir = $("[data-ir]", $("#f-kpis")); if (ir) ir.onclick = () => Nucleo.irPara("alertas");
+    $$("[data-filtro]", $("#f-kpis")).forEach((k) => { k.onclick = () => this.filtrar(this.filtroEstado === k.dataset.filtro ? "todos" : k.dataset.filtro);
+      k.onkeydown = (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); k.click(); } }; });
 
-    $("#f-mapa-sub").textContent = `${total} ônibus · ${S.linhas.size} ${S.linhas.size === 1 ? "linha" : "linhas"}`;
+    const filtrado = this.filtroEstado !== "todos";
+    $("#f-mapa-sub").innerHTML = `${total} ônibus · ${S.linhas.size} ${S.linhas.size === 1 ? "linha" : "linhas"}`
+      + (filtrado ? ` · mostrando <b>${esc(ESTADOS_VEIC[this.filtroEstado].rotulo.toLowerCase())}</b> <button type="button" class="link" id="f-limpar">mostrar todos</button>` : "");
+    if (filtrado) $("#f-limpar").onclick = () => this.filtrar("todos");
     this.mapa.tracados(S.linhas, this.foco);
-    this.mapa.veiculos(vs.filter((v) => !this.foco || v.linha === this.foco));
+    this.mapa.veiculos(vs.filter((v) => (!this.foco || v.linha === this.foco) && (!filtrado || v.agora.estado === this.filtroEstado)));
     this.mapa.alertas(ab.filter((a) => !this.foco || a.linha === this.foco));
 
     const w = ($("#f-linhas").clientWidth || 392) - 32, varias = S.linhas.size > 1;
@@ -155,7 +167,9 @@ const Frota = {
       <div class="kpis" style="grid-template-columns:repeat(4,1fr)">
         <div class="kpi"><div class="r">Viagens</div><div class="v num">${d.viagens.filter((x) => x.situacao !== "fragmento").length}</div><div class="d">${ve.viagens_completas} completas</div></div>
         <div class="kpi"><div class="r">Km</div><div class="v num">${fmtNum(ve.km, 1)}</div></div>
-        <div class="kpi"><div class="r">Sinal / traçado</div><div class="v num">${ve.sinal_pct}%</div><div class="d">traçado ${ve.tracado_pct}%</div></div>
+        <div class="kpi" title="Sinal: minutos com posição do GPS. Abaixo, a qualidade do dado: em quantos minutos o GPS informou o sentido (shape_id) e, destes, em quantos acertou, comparado com o movimento do ônibus.">
+          <div class="r">Sinal do GPS</div><div class="v num">${ve.sinal_pct}%</div>
+          <div class="d">${ve.informado_pct == null ? "" : `sentido informado em ${ve.informado_pct}%${ve.informado_certo_pct == null ? "" : ` · certo em ${ve.informado_certo_pct}%`}`}</div></div>
         <div class="kpi"><div class="r">Embarques (Jaé)</div><div class="v num">${d.embarques.length ? fmtNum(ve.embarques) : '<span class="fraco" style="font-size:16px">n/d</span>'}</div><div class="d">${d.embarques.length ? "entradas" : ""}</div></div>
       </div>
       <div class="secao"><h3>Trajeto</h3><div class="det-mapa" id="g-mapa"></div></div>

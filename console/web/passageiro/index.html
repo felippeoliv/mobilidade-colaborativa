@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Valeu · seu ônibus no Rio</title>
+<meta name="description" content="Onde está o seu ônibus, quando ele chega no seu ponto e os avisos da linha. Protótipo.">
+<meta name="theme-color" content="#F4B400">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icones/icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Valeu">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter+Tight:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app">
+  <header class="topo">
+    <span class="logo" aria-label="Valeu">Valeu<span class="dot" aria-hidden="true"></span></span>
+    <span class="topo-sub">ônibus do Rio</span>
+    <span class="selo" title="Protótipo: os horários vêm do GPS de verdade; o cartão é de mentira">Protótipo</span>
+  </header>
+
+  <div id="rede" class="faixa-rede" role="status" aria-live="polite" hidden></div>
+
+  <main>
+    <!-- ======================= Ônibus ======================= -->
+    <section id="aba-onibus" class="aba" role="tabpanel" aria-labelledby="tab-onibus">
+      <div id="escolha-linha" class="bloco">
+        <h1 class="titulo">Qual ônibus você vai pegar?</h1>
+        <label class="campo busca" for="busca-linha">
+          <span>Número ou nome da linha</span>
+          <input id="busca-linha" type="search" inputmode="search" autocomplete="off" autocapitalize="characters" spellcheck="false"
+            enterkeyhint="search" placeholder="Ex.: 474 ou Copacabana" aria-describedby="lista-rot">
+        </label>
+        <p id="lista-rot" class="ajuda" aria-live="polite"></p>
+        <div id="lista-linhas" class="lista-linhas" role="list"></div>
+        <div class="ou"><span>ou</span></div>
+        <button id="btn-perto" class="btn btn-claro" type="button">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>
+          Achar pontos perto de mim
+        </button>
+        <div id="perto" class="perto" aria-live="polite"></div>
+      </div>
+
+      <div id="painel-linha" class="bloco" hidden>
+       <div class="painel-esq">
+        <div class="linha-cab">
+          <span id="linha-num" class="num-linha"></span>
+          <div class="linha-nome"><b id="linha-nome"></b><span class="ajuda">Sua linha</span></div>
+          <button id="btn-trocar" class="btn-texto" type="button">Trocar</button>
+        </div>
+
+        <fieldset class="sentidos">
+          <legend>Para onde você vai?</legend>
+          <div id="sentidos" class="seg"></div>
+        </fieldset>
+
+        <label class="campo" for="sel-ponto">
+          <span>Seu ponto</span>
+          <select id="sel-ponto"></select>
+        </label>
+        <button id="btn-ponto-perto" class="btn-texto" type="button">Usar o ponto mais perto de mim</button>
+        <p id="msg-local" class="ajuda" aria-live="polite"></p>
+
+        <article id="cartao-eta" class="eta" aria-live="polite" aria-atomic="true">
+          <p class="eta-rot">Escolha seu ponto</p>
+        </article>
+       </div>
+
+        <div class="mapa-caixa">
+          <div id="mapa" class="mapa" role="region" aria-label="Mapa com a linha e os ônibus agora"></div>
+          <p class="legenda"><span><span class="bola ida" aria-hidden="true"></span> vem para o seu ponto</span>
+            <span><span class="bola outro" aria-hidden="true"></span> outro sentido</span>
+            <span><span class="bola ponto" aria-hidden="true"></span> seu ponto</span></p>
+          <p id="mapa-info" class="ajuda" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= Meu cartão ======================= -->
+    <section id="aba-cartao" class="aba" role="tabpanel" aria-labelledby="tab-cartao" hidden>
+      <div class="bloco">
+        <h1 class="titulo">Meu cartão</h1>
+        <p class="aviso-demo" role="note"><b>Demonstração.</b> Este cartão é de mentira: o saldo é inventado e nenhum dinheiro é cobrado.</p>
+
+        <div class="cartao" role="group" aria-label="Cartão Valeu de demonstração">
+          <div class="cartao-topo">
+            <span class="logo">Valeu<span class="dot" aria-hidden="true"></span></span>
+            <span class="fita">Demonstração</span>
+          </div>
+          <div class="cartao-saldo">
+            <span class="ajuda-escura">Saldo</span>
+            <b id="saldo">R$ 0,00</b>
+          </div>
+          <div class="cartao-pe"><span>Passageira(o) do Rio</span><span aria-hidden="true">•••• 2026</span></div>
+        </div>
+
+        <h2 class="sub">Colocar crédito com Pix</h2>
+        <div class="valores" role="radiogroup" aria-label="Valor da recarga">
+          <button type="button" role="radio" aria-checked="false" data-valor="10">R$ 10</button>
+          <button type="button" role="radio" aria-checked="true" data-valor="20">R$ 20</button>
+          <button type="button" role="radio" aria-checked="false" data-valor="50">R$ 50</button>
+        </div>
+        <button id="btn-pix" class="btn btn-busao" type="button">Gerar Pix de R$ 20 (simulado)</button>
+
+        <button id="btn-carteira" class="btn btn-escuro" type="button">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M4 6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v1H7a1 1 0 0 0 0 2h13v9a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6Zm12 8.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/></svg>
+          Adicionar à Carteira
+        </button>
+
+        <h2 class="sub">Últimos movimentos <span class="ajuda">(inventados)</span></h2>
+        <ul id="extrato" class="extrato"></ul>
+        <button id="btn-zerar" class="btn-texto" type="button">Recomeçar a demonstração</button>
+      </div>
+    </section>
+
+    <!-- ======================= Avisos ======================= -->
+    <section id="aba-avisos" class="aba" role="tabpanel" aria-labelledby="tab-avisos" hidden>
+      <div class="bloco">
+        <h1 class="titulo" id="avisos-titulo">Avisos</h1>
+        <p class="ajuda">Recados da central de operação sobre atrasos e mudanças. Mostramos os das últimas 2 horas.</p>
+        <div class="filtro-avisos">
+          <button id="btn-avisos-todas" class="btn-texto" type="button" aria-pressed="false">Ver de todas as linhas</button>
+        </div>
+        <ul id="lista-avisos" class="avisos" aria-live="polite"></ul>
+        <div id="zap" class="zap" hidden>
+          <p><b>Quer receber no WhatsApp?</b><br>O Valeu manda o aviso da sua linha e responde quando o ônibus chega.</p>
+          <a id="btn-zap" class="btn btn-zap" href="#" target="_blank" rel="noopener">Falar no WhatsApp</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="abas" role="tablist" aria-label="Seções do app">
+    <button id="tab-onibus" role="tab" aria-selected="true" aria-controls="aba-onibus" data-aba="onibus" type="button">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M6 2h12a3 3 0 0 1 3 3v11a2 2 0 0 1-1 1.7V20a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H7v1a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2.3A2 2 0 0 1 3 16V5a3 3 0 0 1 3-3Zm0 3v6h12V5H6Zm1.5 9a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm9 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z"/></svg>
+      <span>Ônibus</span>
+    </button>
+    <button id="tab-cartao" role="tab" aria-selected="false" aria-controls="aba-cartao" data-aba="cartao" type="button">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M2 7a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v1H2V7Zm0 4h20v6a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-6Zm3 4v2h5v-2H5Z"/></svg>
+      <span>Meu cartão</span>
+    </button>
+    <button id="tab-avisos" role="tab" aria-selected="false" aria-controls="aba-avisos" data-aba="avisos" type="button">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a6 6 0 0 0-6 6v3.6L4.3 15A1 1 0 0 0 5.2 16.5h13.6a1 1 0 0 0 .9-1.5L18 11.6V8a6 6 0 0 0-6-6Zm-2.8 16a3 3 0 0 0 5.6 0H9.2Z"/></svg>
+      <span>Avisos</span><span id="avisos-n" class="contador" hidden></span>
+    </button>
+  </nav>
+</div>
+
+<dialog id="dlg-pix" aria-labelledby="pix-titulo">
+  <form method="dialog" class="dlg">
+    <p class="fita fita-escura">Demonstração</p>
+    <h2 id="pix-titulo">Pix de <span id="pix-valor"></span></h2>
+    <div id="pix-qr" class="qr" role="img" aria-label="Código Pix de mentira, só para mostrar"></div>
+    <p class="ajuda">Este Pix é de mentira. Não pague nada: é só para mostrar como seria.</p>
+    <button id="btn-pix-ok" class="btn btn-busao" value="ok">Simular pagamento feito</button>
+    <button class="btn-texto" value="cancelar">Cancelar</button>
+  </form>
+</dialog>
+
+<dialog id="dlg-carteira" aria-labelledby="carteira-titulo">
+  <form method="dialog" class="dlg">
+    <p class="fita fita-escura">Ideia, ainda não existe</p>
+    <h2 id="carteira-titulo">Cartão na Carteira do celular</h2>
+    <p>A ideia é guardar o cartão Valeu na Carteira do iPhone ou do Android e pagar a passagem só encostando o celular no validador, como já acontece em Londres e Paris.</p>
+    <p><b>Isso ainda não funciona.</b> Para virar realidade, precisa de acordo com a bilhetagem do Rio e com a Apple e o Google. Por enquanto é só um conceito.</p>
+    <button class="btn btn-escuro" value="ok">Entendi</button>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

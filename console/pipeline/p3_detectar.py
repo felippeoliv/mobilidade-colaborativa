@@ -7,7 +7,7 @@ Intervalo (comboio e intervalo longo) e desvio usam os limiares calibrados no hi
 e desvio.md), aplicados sobre a camada prata do pipeline: passagens por ponto e posição por minuto.
 O que NÃO veio dos scripts de scripts/detector/: o intervalo pela trajetória do líder (aqui o intervalo é medido nas
 passagens por ponto, então o alerta sai quando o limiar estoura no ponto) e a mediana de outros dias (aqui a mediana
-é a da própria janela). Sem traçado e sem sinal seguem regras simples.
+é a da própria janela). Sem sinal segue regra simples.
 Para trocar um detector, basta registrar a função nova em DETECTORES devolvendo o mesmo formato.
 """
 import csv, io, os, statistics, zipfile
@@ -254,7 +254,9 @@ def gps_mudo(ctx):
     return out
 
 
-DETECTORES = [comboio, buraco, desvio, sem_tracado, gps_mudo]
+# sem_tracado não é mais alerta: o traçado vem do movimento (pipeline/tracado.py) e ônibus longe de todos os traçados da
+# linha é o desvio; o quanto o GPS informa (e acerta) o traçado vira dado de qualidade na Frota, não alerta operacional
+DETECTORES = [comboio, buraco, desvio, gps_mudo]
 
 
 def contexto(linha):

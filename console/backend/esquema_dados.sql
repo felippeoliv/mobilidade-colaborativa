@@ -67,6 +67,10 @@ CREATE TABLE IF NOT EXISTS veiculos (
   validadores        text[],
   PRIMARY KEY (linha, id_veiculo)
 );
+-- qualidade do dado do GPS: % dos minutos em que algum fornecedor informou o sentido (shape_id) e, destes, % em que o
+-- informado bateu com o sentido pelo movimento (pipeline/tracado.py)
+ALTER TABLE veiculos ADD COLUMN IF NOT EXISTS informado_pct int;
+ALTER TABLE veiculos ADD COLUMN IF NOT EXISTS informado_certo_pct int;
 
 -- estado de cada veículo em cada minuto da janela (denso: inclui os minutos sem sinal)
 CREATE TABLE IF NOT EXISTS estado_minuto (
@@ -139,7 +143,21 @@ CREATE TABLE IF NOT EXISTS eventos (
   dado_sensivel    boolean NOT NULL DEFAULT false
 );
 ALTER TABLE eventos ADD COLUMN IF NOT EXISTS contexto jsonb NOT NULL DEFAULT '{}';   -- camadas de contexto no lugar e na hora (chuva)
+ALTER TABLE eventos ADD COLUMN IF NOT EXISTS reincidente_de text;   -- id do alerta anterior do mesmo episódio que já tinha sumido (a condição voltou)
 CREATE INDEX IF NOT EXISTS eventos_linha ON eventos (linha, detectado_em);
+
+-- identidade dos alertas ao vivo entre uma carga e outra (pipeline/episodios.py). Sem chave estrangeira: a carga apaga
+-- e recria os eventos da linha, mas o episódio, e com ele a tratativa do operador, continua.
+CREATE TABLE IF NOT EXISTS alerta_episodios (
+  linha          text NOT NULL,
+  id             text NOT NULL,                -- id do alerta sem o prefixo da linha
+  chave          text NOT NULL,                -- linha, tipo, sentido e veículos: não muda com o minuto nem com o ponto
+  detectado_em   timestamptz NOT NULL,         -- primeira detecção
+  ultimo_visto   timestamptz NOT NULL,
+  reincidente_de text,
+  PRIMARY KEY (linha, id)
+);
+CREATE INDEX IF NOT EXISTS alerta_episodios_chave ON alerta_episodios (linha, chave);
 
 CREATE TABLE IF NOT EXISTS triagem (
   id_evento             text PRIMARY KEY REFERENCES eventos ON DELETE CASCADE,

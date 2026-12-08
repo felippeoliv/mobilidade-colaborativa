@@ -19,6 +19,7 @@ import json, os, re, sys
 from collections import defaultdict
 import crivo
 from catalogo_alertas import CATALOGO, RESPONSAVEIS
+import episodios
 from comum import BRUTO, OURO, PRATA, RAIZ, Tracado, gtfs_linhas, le_csv, le_json
 
 sys.path.insert(0, RAIZ)
@@ -125,6 +126,48 @@ def consolidar(cur, linha, ini, fim):
         WHERE {H}.relatos.conferencia IS DISTINCT FROM EXCLUDED.conferencia OR {H}.relatos.id_evento IS DISTINCT FROM EXCLUDED.id_evento""",
                 (linha,))
     return n_pos, n_ev, lacuna
+
+
+def _semear_episodios(cur, linha, agora):
+    """Primeira carga depois da mudança: os alertas que já estão no banco viram episódios com o id que têm, para a tratativa
+    em andamento não se perder."""
+    cur.execute("SELECT 1 FROM alerta_episodios WHERE linha = %s LIMIT 1", (linha,))
+    if cur.fetchone():
+        return
+    cur.execute("""SELECT id_evento, tipo, destino, veiculos, id_veiculo, stop_id, extract(epoch FROM detectado_em)
+                   FROM eventos WHERE linha = %s""", (linha,))
+    linhas = [(linha, i[len(linha) + 1:], episodios.chave({"tipo": t, "sentido": d, "veiculos": v, "id_veiculo": iv, "stop_id": st}, linha),
+               float(em), agora) for i, t, d, v, iv, st, em in cur.fetchall()]
+    cur.executemany("""INSERT INTO alerta_episodios (linha, id, chave, detectado_em, ultimo_visto)
+                       VALUES (%s,%s,%s,to_timestamp(%s),to_timestamp(%s)) ON CONFLICT DO NOTHING""", [(a, b, c, d, e) for a, b, c, d, e in linhas])
+
+
+def _unir_episodios(cur, linha, agora, eventos, triagem, relatos):
+    """Troca os ids brutos do detector pelos ids dos episódios e guarda a chave de cada um (ver episodios.py).
+    Mexe nas listas no lugar; a tratativa, ligada ao id do episódio, sobrevive à recarga."""
+    cur.execute("""SELECT chave, id, extract(epoch FROM detectado_em), extract(epoch FROM ultimo_visto), reincidente_de
+                   FROM alerta_episodios WHERE linha = %s""", (linha,))
+    guardados = [{"chave": c, "id": i, "detectado_em": float(d), "ultimo_visto": float(u), "reincidente_de": r} for c, i, d, u, r in cur.fetchall()]
+    mapa, grav = episodios.reconciliar(linha, eventos, guardados, agora)
+    ids = {k: v["id"] for k, v in mapa.items()}
+    for e in eventos:
+        m = mapa[e["id_evento"]]
+        e["reincidente_de"] = m["reincidente_de"]
+        e["detectado_em"] = m["detectado_em"]
+        e["id_evento"] = m["id"]
+    for k in list(triagem):
+        t = triagem.pop(k)
+        t["id_evento"] = ids.get(k, k)
+        t["relacionados"] = [ids.get(x, x) for x in t.get("relacionados") or []]
+        t["justificativa"] = re.sub(r"(?<![\w-])(ev-[0-9a-f]{4,}x*)", lambda m: ids.get(m.group(1), m.group(1)), t.get("justificativa") or "")
+        triagem[t["id_evento"]] = t
+    for r in relatos:
+        r["id_evento"] = ids.get(r["id_evento"], r["id_evento"]) if r.get("id_evento") else r.get("id_evento")
+    cur.executemany("""INSERT INTO alerta_episodios (linha, id, chave, detectado_em, ultimo_visto, reincidente_de)
+                       VALUES (%s,%s,%s,to_timestamp(%s),to_timestamp(%s),%s)
+                       ON CONFLICT (linha, id) DO UPDATE SET ultimo_visto = EXCLUDED.ultimo_visto, detectado_em = EXCLUDED.detectado_em""",
+                    [(linha, g["id"], g["chave"], g["detectado_em"], g["ultimo_visto"], g["reincidente_de"]) for g in grav])
+    cur.execute("DELETE FROM alerta_episodios WHERE linha = %s AND ultimo_visto < to_timestamp(%s)", (linha, agora - 7 * 86400))
 
 
 def _pt(lat, lon):
@@ -241,7 +284,11 @@ def rodar(linha):
         existentes = [r[0] for r in cur.fetchall()]
         ordem = sorted(set(existentes) | {linha})
         cor = PALETA[ordem.index(linha) % len(PALETA)]
+        if JANELA:
+            _semear_episodios(cur, linha, fim)
         cur.execute("DELETE FROM linhas WHERE linha = %s", (linha,))
+        if JANELA:                                          # ao vivo: o alerta recalculado é o mesmo alerta, com a tratativa dele
+            _unir_episodios(cur, linha, fim, eventos, triagem, relatos)
         vs = frota["veiculos"]
         cur.execute("INSERT INTO linhas (linha, nome, cor, cor_gtfs, route_id, consorcio, operadoras) VALUES (%s,%s,%s,%s,%s,%s,%s)",
                     (linha, nome, cor, "#" + rota["route_color"] if rota.get("route_color") else None, rota.get("route_id"),
@@ -268,10 +315,13 @@ def rodar(linha):
             lp.append((linha, sid, seq, stop, pct))
         cur.executemany("INSERT INTO linha_pontos VALUES (%s,%s,%s,%s,%s)", lp)
 
-        cur.executemany("INSERT INTO veiculos VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)", [
+        cur.executemany("""INSERT INTO veiculos (linha, id_veiculo, consorcio, operadora, min_em_viagem, min_sem_tracado,
+              min_garagem, min_sem_sinal, viagens_completas, km, embarques, sinal_pct, tracado_pct, perfil_usuario,
+              validadores, informado_pct, informado_certo_pct) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""", [
             (linha, v["id_veiculo"], v.get("consorcio"), v.get("operadora"), mi["em_viagem"], mi["sem_tracado"],
              mi["garagem"], mi["sem_sinal"], v["viagens_completas"], v["km"], v["embarques"], v["sinal_pct"],
-             v["tracado_pct"], json.dumps(v.get("perfil_usuario") or {}, ensure_ascii=False), v.get("validadores") or [])
+             v["tracado_pct"], json.dumps(v.get("perfil_usuario") or {}, ensure_ascii=False), v.get("validadores") or [],
+             v.get("informado_pct"), v.get("informado_certo_pct"))
             for v in vs for mi in [v["minutos"]]])
         conhecidos = {v["id_veiculo"] for v in vs}
         from datetime import datetime, timezone
@@ -290,21 +340,21 @@ def rodar(linha):
                               P(b["id_viagem"]), b["tipo_usuario"], _pt(b.get("lat"), b.get("lon"))))
 
         cur.executemany("""INSERT INTO eventos (id_evento, linha, tipo, detectado_em, id_veiculo, stop_id, descricao, evidencia, confianca,
-                             modelo_detector, destino, sentido, geom, veiculos, metricas, dado_sensivel, contexto)
-                           VALUES (%s,%s,%s,to_timestamp(%s),%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""", [
+                             modelo_detector, destino, sentido, geom, veiculos, metricas, dado_sensivel, contexto, reincidente_de)
+                           VALUES (%s,%s,%s,to_timestamp(%s),%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""", [
             (P(e["id_evento"]), linha, e["tipo"], e["detectado_em"], e.get("id_veiculo") or None, e.get("stop_id") or None,
              e["descricao"], e.get("evidencia"), e.get("confianca"), e.get("modelo_detector"), e.get("sentido") or None,
              destino_sentido.get(e.get("sentido")) or ("circular" if len(tracados) == 1 else None),
              _pt(e.get("lat"), e.get("lon")), [x for x in e.get("veiculos", []) if x],
              json.dumps(e.get("metricas") or {}, ensure_ascii=False), bool(e.get("dado_sensivel")),
-             json.dumps(e.get("contexto") or {}, ensure_ascii=False))
+             json.dumps(e.get("contexto") or {}, ensure_ascii=False), P(e.get("reincidente_de")))
             for e in eventos])
         cur.executemany("""INSERT INTO triagem (id_evento, avaliado_em, modelo_triagem, confianca_triagem, recomendacao, texto_sugerido,
                              justificativa, acao_operacional, relacionados, prioridade, categoria, sla_min, horizonte, aviso_publico,
                              responsavel_sugerido, acoes_sugeridas, nivel_comunicacao, parecer)
                            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""", [
             (P(t["id_evento"]), t["avaliado_em"], t["modelo_triagem"], t["confianca_triagem"], t["recomendacao"],
-             t["texto_sugerido"] or None, re.sub(r"(?<![\w-])ev-([0-9a-f]{4,})", linha + r"-ev-\1", t["justificativa"] or ""),
+             t["texto_sugerido"] or None, re.sub(r"(?<![\w-])(ev-[0-9a-f]{4,}x*)", lambda m: linha + "-" + m.group(1), t["justificativa"] or ""),
              t["acao_operacional"], [P(x) for x in t["relacionados"]], t["prioridade"], t["categoria"], t["sla_min"], t["horizonte"],
              t["aviso_publico"], t["responsavel_sugerido"], t["acoes_sugeridas"], t.get("nivel_comunicacao"),
              json.dumps(t.get("parecer") or {}, ensure_ascii=False))

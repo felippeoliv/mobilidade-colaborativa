@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Valeu">
+  <rect width="512" height="512" rx="96" fill="#F4B400"/>
+  <!-- ônibus de frente (área segura do ícone maskable: círculo de 80%) -->
+  <g fill="#1B1511">
+    <path d="M168 104h176a40 40 0 0 1 40 40v208a24 24 0 0 1-12 20.8V396a12 12 0 0 1-12 12h-24a12 12 0 0 1-12-12v-16H188v16a12 12 0 0 1-12 12h-24a12 12 0 0 1-12-12v-23.2A24 24 0 0 1 128 352V144a40 40 0 0 1 40-40Z"/>
+  </g>
+  <rect x="160" y="152" width="192" height="104" rx="10" fill="#F5ECDA"/>
+  <rect x="184" y="120" width="144" height="18" rx="6" fill="#FF8A1E"/>
+  <circle cx="178" cy="316" r="20" fill="#F5ECDA"/>
+  <circle cx="334" cy="316" r="20" fill="#F5ECDA"/>
+  <circle cx="392" cy="120" r="34" fill="#A93A16" stroke="#F4B400" stroke-width="10"/>
+</svg>

@@ -21,7 +21,7 @@ from comum import RAIZ, RIO  # noqa: E402
 
 COLUNAS = ["datetime_transacao", "id_veiculo", "servico_jae", "sentido", "id_validador", "latitude", "longitude", "consorcio",
            "operadora", "tipo_transacao", "tipo_usuario", "meio_pagamento"]
-LINHAS = os.environ.get("MC_LINHAS", "483,557,629,863,867")
+LINHAS = os.environ.get("MC_LINHAS") or "880,862,863,565,692"
 VIVO = os.environ.get("MC_LAKE_VIVO") or os.path.join(RAIZ, "lake", "vivo")
 DIR_VPS = "/docker/mobilidade-colaborativa/dados/lake/vivo"
 

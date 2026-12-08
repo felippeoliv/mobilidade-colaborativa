@@ -13,12 +13,15 @@ const fmtMin = (s) => { const m = Math.round(s / 60); return m < 60 ? `${m} min`
 const pct = (x) => `${Math.round((x ?? 0) * 100)}%`;
 
 const ESTADOS_VEIC = {
-  em_viagem: { rotulo: "Em viagem", cor: "var(--st-viagem)", hex: "#257de0" },
-  fora_tracado: { rotulo: "Fora do traçado", cor: "var(--serio)", hex: "#f18a59" },
-  sem_tracado: { rotulo: "Sem traçado", cor: "var(--st-tracado)", hex: "#fbb315" },
-  sem_sinal: { rotulo: "Sem sinal", cor: "var(--st-sinal)", hex: "#9aa1ab" },
-  garagem: { rotulo: "Garagem", cor: "var(--st-garagem)", hex: "#c9cdd3" },
-  fora: { rotulo: "Fora de operação", cor: "var(--st-fora)", hex: "#eef0f2" },
+  em_viagem: { rotulo: "Em viagem", cor: "var(--st-viagem)", hex: "#257de0",
+    ajuda: "No trajeto de ida ou de volta da linha. O sentido vem do movimento do ônibus ao longo do trajeto." },
+  fora_tracado: { rotulo: "Fora do traçado", cor: "var(--serio)", hex: "#f18a59",
+    ajuda: "Estava em viagem e agora está a mais de 300 m do trajeto: possível desvio." },
+  sem_tracado: { rotulo: "Fora de viagem", cor: "var(--st-tracado)", hex: "#fbb315",
+    ajuda: "Longe de todos os trajetos da linha há mais de 20 min e fora da garagem: deslocamento sem passageiros, recolhimento ou outra linha." },
+  sem_sinal: { rotulo: "Sem sinal", cor: "var(--st-sinal)", hex: "#9aa1ab", ajuda: "O GPS não manda posição há mais de 2 min." },
+  garagem: { rotulo: "Garagem", cor: "var(--st-garagem)", hex: "#c9cdd3", ajuda: "Parado num ponto fora do trajeto onde outros ônibus da linha também param." },
+  fora: { rotulo: "Fora de operação", cor: "var(--st-fora)", hex: "#eef0f2", ajuda: "Ainda não apareceu no GPS nesta janela." },
 };
 const SENTIDO_ROT = { ida: "Ida", volta: "Volta", circular: "Circular" };
 // prioridade exibida em três níveis; a triagem guarda P1 a P4 (formato do catálogo)
@@ -370,6 +373,7 @@ const Nucleo = {
     if (!S.semSelecao) p.set("linhas", [...S.linhas].join(","));
     if (S.sentido !== "todos") p.set("sentido", S.sentido);
     if (S.tela === "alertas" && S.sel) p.set("sel", S.sel);
+    if (S.tela === "alertas" && Alertas.f.visao === "kanban") p.set("visao", "kanban");
     history.replaceState(null, "", "?" + p.toString());
   },
   render(completo) {
