@@ -98,6 +98,7 @@ Tudo exige login (cookie de sessão), menos `/login` e `/api/login`. O operador 
 - Entregas da trilha: `GET /api/export/eventos.csv`, `/api/export/decisoes.csv`, `/api/export/gestao.csv`
 - Fonte: header `X-Fonte` ou `?fonte=` com `vivo` ou `replay`; sem nada, `replay`.
 
+- Onde o dinheiro vaza (`backend/vazamento.py`, tela `?tela=vazamento`): `GET /api/vazamento?periodo=10d|limpo`, km e minutos não conformes por linha a partir do `historico`, separando ruído do detector; método em [docs/vazamento.md](../docs/vazamento.md)
 - Crivo: `GET /api/crivo` (camadas com a última leitura, regras, feeds, chuva agora), `GET /api/ontologia`
 - GTFS-Realtime, público e sem login (`backend/gtfs_rt.py`): `GET /gtfs-rt` (índice), `/gtfs-rt/vehicle-positions`, `/gtfs-rt/trip-updates`, `/gtfs-rt/service-alerts`. Protocol Buffers; `?formato=json` para conferir. Sempre do ao vivo.
 - Agentes: `POST /mcp` (MCP sobre HTTP, Bearer `MCP_TOKEN`), ferramentas `ontologia` e `consultar`

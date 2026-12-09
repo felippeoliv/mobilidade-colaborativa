@@ -456,3 +456,79 @@ table.dados.fz-tabela td, table.dados.fz-tabela th { padding-left: 10px; padding
 .fz-evento { font-size: 12.5px; padding: 6px 0; border-bottom: 1px solid var(--fio); }
 @media (max-width: 1300px) { .fz-nome { display: none; } }
 @media (max-width: 1200px) { .fz-grade { grid-template-columns: 1fr; } .fz-mapa-wrap { height: 380px; } }
+
+/* ---------------- Onde o dinheiro vaza (vazamento.js): fundo branco, linguagem simples ---------------- */
+body.tela-vz .conteudo { background: #fff; }
+body.tela-vz .filtros-globais, body.tela-vz .posicao { visibility: hidden; }
+.vz { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif; color: #191919; }
+.vz h3 { margin: 0; font-size: 16px; letter-spacing: -.01em; }
+.vz-topo { display: flex; flex-direction: column; gap: 16px; }
+.vz-tit { margin: 0 0 6px; font-size: 28px; letter-spacing: -.025em; color: var(--marca); }
+.vz-lead { margin: 0; font-size: 15.5px; line-height: 1.5; color: #3d434b; max-width: 760px; }
+.vz-controles { display: flex; gap: 18px; flex-wrap: wrap; align-items: flex-start; }
+.vz-campo { display: flex; flex-direction: column; gap: 6px; }
+.vz-campo > span { font-size: 12px; font-weight: 600; color: var(--tinta-2); }
+.vz-suposto { font-weight: 600; font-size: 10.5px; background: #fff3d6; color: #7a5a00; border-radius: 4px; padding: 1px 5px; margin-left: 4px; }
+.vz-param { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--fio-2); border-radius: 8px; padding: 6px 10px; background: #fff; width: fit-content; }
+.vz-param input { width: 70px; border: 0; outline: 0; font-size: 17px; font-weight: 650; padding: 0; background: transparent; }
+.vz-rs { font-weight: 600; color: var(--tinta-2); }
+.vz-presets { display: flex; gap: 6px; flex-wrap: wrap; }
+.vz-preset { border: 1px solid var(--fio-2); background: #fff; border-radius: 999px; font-size: 11.5px; padding: 3px 9px; color: var(--tinta-2); }
+.vz-preset:hover { border-color: var(--marca); color: var(--marca); }
+.vz-mini { font-size: 12px; line-height: 1.45; }
+.vz-resumo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; border: 1px solid var(--fio); border-radius: 14px; overflow: hidden; }
+.vz-res-def { padding: 22px 24px; background: #f2f7fc; }
+.vz-res-def p { margin: 10px 0 0; font-size: 14px; color: #3d434b; }
+.vz-rot { font-size: 13px; font-weight: 600; color: var(--tinta-2); }
+.vz-grande { font-size: 46px; font-weight: 700; letter-spacing: -.03em; color: var(--marca); line-height: 1.1; margin: 4px 0 8px; }
+.vz-sub { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 13px; color: var(--tinta-2); }
+.vz-res-out { padding: 22px 24px; display: flex; flex-direction: column; gap: 6px; }
+.vz-res-lin { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.vz-res-lin b { font-size: 20px; letter-spacing: -.02em; }
+.vz-res-out .vz-mini { margin: 0 0 10px; color: var(--tinta-2); }
+.vz-riscado b { text-decoration: line-through; color: var(--tinta-3); }
+.vz-pill { display: inline-block; font-size: 11.5px; font-weight: 600; border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+.vz-pill.alta { background: #e3f5e6; color: #006c10; }
+.vz-pill.media { background: #e8eff7; color: #0b4b7f; }
+.vz-pill.baixa { background: #fff3d6; color: #7a5a00; }
+.vz-pill.nao { background: #fde8e8; color: #a51d1d; }
+.vz-itens { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.vz-item { border: 1px solid var(--fio); border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; background: #fff; }
+.vz-item-cab { display: flex; gap: 10px; align-items: center; }
+.vz-n { width: 26px; height: 26px; border-radius: 50%; background: var(--marca); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 13px; flex: none; }
+.vz-item-v { font-size: 32px; font-weight: 700; letter-spacing: -.025em; }
+.vz-item-v2 { font-size: 26px; }
+.vz-item .vz-pill { align-self: flex-start; }
+.vz-fato { margin: 0; font-size: 14.5px; line-height: 1.5; }
+.vz-porque { margin: 0; font-size: 13px; color: var(--tinta-2); line-height: 1.5; }
+.vz-acao { margin-top: auto; background: #f6f7f9; border-radius: 9px; padding: 10px 12px; font-size: 13.5px; line-height: 1.45; }
+.vz-acao b { color: var(--marca); }
+.vz-barras { display: flex; flex-direction: column; gap: 5px; }
+.vz-barra { display: grid; grid-template-columns: 40px 1fr 34px; align-items: center; gap: 8px; font-size: 13px; }
+.vz-barra i { height: 10px; border-radius: 5px; background: var(--marca); display: block; min-width: 4px; }
+.vz-barra b { text-align: right; }
+.vz-cartao { border: 1px solid var(--fio); border-radius: 14px; padding: 18px 20px; background: #fff; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.vz-cartao p { margin: 0; font-size: 14px; line-height: 1.55; }
+.vz-tabela td, .vz-tabela th { padding: 9px 10px; vertical-align: top; }
+.vz-tabela tfoot td { border-top: 2px solid var(--fio-2); }
+.vz-duas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.vz-contexto { background: #fffaf0; border-color: #f3e2b5; }
+.vz-ruido ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; font-size: 13.5px; line-height: 1.5; }
+.vz-nota { border-top: 1px solid var(--fio); padding-top: 14px; font-size: 12px; color: var(--tinta-2); line-height: 1.55; }
+.vz-nota p { margin: 0 0 8px; }
+.vz-nota a, .vz-cartao a { color: var(--marca); }
+.vz-carregando { opacity: .45; pointer-events: none; transition: opacity .2s; }
+.vz-tab-mini td, .vz-tab-mini th { padding: 6px 8px; font-size: 12.5px; }
+@media (max-width: 980px) {
+  .vz-topo, .vz-resumo, .vz-itens, .vz-duas { grid-template-columns: 1fr; }
+}
+@media (max-width: 860px) {
+  body.tela-vz .filtros-globais, body.tela-vz .posicao { display: none; }
+  .conteudo { padding: 14px 12px 32px; }
+  .vz-tit { font-size: 23px; }
+  .vz-grande { font-size: 36px; }
+  .vz-item-v { font-size: 27px; }
+  .vz-res-def, .vz-res-out, .vz-item, .vz-cartao { padding: 16px; }
+  .vz-controles { gap: 12px; }
+}
+body.tela-vz .topo { display: none; }

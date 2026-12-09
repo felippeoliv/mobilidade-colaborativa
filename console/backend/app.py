@@ -56,7 +56,7 @@ from backend.seguranca import conferir, hash_token, novo_token
 from backend.fontes import FONTES, PADRAO, aplicar_esquema, search_path
 from backend import feedbacks as fb
 from backend import gtfs_rt, ontologia
-from backend import publico, fiscalizacao
+from backend import publico, fiscalizacao, vazamento
 import hmac, importlib.util
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -664,8 +664,10 @@ def api_crivo():
 
 publico.configurar(conexao)
 fiscalizacao.configurar(conexao)
+vazamento.configurar(conexao)
 app.include_router(publico.router)
 app.include_router(fiscalizacao.router)
+app.include_router(vazamento.router)
 
 
 # ---------------------------------------------------------------- front
