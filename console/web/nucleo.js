@@ -33,7 +33,7 @@ const PRIO_COR = Object.fromEntries(Object.keys(NIVEL).map((p) => [p, NIVEIS[NIV
 const PRIO_HEX = Object.fromEntries(Object.keys(NIVEL).map((p) => [p, NIVEIS[NIVEL[p]].hex]));
 const ESTADO_GESTAO = { novo: "Novo", em_analise: "Em análise", encaminhado: "Encaminhado", resolvido: "Resolvido", descartado: "Descartado" };
 const ABERTOS = new Set(["novo", "em_analise", "encaminhado"]);
-const TELAS = { visao: "Visão geral", frota: "Frota", alertas: "Alertas", cidadao: "Cidadão", crivo: "Crivo" };
+const TELAS = { visao: "Visão geral", frota: "Frota", alertas: "Alertas", cidadao: "Cidadão" };
 
 const S = {
   tela: "visao", linhas: new Set(), semSelecao: true, sentido: "todos", t: 0, fonte: "vivo",
